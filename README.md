@@ -12,6 +12,8 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 | **Per run** | For each production building on its own, the product with the highest profit per run. Cards or table. |
 | **Lookup table** | Exact lookup table, with sorting and filters. |
 
+Every product, building and ingredient name links to the Hay Day wiki (Fandom), in the page's language when the wiki has that language edition and a page with that name (checked live from the wiki's API); otherwise to the English wiki.
+
 The legend at the top of each tab states its exact formula.
 
 ## Recommend: the calculation (`js/calc.js`, `phases`)

@@ -29,7 +29,7 @@ function bestCard(x, unit) {
   return `<div class="tb">${mhead(x.u, x.c)}${x.ps.map(p).join('')}${nd}</div>`;
 }
 function renderBest(d, legend, unit) {
-  return `<p class="legend">${legend}</p>` + (d.length ? `<div class="rtop"><span></span>${seg(C.S.viewC)}</div>` + (C.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>`) : `<p class="note">${C.S.none}</p>`);
+  return `<p class="legend">${legend}</p>` + (d.length ? seg(C.S.viewC, 'c') + (C.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>`) : `<p class="note">${C.S.none}</p>`);
 }
 
 // ---------- diagrams: an arrow from the building that makes an ingredient to the one that uses it ----------
@@ -90,7 +90,13 @@ function recCard(n, fk) {
   return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
 }
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
-const seg = d => { const m = C.recView; return `<div class="seg2" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${m === 'd'}">${d}</button><button type="button" class="pill" data-rv="t" aria-pressed="${m === 't'}">${C.S.viewT}</button></div>`; };
+// icons, kept in the bottom-right corner of the screen; the name is in the tooltip and for screen readers
+const ICO = {
+  d: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="6" height="4.5" rx="1"/><rect x="12.5" y="3" width="6" height="4.5" rx="1"/><rect x="12.5" y="12.5" width="6" height="4.5" rx="1"/><path d="M7.5 5.25h5M10 5.25v9.5h2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  c: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>',
+  t: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5h15v13h-15zM2.5 7.5h15M2.5 12h15M8 7.5v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' };
+const seg = (d, ic) => { const m = C.recView, t = C.S.viewT;
+  return `<div class="seg2 fab" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${m === 'd'}" aria-label="${esc(d)}" title="${esc(d)}">${ICO[ic || 'd']}</button><button type="button" class="pill" data-rv="t" aria-pressed="${m === 't'}" aria-label="${esc(t)}" title="${esc(t)}">${ICO.t}</button></div>`; };
 // rows of the Per hour / Per run table: the product(s) each building would run, by the tab's profit
 function bestRows(data, rows, by) {
   const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(data.flatMap(x => x.ps.concat(x.nd || []).map(q => q.k)))];
@@ -109,7 +115,7 @@ function renderRec(d) {
   const warn = !d.bad && d.short && d.short.length ? `<p class="twarn" role="status">${T(esc(S.warnT), { t: esc(ft(d.tMax)), list: d.short.map(x => `${wl(x.u, true)} (${esc(ft(x.q))})`).join(', ') })} <button type="button" class="pill lite" data-tab="p">${esc(S.tP)}</button></p>` : '';
   let h = `<div class="rhead"><p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div class="rside"><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>${warn}</div></div>` + qPanel();
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
-  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>${seg(S.viewD)}</div>`;
+  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div></div>${seg(S.viewD)}`;
   d.phases.forEach((p, i) => {
     // fruit trees are not limited: the minimum number of each is noted next to the title
     const trees = p.nodes.filter(n => n.kind === 'tree').sort((a, b) => b.cnt - a.cnt || C.src(a.u).localeCompare(C.src(b.u)));
@@ -310,7 +316,7 @@ function render(ctx, data) {
       for (const host of out.querySelectorAll('.ptab')) mountTable(host, phaseRows(data.phases[+host.dataset.ph].nodes, rows), { key: 'ph' + host.dataset.ph });
       return; }
   } else {
-    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + (data.length ? `<div class="rtop"><span></span>${seg(ctx.S.viewD)}</div>` + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
+    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
     else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
     const host = out.querySelector('.ptab');

@@ -7,7 +7,7 @@ const HIGHS_CDN = 'https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
 const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
 const RESERVE = 5;   // minutes the calculation keeps free before the bell (time to get back into the game)
 let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
-let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
+let G, calc, LANGS = [], LANG = 'EN', N, NE, NA = null, L = null, V = 'r', files;
 const cache = {}, texts = {};
 const get = async p => { const r = await fetch('database/' + p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
 const say = t => { $('out').innerHTML = `<p class="note">${esc(t)}</p>`; };
@@ -46,6 +46,10 @@ const flag = c => HDI18n.FLAG[c] ? `<img class="flg" src="https://flagcdn.com/${
 $('langm').innerHTML = LANGS.map(l => `<li role="option" id="lo-${l.code}" data-l="${l.code}" lang="${esc(l.html)}" translate="no" aria-selected="false">${flag(l.code)}<span class="ln">${esc(l.name)}</span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>`).join('');
 async function setLang(code) {
   LANG = code; S = HDI18n.ui(code); N = HDData.names(G, await textsOf(code), txEN);
+  // Traditional Chinese: the Chinese wiki is looked up with the Simplified Chinese names
+  NA = code === 'CHT' && LANGS.some(l => l.code === 'CH') ? HDData.names(G, await textsOf('CH'), txEN) : null;
+  // the wiki edition of this language is checked live; links are redrawn once it is known
+  HDWiki.loadLang(code).then(() => { if (LANG === code) go(); }, () => {});
   const lg = LANGS.find(l => l.code === code);
   document.documentElement.lang = lg.html; document.body.classList.toggle('rtl', HDI18n.RTL.has(code));
   $('langb').innerHTML = `${flag(code)}<span class="ln">${esc(lg.name)}</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -97,12 +101,12 @@ const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), co
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
   lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
-  link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });
+  link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), isSrc ? N.src(k) : N.item(k), LANG, NA ? (isSrc ? NA.src(k) : NA.item(k)) : null) });
 function go() {
   for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
-  if (L == null && V !== 'b') { document.title = 'Hay Day Production Calculator'; say(S.enter); return; }
+  if (L == null && V !== 'b') { document.title = 'Hay Day Production Calculator'; HDTimer.title(); say(S.enter); return; }
   if (document.activeElement !== $('num')) $('num').value = L;
-  document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
+  document.title = `Hay Day Production Calculator · ${S.lv} ${L}`; HDTimer.title();   // the countdown is shown in the tab title
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
   const qkey = () => JSON.stringify(calc.buildings(L).map(({ u }) => { const q = queueOf(u); return [u, q.s, q.m]; }));
   const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}` : V + L;
@@ -121,5 +125,5 @@ addEventListener('hashchange', () => { fromHash(); go(); });
 L = G.maxUnlock; fromHash();
 await setLang(pickLang());
 // wiki page lists (live); links are redrawn once they arrive
-Promise.allSettled([HDWiki.loadTitles('en'), HDWiki.loadTitles('de')]).then(() => go());
+HDWiki.loadTitles('en').then(() => go(), () => {});
 })();

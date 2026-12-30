@@ -2,7 +2,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,"Segoe UI","Noto Sans",sans-serif;overflow-x:clip}
-main{max-width:1760px;margin:0 auto;padding:28px 24px 48px}
+main{max-width:1760px;margin:0 auto;padding:22px 24px 48px}
 .legend{max-width:1100px}
 .grp>.bh{width:0;min-width:100%}
 a.wk{color:inherit;text-decoration:none}
@@ -152,7 +152,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .fkc{color:light-dark(#c0392b,#f07167);font-weight:400}
 .tb .ing li.fk::before{display:none}
 .qq{color:var(--mute)}
-#lang{position:fixed;top:14px;right:16px;z-index:60;font-size:14px}
+#lang{position:relative;z-index:60;font-size:14px}
 #langb{display:flex;align-items:center;gap:8px;font:inherit;font-weight:600;padding:6px 10px 6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
 #langb:hover{border-color:var(--mute)}
 #langb:focus-visible,#langm:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -179,7 +179,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .th .q{font-weight:600;color:var(--mute)}
 .tbls.sup{margin-top:56px}
 .tbls.sup .th{margin-bottom:4px}
-#gd{font-size:13px;color:var(--mute);margin:-8px 0 14px}
+#gd{font-size:12px;color:var(--mute);margin:0;line-height:1.3}
 #lang .flg{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none;object-fit:cover;display:block}
 #lang .flg.nof{font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:none;border:1px solid var(--line)}
 #langm{max-height:min(70vh,560px);overflow:auto}
@@ -251,3 +251,22 @@ h2.phh{font-size:20px;font-weight:700;margin:44px 0 0;padding:0 0 10px;border-bo
 h2.phh .q{font-weight:600;font-size:15px;color:var(--mute)}
 h2.phh .tn{font-weight:500}
 h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
+
+/* navbar: title and game data on the left, tabs and language on the right; at the top of the page (not sticky) */
+.nav{background:var(--panel);border-bottom:1px solid var(--line)}
+.navin{max-width:1760px;margin:0 auto;padding:8px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+.nav h1{font-size:22px;line-height:1.2;margin:0}
+.nav h1 .numf input{border-bottom-width:2px}
+.nav h1 .stp button{font-size:.42em}
+.nr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.nav .bar{margin:0;gap:6px}
+.nav .bar .pill{min-height:34px;padding:0 14px;font-size:14px;border-width:1.5px}
+/* diagram / table switch: small icons in the bottom-right corner of the screen */
+.fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}
+.fab .pill{min-height:38px;width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-width:1.5px}
+.fab svg{width:20px;height:20px;fill:currentColor}
+/* countdown: the status line sits under the clock in its own row, so no button moves */
+.rhead .tmr .tlab{grid-column:1/-1;grid-row:1}
+.rhead .tmr .clock{grid-column:1;grid-row:2}
+.rhead .tmr .tside{grid-column:2;grid-row:2/span 2;align-self:center}
+.rhead .tmr .tst{grid-column:1;grid-row:3;min-height:17px;font-size:12px;line-height:17px;text-align:center}

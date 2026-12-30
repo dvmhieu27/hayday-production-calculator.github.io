@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const KEY = 'hdpc_timer';
-let st = null, S = null, PH = null, onSet = null, tick = null, actx = null, pend = null;
+let st = null, S = null, PH = null, onSet = null, tick = null, actx = null, pend = null, flashing = false;
 try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); if (st && st.phase) st = null; } catch (e) {}
 const save = () => { try { st ? localStorage.setItem(KEY, JSON.stringify(st)) : localStorage.removeItem(KEY); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,13 +41,23 @@ function start() {
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
   const dur = Math.round(PH.T * 60000); st = { dur, end: Date.now() + dur, remain: null, rang: false }; save(); draw();
 }
-function pause() { st.remain = st.end - Date.now(); st.end = null; save(); draw(); }
-function resume() { ctxA(); st.end = Date.now() + st.remain; st.remain = null; save(); draw(); }
-function reset() { st = null; save(); draw(); }
+function pause() { st.remain = st.end - Date.now(); st.end = null; save(); draw(); title(); }
+function resume() { ctxA(); st.end = Date.now() + st.remain; st.remain = null; save(); draw(); title(); }
+function reset() { st = null; save(); draw(); title(); }
 function ring() {
   st = { rang: true }; save(); bell();
   try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Hay Day Production Calculator', { body: S.done }); } catch (e) {}
-  let k = 0; const t0 = document.title; const fl = setInterval(() => { document.title = (k++ % 2) ? t0 : '🔔 ' + S.done; if (k > 20 || document.hasFocus()) { clearInterval(fl); document.title = t0; } }, 1000);
+  let k = 0; const t0 = baseTitle(); flashing = true;
+  const fl = setInterval(() => { document.title = (k++ % 2) ? t0 : '🔔 ' + S.done; if (k > 20 || document.hasFocus()) { clearInterval(fl); flashing = false; document.title = t0; } }, 1000);
+}
+
+// ---- the countdown in the browser tab's title ----
+const PRE = /^(?:⏱|⏸) \d+:\d\d:\d\d · /;
+const baseTitle = () => document.title.replace(PRE, '');
+function title() {
+  if (flashing) return; const m = mode(), b = baseTitle();
+  if (m === 'run' || m === 'pause') { const [h, mi, s] = parts(leftMs()); document.title = `${m === 'run' ? '⏱' : '⏸'} ${h}:${pad(mi)}:${pad(s)} · ${b}`; }
+  else if (document.title !== b) document.title = b;
 }
 
 // ---- drawing ----
@@ -66,7 +76,7 @@ function draw() {
     : btn('tGo', '▶ ' + S.go, true) + `<button type="button" id="tBell" class="pill lite">♪ ${esc(S.testBell)}</button>`;
   el.innerHTML = `<div class="tlab">${esc(S.tAway)}</div>
     <div class="clock${m === 'rang' ? ' done' : ''}" role="timer" aria-live="off">${seg('h', h, S.h, 99)}<span class="colon">:</span>${seg('m', mi, S.min, 59)}<span class="colon">:</span>${seg('s', s, S.sec, 59)}</div>
-    <div class="tside"><div class="tst">${esc(status)}</div><div class="tbt">${ctl}</div></div>`;
+    <div class="tside"><div class="tbt">${ctl}</div></div><div class="tst" aria-live="polite">${esc(status)}</div>`;   // the status line under the clock keeps its room, so nothing moves
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
   on('tGo', start); on('tPause', pause); on('tResume', resume); on('tReset', reset); on('tBell', () => bell(1));
   if (!edit) return;
@@ -95,6 +105,6 @@ function mount(strings, ph, set) {
     e('h').value = pad(h); e('m').value = pad(m); e('s').value = pad(s); }, 250);
 }
 // keep counting (and ring) when another tab of the calculator is shown
-setInterval(() => { if (S && mode() === 'run' && st.end <= Date.now() && !$('tmr')) ring(); }, 1000);
-root.HDTimer = { mount, bell };
+setInterval(() => { if (S && mode() === 'run' && st.end <= Date.now() && !$('tmr')) ring(); title(); }, 500);
+root.HDTimer = { mount, bell, title };
 })(window);

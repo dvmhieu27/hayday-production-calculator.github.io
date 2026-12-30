@@ -7,30 +7,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
 <!-- ?v= makes browsers and GitHub Pages load the new files after an update: change it when the files change -->
-<link rel="stylesheet" href="css/style.css?v=20261231b">
+<link rel="stylesheet" href="css/style.css?v=20261231c">
 </head>
 <body>
+<header class="nav"><div class="navin">
+  <div class="nl">
+    <h1 id="h">Hay Day Production Calculator · <span id="lvw">level</span> <span class="numf"><input id="num" type="number" min="1" step="1" inputmode="numeric"><span class="stp"><button id="up" type="button" aria-label="+1">▲</button><button id="dn" type="button" aria-label="-1">▼</button></span></span></h1>
+    <div id="gd"></div>
+  </div>
+  <div class="nr">
+    <nav class="bar" role="group">
+      <button class="pill" data-v="r" type="button">Recommend</button>
+      <button class="pill" data-v="h" type="button">Per hour</button>
+      <button class="pill" data-v="p" type="button">Per run</button>
+      <button class="pill" data-v="b" type="button">All products</button>
+    </nav>
+    <div id="lang"><button id="langb" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langm"></button><ul id="langm" role="listbox" tabindex="-1" hidden></ul></div>
+  </div>
+</div></header>
 <main>
-<div id="lang"><button id="langb" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langm"></button><ul id="langm" role="listbox" tabindex="-1" hidden></ul></div>
-<h1 id="h">Hay Day Production Calculator · <span id="lvw">level</span> <span class="numf"><input id="num" type="number" min="1" step="1" inputmode="numeric"><span class="stp"><button id="up" type="button" aria-label="+1">▲</button><button id="dn" type="button" aria-label="-1">▼</button></span></span></h1>
-<div id="gd"></div>
-<div class="bar" role="group">
-  <button class="pill" data-v="r" type="button">Recommend</button>
-  <button class="pill" data-v="h" type="button">Per hour</button>
-  <button class="pill" data-v="p" type="button">Per run</button>
-  <button class="pill" data-v="b" type="button">All products</button>
-</div>
 <div id="out"></div>
 </main>
 <!-- linear-programming solver (HiGHS, WebAssembly) -->
 <script src="https://cdn.jsdelivr.net/npm/highs@1.16.1/build/highs.js"></script>
-<script src="js/i18n.js?v=20261231b"></script>
-<script src="js/colors.js?v=20261231b"></script>
-<script src="js/gamedata.js?v=20261231b"></script>
-<script src="js/calc.js?v=20261231b"></script>
-<script src="js/wiki.js?v=20261231b"></script>
-<script src="js/view.js?v=20261231b"></script>
-<script src="js/timer.js?v=20261231b"></script>
-<script src="js/app.js?v=20261231b"></script>
+<script src="js/i18n.js?v=20261231c"></script>
+<script src="js/colors.js?v=20261231c"></script>
+<script src="js/gamedata.js?v=20261231c"></script>
+<script src="js/calc.js?v=20261231c"></script>
+<script src="js/wiki.js?v=20261231c"></script>
+<script src="js/view.js?v=20261231c"></script>
+<script src="js/timer.js?v=20261231c"></script>
+<script src="js/app.js?v=20261231c"></script>
 </body>
 </html>
