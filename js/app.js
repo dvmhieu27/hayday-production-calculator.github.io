@@ -1,0 +1,97 @@
+// Hay Day Production Calculator – start-up, language, level and tabs.
+(async function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = HDView.esc;
+const HIGHS_CDN = 'https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
+const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
+let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
+let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
+const cache = {}, texts = {};
+const get = async p => { const r = await fetch('database/' + p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
+const say = t => { $('out').innerHTML = `<p class="note">${esc(t)}</p>`; };
+const labels = () => {
+  document.querySelectorAll('.pill[data-v]').forEach(b => b.textContent = S[{ r: 'tR', h: 'tH', p: 'tP', b: 'tB' }[b.dataset.v]]);
+  $('lvw').textContent = S.lv;
+};
+labels(); say(S.loading);
+
+// ---- game data ----
+let fp;
+try { const r = await HDData.loadData(get); fp = r.fp; files = r.files; G = HDData.readGame(r.D); LANGS = HDData.languages(r.D, files); }
+catch (e) { say(location.protocol === 'file:' ? S.noServer : S.noDb); console.error(e); return; }
+if (!Object.keys(G.I).length) { say(S.noDb); return; }
+async function textsOf(code) {
+  if (texts[code]) return texts[code];
+  const lg = LANGS.find(l => l.code === code); const patch = files.has('localization/texts_patch.csv') ? await get('localization/texts_patch.csv') : null;
+  texts[code] = HDData.readTexts(await get(lg.file), patch, code); return texts[code];
+}
+const pickLang = () => { const s = localStorage.getItem('hdpc_lang'); if (s && LANGS.some(l => l.code === s)) return s;
+  const nav = (navigator.languages || [navigator.language || 'en']).map(x => x.toLowerCase());
+  for (const n of nav) { const l = LANGS.find(l => n === l.html.toLowerCase() || n.split('-')[0] === l.html.toLowerCase().split('-')[0]); if (l) return l.code; }
+  return LANGS.some(l => l.code === 'EN') ? 'EN' : LANGS[0].code; };
+const txEN = await textsOf('EN'); NE = HDData.names(G, txEN, txEN);
+
+// ---- solver ----
+let highs;
+try { highs = await Module({ locateFile: f => HIGHS_CDN + f }); } catch (e) { say(S.noSolver); console.error(e); return; }
+calc = HDCalc.makeCalc(G, highs);
+
+// ---- language menu (the game's languages) ----
+const flag = c => HDI18n.FLAG[c] ? `<img class="flg" src="https://flagcdn.com/${HDI18n.FLAG[c]}.svg" alt="" width="24" height="16" loading="lazy">` : `<span class="flg nof">${esc(c)}</span>`;
+$('langm').innerHTML = LANGS.map(l => `<li role="option" id="lo-${l.code}" data-l="${l.code}" lang="${esc(l.html)}" translate="no" aria-selected="false">${flag(l.code)}<span class="ln">${esc(l.name)}</span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>`).join('');
+async function setLang(code) {
+  LANG = code; S = HDI18n.ui(code); N = HDData.names(G, await textsOf(code), txEN);
+  const lg = LANGS.find(l => l.code === code);
+  document.documentElement.lang = lg.html; document.body.classList.toggle('rtl', HDI18n.RTL.has(code));
+  $('langb').innerHTML = `${flag(code)}<span class="ln">${esc(lg.name)}</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $('langb').setAttribute('aria-label', S.lang + ': ' + lg.name); $('langm').setAttribute('aria-label', S.lang);
+  document.querySelectorAll('#langm li').forEach(o => o.setAttribute('aria-selected', o.dataset.l === code));
+  try { localStorage.setItem('hdpc_lang', code); } catch (e) {}
+  labels(); $('gd').textContent = `${S.gd}: Hay Day ${fp.version || ''}`.trim();
+  HDView.resetFilters(); go();
+}
+{ const LB = $('langb'), LM = $('langm'), OP = () => [...LM.querySelectorAll('li')]; let ai = 0;
+  const mark = i => { const o = OP(); ai = (i + o.length) % o.length; o.forEach((x, j) => x.classList.toggle('act', j === ai)); LM.setAttribute('aria-activedescendant', o[ai].id); o[ai].scrollIntoView({ block: 'nearest' }); };
+  const open = () => { LM.hidden = false; LB.setAttribute('aria-expanded', 'true'); mark(Math.max(0, OP().findIndex(o => o.dataset.l === LANG))); LM.focus(); };
+  const close = f => { LM.hidden = true; LB.setAttribute('aria-expanded', 'false'); if (f) LB.focus(); };
+  const pick = i => { const l = OP()[i].dataset.l; close(true); if (l !== LANG) setLang(l); };
+  LB.addEventListener('click', e => { e.stopPropagation(); LM.hidden ? open() : close(true); });
+  LB.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+  LM.addEventListener('keydown', e => { const k = e.key, n = OP().length;
+    if (k === 'ArrowDown') { e.preventDefault(); mark(ai + 1); } else if (k === 'ArrowUp') { e.preventDefault(); mark(ai - 1); }
+    else if (k === 'Home') { e.preventDefault(); mark(0); } else if (k === 'End') { e.preventDefault(); mark(n - 1); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); pick(ai); } else if (k === 'Escape') { e.preventDefault(); close(true); } else if (k === 'Tab') close(false); });
+  LM.addEventListener('click', e => { const li = e.target.closest('li'); if (li) { e.stopPropagation(); pick(OP().indexOf(li)); } });
+  LM.addEventListener('mousemove', e => { const li = e.target.closest('li'); if (li) mark(OP().indexOf(li)); });
+  document.addEventListener('click', e => { if (!LM.hidden && !$('lang').contains(e.target)) close(false); }); }
+
+// ---- level and tabs ----
+$('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
+const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
+const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
+  link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });
+function go() {
+  for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
+  if (L == null && V !== 'b') { document.title = 'Hay Day Production Calculator'; say(S.enter); return; }
+  if (document.activeElement !== $('num')) $('num').value = L;
+  document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
+  try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
+  const key = V === 'b' ? 'b' : V + L;
+  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.recommend(L) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
+    catch (e) { console.error(e); say(String(e.message || e)); return; } }
+  HDView.render(ctx(), cache[key]);
+}
+function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); go(); }
+function fromHash() { const m = location.hash.match(/^#l(\d+)-(\w+)/); if (m) { L = clamp(m[1]); const v = Object.keys(VIEWS).find(k => VIEWS[k] === m[2]); if (v) V = v; } }
+$('num').addEventListener('input', e => setL(e.target.value));
+$('up').addEventListener('click', () => { setL(L == null ? 1 : L + 1); $('num').value = L; });
+$('dn').addEventListener('click', () => { setL(L == null ? 1 : L - 1); $('num').value = L; });
+$('num').addEventListener('change', e => { if (L != null) e.target.value = L; });
+for (const b of document.querySelectorAll('.pill')) b.addEventListener('click', () => { V = b.dataset.v; go(); });
+addEventListener('hashchange', () => { fromHash(); go(); });
+L = G.maxUnlock; fromHash();
+await setLang(pickLang());
+// wiki page lists (live); links are redrawn once they arrive
+Promise.allSettled([HDWiki.loadTitles('en'), HDWiki.loadTitles('de')]).then(() => go());
+})();

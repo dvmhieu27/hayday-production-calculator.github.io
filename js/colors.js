@@ -1,0 +1,9 @@
+// Colours of the production building labels (look only). A building the game adds later gets a colour made from its name.
+(function (root) {
+'use strict';
+const COLOR = {"Soup_Kitchen": "#2a6fb8","Sugar_Mill": "#1f9bb0","Sushi_Bar": "#2e4a3a","Hammermill": "#8a5a32","Ice_Cream_Maker": "#d24b55","Hat_Maker": "#6a4f8a","Waffle_Maker": "#c9973a","Jeweler": "#2f8a7a","LobsterPool": "#2f7fb0","Bakery": "#b5652b","Salad_Bar": "#5a9a3a","Candy_Machine": "#e0629b","Sandwich_Bar": "#c08a3e","Tea_Stand": "#4f7d3a","Wok_Kitchen": "#8a2b2b","Taco_Kitchen": "#e2b33a","Doner_Kebab_Stand": "#a0522d","Pasta_Maker": "#d9b550","Pasta_Kitchen": "#b8863b","Flowershop": "#c95f8f","Hotdog_Stand": "#d0612d","Dairy": "#b83a32","Pottery_Studio": "#b0603a","Jam_Maker": "#8e2c48","Sauce_Mixer": "#c2452d","Juice_Press": "#b8892a","Deep_Fryer": "#b07a2a","Barbecue_Grill": "#c0392b","Preservation_Station": "#5f7a4a","Donut_Maker": "#c86a8a","DuckSalon": "#d98fa6","Sewing_Machine": "#c2378a","Popcorn_Pot": "#6e7378","Cake_Oven": "#6f7c8a","Porridge_Bar": "#a88a5a","Smoothie_Mixer": "#e3d27a","Perfumerie": "#9a7ac2","Pie_Oven": "#a5432f","Honey_Extractor": "#d6a01e","Smelter": "#7f3b28","Fondue_Maker": "#b8434f","Yoghurt_Maker": "#9fb6d8","Essentials_Oil_Lab": "#6b9a8a","Stew_Pot": "#7a4a2e","Candle_Maker": "#7d4aa6","Cafe_Kiosk": "#3b2f2a","Bath_Kiosk": "#8fc9a3","Loom": "#8b5e34","Omelet_Maker": "#e6c04a","Cupcake_Maker": "#e58fb0","Milkshake_Bar": "#6fb7c9","Field": "#5c7a2e","Fudge_Shop": "#e79bb3"};
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const color = k => COLOR[k] || `hsl(${hash(k) % 360},42%,40%)`;
+const API = { COLOR, color };
+if (typeof module !== 'undefined') module.exports = API; else root.HDColor = API;
+})(typeof window !== 'undefined' ? window : globalThis);
