@@ -16,29 +16,32 @@ The legend at the top of each tab states its exact formula.
 
 ## Recommend: the calculation (`js/calc.js`, `phases`)
 
-The player comes back after T minutes (the countdown). A cycle has 2 phases of T each, and the bell rings after T. The calculation keeps 5 minutes free before each bell (time to get back into the game), so each phase's queues fill P = T − 5.
+The player comes back after T minutes (the countdown). A cycle has 2 phases of T each. P = T − 5 (5 minutes to get back into the game).
 
-**One product per building and phase.** Nobody can change a queue while the player is away, so in each phase every production building (each copy, e.g. each of 2 Sugar Mills) makes one product, as many runs as fit. The Feed Mill(s) (they feed the animals, which is a given) and the Smelter (very long products) are the exception: they may queue several products and are not tied to the phases.
+**One product per building and phase.** Nobody can change a queue while the player is away, so in each phase every production building (each copy, e.g. each of 2 Sugar Mills) makes one product. The Feed Mill(s) and the Smelter may queue several products.
 
-**Chain products** need something made with the real capacity of a production building, a field or an animal.
+**Queue slots and number of buildings** (set on the page, kept in the browser; default 9 slots per building and all buildings of the level):
 
-- Each one takes at most P; a building runs P minutes of them per phase.
-- Each field gives 1 harvest per phase, and each animal makes 1 product per phase. Each field may grow a different crop.
+- A building finishes at most as many products per phase as it has queue slots (finished products wait in the slots).
+- Its queue keeps running past the bell, so it finishes at most T ÷ production time products per phase.
+- If the longest product a building can make × its slots is shorter than T, its queue runs out before the player comes back: the page warns under the countdown and suggests the Per run tab.
 
-**Products on their own** have only ingredients that are free or not limited (wheat, corn, fruit, mine, fishing and so on).
+**Fields and animals:**
 
-- They are not tied to the countdown and can be any length; the building may run them the whole countdown T.
-- Wheat and corn come from the newspaper (free, not limited).
-- Fruit trees are not limited; the page shows the minimum number needed.
+- Each field gives 1 harvest per phase; a crop longer than P keeps its field for ceil(time ÷ P) phases.
+- Any number of animals may be fed (0 to all), by opportunity cost; an animal whose product takes longer than P gives it every ceil(time ÷ P) returns.
+- Wheat and corn come from the newspaper (free, not limited). Fruit trees are not limited; the page shows the minimum number needed.
+
+Products that need something made with the real capacity of a production building, a field or an animal take at most P.
 
 The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle of 2 phases:
 
 - **Limits:**
-  - building counts, number of fields and number of animals, from `exp_levels.csv` for the level;
+  - buildings, queue slots, fields and animals (counts from `exp_levels.csv` for the level);
   - one product per building and phase (an integer number of buildings per product);
   - for everything made in the line, made in the 2 phases ≥ used in the 2 phases (the rest is sold).
-- **Step 1:** production buildings as busy as the level allows.
-- **Step 2:** keeping that, the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price.
+- **Step 1:** the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price.
+- **Step 2:** keeping that profit, the buildings as busy as possible.
 
 The phase that makes more ingredients for other buildings is the main phase. Runs can be fractional (average over many cycles).
 

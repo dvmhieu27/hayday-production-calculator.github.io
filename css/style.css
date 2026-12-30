@@ -213,7 +213,20 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 /* Recommend: description and a compact countdown side by side */
 .rhead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 32px;margin:0 0 22px}
 .rhead>.legend{flex:1 1 480px;margin:0}
-.rhead>.tmr{flex:0 0 auto;margin:0 0 0 auto;gap:4px 18px;padding:10px 16px 8px;border-radius:12px}
+.rside{flex:0 1 auto;margin:0 0 0 auto;display:flex;flex-direction:column;gap:8px;max-width:520px}
+.rside>.tmr{margin:0;gap:4px 18px;padding:10px 16px 8px;border-radius:12px}
+.twarn{margin:0;font-size:13px;line-height:1.5;color:var(--ink);padding:8px 12px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0}
+.twarn .pill{min-height:26px;padding:2px 12px;font-size:13px;margin-left:4px}
+/* Recommend: queue slots and number of buildings */
+.qc{display:inline-flex;gap:8px;margin-left:8px;vertical-align:middle;font-size:12px;color:var(--mute);font-weight:500}
+.qc label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.qc input{width:3.4em;font:inherit;font-size:12px;padding:1px 3px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);text-align:right}
+.qc input:disabled{opacity:.45}
+.qset{margin:0 0 18px}
+.qset>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);width:max-content}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px 24px;margin-top:12px}
+.qr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qr .mch{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .rhead .tmr .tlab{font-size:11px}
 .rhead .tmr .seg,.rhead .tmr .dg{width:50px}
 .rhead .tmr .dg{font-size:32px;padding:0;border-radius:8px}

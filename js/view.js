@@ -69,13 +69,25 @@ const srcNote = i => { if (C.free(i.k)) return C.S.free; if (!i.from || C.single
 const ONE = n => C.single(n.k);
 const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
+// queue slots (for all buildings of a kind: slots of 1 building × buildings) and number of buildings, kept in the browser
+function qctl(u) {
+  const q = C.queue(u); if (!q) return ''; const S = C.S, m = Math.max(1, q.m), id = esc(u);
+  return `<span class="qc"><label>${esc(S.qSlot)} <input type="number" class="qi" data-u="${id}" data-f="s" min="${m}" max="${m * C.slotMax}" step="${m}" value="${q.s * m}"${q.m ? '' : ' disabled'}></label>`
+    + `<label>${esc(S.qMach)} <input type="number" class="qi" data-u="${id}" data-f="m" min="0" max="${q.n}" step="1" value="${q.m}"><span class="q">/${q.n}</span></label></span>`;
+}
+function qPanel() {
+  const S = C.S; if (!C.buildings.length) return '';
+  return `<details class="qset"${C.qOpen ? ' open' : ''}><summary>${esc(S.qSet)}</summary><div class="qlist">${C.buildings.map(({ u }) => { const c = C.color(u);
+    return `<div class="qr"><span class="mch" style="background:${c};color:${ink(c)}">${wl(u, true)}</span>${qctl(u)}</div>`; }).join('')}</div></details>`;
+}
 function recCard(n, fk) {
   const S = C.S;
   if (n.kind === 'tree') return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="xu">${T(S.treesN, { n: fmt(n.cnt) })}</span>${note(ft(n.t))}</div></div></div>`;
-  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
-  const info = [n.long ? S.spans : null, n.kind !== 'crop' && n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null, n.made > 0 ? (n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used) : null].filter(Boolean).join(' · ');
+  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs * (n.every || 1)) }) : '×' + fmtR(n.runs);   // a long crop keeps its fields for several phases
+  const info = [n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null,
+    n.kind !== 'crop' && n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null, n.made > 0 ? (n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
-  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
+  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
 }
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
 const seg = d => { const m = C.recView; return `<div class="seg2" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${m === 'd'}">${d}</button><button type="button" class="pill" data-rv="t" aria-pressed="${m === 't'}">${C.S.viewT}</button></div>`; };
@@ -93,7 +105,9 @@ function phaseRows(nodes, rows) {
 function renderRec(d) {
   const S = C.S, mode = C.recView;
   // the countdown sits to the right of the description (below it on a narrow screen)
-  let h = `<div class="rhead"><p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div></div>`;
+  // the queues run out before the player comes back: warned under the countdown
+  const warn = !d.bad && d.short && d.short.length ? `<p class="twarn" role="status">${T(esc(S.warnT), { t: esc(ft(d.tMax)), list: d.short.map(x => `${wl(x.u, true)} (${esc(ft(x.q))})`).join(', ') })} <button type="button" class="pill lite" data-tab="p">${esc(S.tP)}</button></p>` : '';
+  let h = `<div class="rhead"><p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div class="rside"><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>${warn}</div></div>` + qPanel();
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
   h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>${seg(S.viewD)}</div>`;
   d.phases.forEach((p, i) => {
@@ -287,6 +301,10 @@ function render(ctx, data) {
   if (ctx.view === 'r') {
     out.innerHTML = renderRec(data);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
+    for (const b of out.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { const t = document.querySelector(`.pill[data-v="${b.dataset.tab}"]`); if (t) t.click(); });
+    for (const i of out.querySelectorAll('input.qi')) i.addEventListener('change', () => { const q = ctx.queue(i.dataset.u); if (!q || i.value === '') return;
+      ctx.setQueue(i.dataset.u, i.dataset.f, i.dataset.f === 's' ? +i.value / Math.max(1, q.m) : +i.value); });
+    const qs = out.querySelector('.qset'); if (qs) qs.addEventListener('toggle', () => ctx.setQOpen(qs.open));
     if (ctx.after) ctx.after();
     if (ctx.recView === 't' && !data.bad) { const rows = ctx.lookup();
       for (const host of out.querySelectorAll('.ptab')) mountTable(host, phaseRows(data.phases[+host.dataset.ph].nodes, rows), { key: 'ph' + host.dataset.ph });

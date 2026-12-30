@@ -75,11 +75,26 @@ let RV = (() => { try { return localStorage.getItem('hdpc_rview') === 't' ? 't' 
 let PH = { T: 240 };
 try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > RESERVE) PH = { T: +v.T }; } catch (e) {}
 const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(PH)); } catch (e) {} };
+// Recommend: queue slots of 1 building (s) and number of buildings used (m) per production building; only changed values are kept
+let QS = (() => { try { const v = JSON.parse(localStorage.getItem('hdpc_queue') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
+let QOPEN = (() => { try { return localStorage.getItem('hdpc_qopen') === '1'; } catch (e) { return false; } })();
+const queueOf = u => { const n = G.count(u, L); if (!(n > 0)) return null; const q = QS[u] || {};
+  const s = Number.isFinite(+q.s) && q.s != null ? Math.max(1, Math.min(calc.SLOTMAX, Math.round(+q.s))) : calc.SLOTS;
+  const m = Number.isFinite(+q.m) && q.m != null ? Math.max(0, Math.min(n, Math.round(+q.m))) : n;
+  return { s, m, n }; };
+const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(u, L);
+  if (f === 's') { v = Math.max(1, Math.min(calc.SLOTMAX, Math.round(v))); if (v === calc.SLOTS) delete q.s; else q.s = v; }
+  else { v = Math.max(0, Math.min(n, Math.round(v))); if (v >= n) delete q.m; else q.m = v; }   // the default is all buildings of the level
+  if (Object.keys(q).length) QS[u] = q; else delete QS[u];
+  try { localStorage.setItem('hdpc_queue', JSON.stringify(QS)); } catch (e) {}
+  go(); };
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
   itemKind: k => G.I[k] ? G.I[k].kind : null, single, flex: calc.flex(),
+  queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
+  setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
   lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });
@@ -89,8 +104,9 @@ function go() {
   if (document.activeElement !== $('num')) $('num').value = L;
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
-  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}` : V + L;
-  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
+  const qkey = () => JSON.stringify(calc.buildings(L).map(({ u }) => { const q = queueOf(u); return [u, q.s, q.m]; }));
+  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}` : V + L;
+  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T, Object.fromEntries(calc.buildings(L).map(({ u }) => [u, queueOf(u)]))) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);
 }
