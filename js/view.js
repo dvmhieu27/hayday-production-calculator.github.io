@@ -15,7 +15,7 @@ const wl = (k, isSrc) => { const n = isSrc ? C.src(k) : C.item(k); return `<a cl
 const note = t => ` <span class="qq">· ${t}</span>`;
 const coin = (v, unit) => v != null ? ` <span class="xu">${fmt(v)} ${unit}</span>` : '';
 const ingDesc = k => C.free(k) ? C.S.free : '';
-const ingLi = (i, fk) => { const f = fk && fk.has(i.k);
+const ingLi = (i, fk) => { const f = (fk && fk.has(i.k)) || (C.made && C.made.has(i.k));
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${ingDesc(i.k) ? note(ingDesc(i.k)) : ''}</li>`; };
 const ingUl = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => ingLi(i, fk)).join('')}</ul>` : '';
 const mhead = (u, cnt, extra) => { const c = C.color(u);
@@ -71,10 +71,17 @@ const er = g => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] || new S
 function renderLine(d) {
   const S = C.S, unit = S.perrun;
   const bn = d.nodes.filter(n => n.kind === 'building' || n.kind === 'animal');
-  const gs = graphs(bn), multi = gs.filter(g => Object.keys(g.n).length > 1), single = gs.filter(g => Object.keys(g.n).length === 1);
+  C.made = new Set(bn.map(n => n.k));
+  // feeds eaten only by animals go with the animals, so the main diagram is not two columns deeper
+  const users = {}; for (const n of bn) for (const i of n.ing) (users[i.k] = users[i.k] || []).push(n);
+  const isAnimalSide = n => n.kind === 'animal' || ((users[n.k] || []).length > 0 && users[n.k].every(u => u.kind === 'animal') && n.sold === 0);
+  const farm = bn.filter(isAnimalSide), rest = bn.filter(n => !isAnimalSide(n));
+  const gs = graphs(rest), multi = gs.filter(g => Object.keys(g.n).length > 1), single = gs.filter(g => Object.keys(g.n).length === 1);
+  const fg = graphs(farm);
   let h = `<p class="legend">${S.legendR}</p>`;
   h += `<div class="total"><span class="tl">${S.total}</span> <b>${fmt(d.total)}</b> <small>${unit}</small><div class="parts">${S.pB}: ${fmt(d.parts.b)} · ${S.pF}: ${fmt(d.parts.f)} · ${S.pA}: ${fmt(d.parts.a)}</div></div>`;
-  if (multi.length) h += `<div class="chains">${multi.map(g => `<div class="grp"><div class="comps">${er(g)}</div></div>`).join('')}</div>`;
+  const grp = (g, head) => `<div class="grp">${head ? `<div class="bh">${head}</div>` : ''}<div class="comps">${Object.keys(g.n).length > 1 ? er(g) : lineCard(Object.values(g.n)[0])}</div></div>`;
+  if (multi.length || fg.length) h += `<div class="chains">${fg.length ? `<div class="grp"><div class="bh">${S.animalsT}</div><div class="comps">${fg.map(g => Object.keys(g.n).length > 1 ? er(g) : lineCard(Object.values(g.n)[0])).join('')}</div></div>` : ''}${multi.map(g => grp(g)).join('')}</div>`;
   if (single.length) h += `<div class="lowh">${S.bonus}</div><div class="low">${single.map(g => lineCard(Object.values(g.n)[0])).join('')}</div>`;
   // supplies: fields, animals, trees, other sources
   const crops = d.nodes.filter(n => n.kind === 'crop').sort((a, b) => b.z - a.z);
@@ -135,10 +142,26 @@ function packItems(box, items, W, mono, best) {
     let j = 0, p = k.find(rest[0]);
     if (best) for (let i = 1; i < rest.length; i++) { const q = k.find(rest[i]); if (q.y < p.y - .5 || (Math.abs(q.y - p.y) <= .5 && area(rest[i]) > area(rest[j]) + 1)) { j = i; p = q; } }
     const it = rest.splice(j, 1)[0]; k.commit(it, p); put(it, p); }
-  box.style.position = 'relative'; box.style.height = H + 'px'; return { w: used, h: H, S: k.S }; }
+  box.style.position = 'relative';
+  for (const it of items) H = Math.max(H, it.el.offsetTop + it.el.offsetHeight);   // real height, so nothing spills out of the box
+  box.style.height = H + 'px'; return { w: used, h: H, S: k.S }; }
 const boxItem = e => { const r = e.getBoundingClientRect(); return { el: e, w: r.width, prof: [[0, r.width, r.height]] }; };
+function splitWide(er, W) {
+  if (er.getBoundingClientRect().width <= W + .5) return;
+  const cols = [...er.children].filter(c => c.classList.contains('col'));
+  const gap = parseFloat(getComputedStyle(er).columnGap) || 96;
+  const chunks = []; let cur = [], w = 0;
+  for (const c of cols) { const cw = c.getBoundingClientRect().width;
+    if (cur.length && w + gap + cw > W) { chunks.push(cur); cur = []; w = 0; }
+    w += (cur.length ? gap : 0) + cw; cur.push(c); }
+  if (cur.length) chunks.push(cur);
+  let prev = er;
+  for (const ch of chunks.slice(1)) { const n = document.createElement('div'); n.className = 'er'; n.dataset.e = er.dataset.e;
+    n.innerHTML = '<svg></svg>'; for (const c of ch) n.appendChild(c); prev.after(n); prev = n; }
+}
 function groupItem(g, Wmax) {
   const box = g.querySelector('.comps');
+  for (const e of [...box.children]) if (e.classList.contains('er')) splitWide(e, Wmax);
   const items = [...box.children].filter(e => !e.hidden).map(e => e.classList.contains('er') ? { el: e, w: e.getBoundingClientRect().width, prof: profEr(e) } : boxItem(e));
   const one = items.reduce((s, i) => s + i.w, 0) + GX * Math.max(0, items.length - 1);
   const res = packItems(box, items, Math.max(1, Math.min(Wmax, one)), false, true);
@@ -231,7 +254,7 @@ function table(rows0) {
 
 // ---------- entry ----------
 function render(ctx, data) {
-  C = ctx; const out = $('out');
+  C = ctx; LAST = [ctx, data]; const out = $('out'); C.made = null;
   if (ctx.view === 'b') { table(data); return; }
   if (ctx.view === 'r') out.innerHTML = renderLine(data);
   else if (ctx.view === 'h') out.innerHTML = renderBest(data, ctx.S.legendH, ctx.S.perh);
@@ -239,6 +262,6 @@ function render(ctx, data) {
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }
 function resetFilters() { MQ = ''; FIL = {}; ING = ''; }
-let LT; addEventListener('resize', () => { clearTimeout(LT); LT = setTimeout(() => { if (C && C.view !== 'b') layout(); }, 120); });
+let LT, LAST = null, LW = innerWidth; addEventListener('resize', () => { clearTimeout(LT); LT = setTimeout(() => { if (!LAST || LAST[0].view === 'b' || innerWidth === LW) return; LW = innerWidth; render(LAST[0], LAST[1]); }, 150); });
 root.HDView = { render, resetFilters, esc };
 })(window);

@@ -128,7 +128,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .pt th.on{color:var(--acc)}
 .pt .n{text-align:right;font-variant-numeric:tabular-nums}
 /* database-diagram style, no frames */
-.chains{display:flex;flex-wrap:wrap;gap:64px 96px;align-items:flex-start;overflow-x:auto;padding:0 0 12px 12px;margin-left:-12px}
+.chains{display:flex;flex-wrap:wrap;gap:64px 96px;align-items:flex-start;overflow:visible;padding:0 0 12px 0}
 .grp{flex:0 1 auto;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:30px}
 .bh{font-weight:700;font-size:18px;margin-bottom:-12px}
 .comps{display:flex;flex-wrap:wrap;gap:44px 80px;align-items:flex-start;width:auto}
@@ -184,3 +184,6 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 #lang .flg.nof{font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:none;border:1px solid var(--line)}
 #langm{max-height:min(70vh,560px);overflow:auto}
 body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,body.rtl .mf{direction:rtl;text-align:right}
+.grp>.bh+.comps{margin-top:22px}
+.chains,.low,.tbls{max-width:100%}
+.comps>.er,.comps>.tb,.er>.col{flex:none}
