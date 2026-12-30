@@ -64,7 +64,9 @@ const er = (g, card) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] 
   return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${r.map(k => card(g.n[k], fk[k])).join('')}</div>`).join('')}</div>`; };
 
 // ---------- Recommend: the line for each countdown ----------
-const srcNote = i => { if (C.free(i.k)) return C.S.free; if (!i.from) return ''; return '← ' + esc(i.kind === 'crop' ? C.src('Field') : C.src(i.from)); };
+// sources that make only one thing (a fruit tree, an animal, a bee hive…) are not drawn and not named: nobody forgets where they come from
+const srcNote = i => { if (C.free(i.k)) return C.S.free; if (!i.from || C.single(i.k)) return ''; return '← ' + esc(i.kind === 'crop' ? C.src('Field') : C.src(i.from)); };
+const ONE = n => C.single(n.k);
 const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
 function recCard(n, fk) {
@@ -84,7 +86,7 @@ function bestRows(data, rows, by) {
 }
 // rows of a phase table: products from raw materials first, then those using goods of other buildings; each by profit per run
 function phaseRows(nodes, rows) {
-  const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(nodes.filter(n => n.kind !== 'tree').map(n => n.k))];   // trees are not tied to the phases
+  const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(nodes.filter(n => !ONE(n)).map(n => n.k))];   // only production buildings and fields
   const made = k => byK.get(k).ing.some(i => C.itemKind(i.k) === 'building');   // uses a good of another building
   return keys.map(k => byK.get(k)).filter(Boolean).sort((a, b) => (made(a.k) - made(b.k)) || (b.xl - a.xl) || C.item(a.k).localeCompare(C.item(b.k)));
 }
@@ -94,9 +96,11 @@ function renderRec(d) {
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
   h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>${seg(S.viewD)}</div>`;
   d.phases.forEach((p, i) => {
-    h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span></h2>`;
+    // fruit trees are not limited: the minimum number of each is noted next to the title
+    const trees = p.nodes.filter(n => n.kind === 'tree').sort((a, b) => b.cnt - a.cnt || C.src(a.u).localeCompare(C.src(b.u)));
+    h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>${trees.length ? ` <span class="q tn">· ${S.treeNeed}: ${trees.map(t => `${wl(t.u, true)} ${fmt(t.cnt)}`).join(', ')}</span>` : ''}</h2>`;
     if (mode === 't') { h += `<div class="ptab" data-ph="${i}"></div>`; return; }
-    const gs = graphs(p.nodes);
+    const gs = graphs(p.nodes.filter(n => !ONE(n)));
     h += `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`;
   });
   return h;

@@ -37,6 +37,9 @@ const txEN = await textsOf('EN'); NE = HDData.names(G, txEN, txEN);
 let highs;
 try { highs = await Module({ locateFile: f => HIGHS_CDN + f }); } catch (e) { say(S.noSolver); console.error(e); return; }
 calc = HDCalc.makeCalc(G, highs);
+// sources that make only one thing (a fruit tree, an animal, a bee hive…)
+const NSRC = {}; for (const k in G.I) NSRC[G.I[k].src] = (NSRC[G.I[k].src] || 0) + 1;
+const single = k => !!G.I[k] && ['tree', 'animal', 'other'].includes(G.I[k].kind) && NSRC[G.I[k].src] === 1;
 
 // ---- language menu (the game's languages) ----
 const flag = c => HDI18n.FLAG[c] ? `<img class="flg" src="https://flagcdn.com/${HDI18n.FLAG[c]}.svg" alt="" width="24" height="16" loading="lazy">` : `<span class="flg nof">${esc(c)}</span>`;
@@ -76,7 +79,7 @@ const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(P
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
-  itemKind: k => G.I[k] ? G.I[k].kind : null, flex: calc.flex(),
+  itemKind: k => G.I[k] ? G.I[k].kind : null, single, flex: calc.flex(),
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
   lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });

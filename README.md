@@ -42,7 +42,7 @@ The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycl
 
 The phase that makes more ingredients for other buildings is the main phase. Runs can be fractional (average over many cycles).
 
-Shown for each phase, as a diagram (arrows from what makes an ingredient to what uses it; fields are shown like a building) or as a table (the lookup table's columns without the level; products from raw materials first, then those using goods of other buildings, each by profit per run).
+Sources that make only one thing (fruit trees, animals, bee hives…) are left out of the diagram and the table, and their ingredients carry no source note; the minimum number of each fruit tree is noted next to the phase title. Shown for each phase, as a diagram (arrows from what makes an ingredient to what uses it; fields are shown like a building) or as a table (the lookup table's columns without the level; products from raw materials first, then those using goods of other buildings, each by profit per run).
 
 Fixed rules:
 
