@@ -15,7 +15,7 @@ const wl = (k, isSrc) => { const n = isSrc ? C.src(k) : C.item(k); return `<a cl
 const note = t => ` <span class="qq">· ${t}</span>`;
 const coin = (v, unit) => v != null ? ` <span class="xu">${fmt(v)} ${unit}</span>` : '';
 const ingDesc = k => C.free(k) ? C.S.free : '';
-const ingLi = (i, fk) => { const f = (fk && fk.has(i.k)) || (C.made && C.made.has(i.k));
+const ingLi = (i, fk) => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${ingDesc(i.k) ? note(ingDesc(i.k)) : ''}</li>`; };
 const ingUl = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => ingLi(i, fk)).join('')}</ul>` : '';
 const mhead = (u, cnt, extra) => { const c = C.color(u);
@@ -29,76 +29,6 @@ function bestCard(x, unit) {
 }
 function renderBest(d, legend, unit) {
   return `<p class="legend">${legend}</p>` + (d.length ? `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>` : `<p class="note">${C.S.none}</p>`);
-}
-
-// ---------- Recommend: diagram of the line ----------
-function stableSort(arr, key) { return arr.map((v, i) => [key(v), i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }
-function graphs(nodes) {            // connected chains: arrow a -> b when b uses a product made in the line
-  const S = new Map(); nodes.forEach(n => S.set(n.k, n));
-  const E = []; for (const n of nodes) for (const i of n.ing) if (S.has(i.k) && i.k !== n.k) E.push([i.k, n.k]);
-  const comp = {}; for (const k of S.keys()) comp[k] = k; const f = x => { while (comp[x] !== x) x = comp[x]; return x; };
-  for (const [a, b] of E) comp[f(a)] = f(b);
-  const G = new Map(); for (const k of S.keys()) { const r = f(k); if (!G.has(r)) G.set(r, []); G.get(r).push(k); }
-  const out = [];
-  for (const ks of G.values()) {
-    const ns = new Set(ks), par = {}, ch = {};
-    for (const n of ns) { par[n] = E.filter(e => e[1] === n).map(e => e[0]); ch[n] = E.filter(e => e[0] === n).map(e => e[1]); }
-    const lay = {}; const lv = n => { if (!(n in lay)) { lay[n] = 0; lay[n] = 1 + Math.max(-1, ...par[n].map(lv)); } return lay[n]; };
-    for (const n of ns) lv(n);
-    for (const n of [...ns].sort((a, b) => lay[b] - lay[a])) if (ch[n].length) lay[n] = Math.min(...ch[n].map(c => lay[c])) - 1;
-    const nr = Math.max(...Object.values(lay)) + 1, rows = Array.from({ length: nr }, () => []);
-    for (const n of [...ns].sort((a, b) => C.item(a).localeCompare(C.item(b)))) rows[lay[n]].push(n);
-    for (let it = 0; it < 4; it++) {
-      for (let r = 1; r < rows.length; r++) { const pos = {}; rows[r - 1].forEach((n, i) => pos[n] = i);
-        rows[r] = stableSort(rows[r], n => { const ps = par[n].filter(a => a in pos); return ps.length ? ps.reduce((s, a) => s + pos[a], 0) / ps.length : 99; }); }
-      for (let r = rows.length - 2; r >= 0; r--) { const pos = {}; rows[r + 1].forEach((n, i) => pos[n] = i);
-        rows[r] = stableSort(rows[r], n => { const cs = ch[n].filter(c => c in pos); return cs.length ? cs.reduce((s, c) => s + pos[c], 0) / cs.length : 99; }); }
-    }
-    const val = [...ns].reduce((s, k) => s + S.get(k).z * S.get(k).v, 0);
-    out.push({ n: Object.fromEntries([...ns].map(k => [k, S.get(k)])), r: rows.filter(r => r.length), e: E.filter(([a]) => ns.has(a)), val });
-  }
-  return out.sort((a, b) => Object.keys(b.n).length - Object.keys(a.n).length || b.val - a.val);
-}
-function lineCard(n, fk) {
-  const unit = C.S.perrun;
-  const info = [n.share < 0.9995 ? T(C.S.time, { p: pct(n.share) }) : null, n.sold > 0.005 ? T(C.S.sold, { p: pct(n.sold) }) : C.S.used].filter(Boolean).join(' · ');
-  const head = n.kind === 'crop' ? '' : mhead(n.u, n.cnt);
-  const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, unit)}${note(C.S.alt)}${a.dia ? note(C.S.dia) : ''}</div>${ingUl(a.ing)}</div>`).join('');
-  return `<div class="tb" data-id="${esc(n.k)}">${head}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${n.y > 1 ? ` <span class="qq">×${n.y}</span>` : ''}${note(ft(n.t))}${coin(n.v, unit)}${n.dia ? note(C.S.dia) : ''}</div><div class="qq sh">${info}</div></div>${ingUl(n.ing, fk)}${alt}</div>`;
-}
-const er = g => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] || new Set()).add(a));
-  return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${r.map(k => lineCard(g.n[k], fk[k])).join('')}</div>`).join('')}</div>`; };
-function renderLine(d) {
-  const S = C.S, unit = S.perrun;
-  const bn = d.nodes.filter(n => n.kind === 'building' || n.kind === 'animal');
-  C.made = new Set(bn.map(n => n.k));
-  // feeds eaten only by animals go with the animals, so the main diagram is not two columns deeper
-  const users = {}; for (const n of bn) for (const i of n.ing) (users[i.k] = users[i.k] || []).push(n);
-  const isAnimalSide = n => n.kind === 'animal' || ((users[n.k] || []).length > 0 && users[n.k].every(u => u.kind === 'animal') && n.sold === 0);
-  const farm = bn.filter(isAnimalSide), rest = bn.filter(n => !isAnimalSide(n));
-  const gs = graphs(rest), multi = gs.filter(g => Object.keys(g.n).length > 1), single = gs.filter(g => Object.keys(g.n).length === 1);
-  const fg = graphs(farm);
-  let h = `<p class="legend">${S.legendR}</p>`;
-  h += `<div class="total"><span class="tl">${S.total}</span> <b>${fmt(d.total)}</b> <small>${unit}</small><div class="parts">${S.pB}: ${fmt(d.parts.b)} · ${S.pF}: ${fmt(d.parts.f)} · ${S.pA}: ${fmt(d.parts.a)}</div></div>`;
-  const grp = (g, head) => `<div class="grp">${head ? `<div class="bh">${head}</div>` : ''}<div class="comps">${Object.keys(g.n).length > 1 ? er(g) : lineCard(Object.values(g.n)[0])}</div></div>`;
-  if (multi.length || fg.length) h += `<div class="chains">${fg.length ? `<div class="grp"><div class="bh">${S.animalsT}</div><div class="comps">${fg.map(g => Object.keys(g.n).length > 1 ? er(g) : lineCard(Object.values(g.n)[0])).join('')}</div></div>` : ''}${multi.map(g => grp(g)).join('')}</div>`;
-  if (single.length) h += `<div class="lowh">${S.bonus}</div><div class="low">${single.map(g => lineCard(Object.values(g.n)[0])).join('')}</div>`;
-  // supplies: fields, animals, trees, other sources
-  const crops = d.nodes.filter(n => n.kind === 'crop').sort((a, b) => b.z - a.z);
-  const cards = [];
-  if (crops.length) cards.push(`<div class="tb">${mhead('Field', d.fields)}<ul class="ing">${crops.map(n => `<li><span class="in">${wl(n.k)}</span> <span class="xu">${T(S.fieldsN, { n: fmt(n.z) })}</span>${note(n.sold > 0.005 ? T(S.sold, { p: pct(n.sold) }) : S.used)}${note(fmt(n.v) + ' ' + unit + ' ' + S.perField)}</li>`).join('')}</ul></div>`);
-  const an = d.nodes.filter(n => n.kind === 'animal');
-  const allA = (d.animalsAll || []);
-  if (allA.length) cards.push(`<div class="tb"><div class="th">${S.animalsT}</div><ul class="ing">${allA.map(a => { const n = an.find(x => x.u === a.u);
-    return `<li><span class="in">${wl(a.u, true)}</span> <span class="xu">${T(S.animalsN, { n: fmt(n ? n.z : 0), c: fmt(a.c) })}</span></li>`; }).join('')}</ul></div>`);
-  if (d.trees.length) cards.push(`<div class="tb"><div class="th">${S.treesT}</div><ul class="ing">${d.trees.map(t => `<li><span class="in">${wl(t.u, true)}</span> <span class="xu">${T(S.treesN, { n: fmt(t.n) })}</span>${note(C.item(t.k))}</li>`).join('')}</ul></div>`);
-  if (d.other.length) cards.push(`<div class="tb"><div class="th">${S.otherT}</div><ul class="ing">${d.other.map(o => `<li><span class="in">${wl(o.k)}</span>${note(C.src(o.u))}</li>`).join('')}</ul></div>`);
-  if (cards.length) h += `<div class="tbls sup">${cards.join('')}</div>`;
-  const idle = d.idle.filter(i => i.u !== 'Field' && !d.animalsAll.some(a => a.u === i.u));
-  if (idle.length) h += `<p class="idle">${S.idleT}:</p><ul class="idl">${idle.map(i => `<li><b>${wl(i.u, true)}</b>${i.cnt > 1 ? ` ×${fmt(i.cnt)}` : ''} — ${i.nosell ? S.nosell : T(S.idleN, { p: pct(i.free / i.cnt) })}</li>`).join('')}</ul>`;
-  if (d.full.length) h += `<p class="idle">${S.fullT}: <b>${d.full.map(u => wl(u, true)).join(', ')}</b></p>`;
-  if (d.nodia) h += `<div class="lowh">${S.nodiaT}</div><div class="total sm"><span class="tl">${S.total}</span> <b>${fmt(d.nodia.total)}</b> <small>${unit}</small></div><div class="low">${d.nodia.nodes.map(n => lineCard(n)).join('')}</div>`;
-  return h;
 }
 
 // ---------- 2 phases on a countdown ----------
@@ -117,7 +47,6 @@ function renderPhases(d) {
   const S = C.S, unit = S.perrun;
   let h = `<p class="legend">${S.legendF}</p>`;
   h += `<div id="tmr" class="tmr"></div>`;
-  if (d.bad) return h + `<p class="note">${S.badT}</p>`;
   h += `<div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small><div class="parts">${T(S.ph, { n: 1 })}: ${fmt(d.phases[0].profit)} · ${T(S.ph, { n: 2 })}: ${fmt(d.phases[1].profit)} · ${S.soloS}: ${fmt(d.solo.profit)} · ${T(S.fit, { t: ft(d.P) })}</div></div>`;
   d.phases.forEach((p, i) => { h += `<div class="lowh phh" data-ph="${i + 1}">${T(S.ph, { n: i + 1 })} <span class="q">· ${fmt(p.profit)} ${S.coins}</span></div>` +
     (p.units.length ? `<div class="tbls sup2">${p.units.map(x => phaseCard(x)).join('')}</div>` : `<p class="note">${S.phaseNone}</p>`); });
@@ -284,10 +213,9 @@ function table(rows0) {
 
 // ---------- entry ----------
 function render(ctx, data) {
-  C = ctx; LAST = [ctx, data]; const out = $('out'); C.made = null;
+  C = ctx; LAST = [ctx, data]; const out = $('out');
   if (ctx.view === 'b') { table(data); return; }
-  if (ctx.view === 'r') out.innerHTML = renderLine(data);
-  else if (ctx.view === 'f') out.innerHTML = renderPhases(data);
+  if (ctx.view === 'r') out.innerHTML = renderPhases(data);
   else if (ctx.view === 'h') out.innerHTML = renderBest(data, ctx.S.legendH, ctx.S.perh);
   else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
   if (ctx.after) ctx.after();

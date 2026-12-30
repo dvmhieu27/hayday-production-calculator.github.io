@@ -4,14 +4,15 @@
 const $ = id => document.getElementById(id);
 const esc = HDView.esc;
 const HIGHS_CDN = 'https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
-const VIEWS = { r: 'recommend', f: 'phases', h: 'hour', p: 'run', b: 'table' };
+const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
+const RESERVE = 5;   // minutes the calculation keeps free before the bell (time to get back into the game)
 let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
 let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
 const cache = {}, texts = {};
 const get = async p => { const r = await fetch('database/' + p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
 const say = t => { $('out').innerHTML = `<p class="note">${esc(t)}</p>`; };
 const labels = () => {
-  document.querySelectorAll('.pill[data-v]').forEach(b => b.textContent = S[{ r: 'tR', f: 'tF', h: 'tH', p: 'tP', b: 'tB' }[b.dataset.v]]);
+  document.querySelectorAll('.pill[data-v]').forEach(b => b.textContent = S[{ r: 'tR', h: 'tH', p: 'tP', b: 'tB' }[b.dataset.v]]);
   $('lvw').textContent = S.lv;
 };
 labels(); say(S.loading);
@@ -66,16 +67,19 @@ async function setLang(code) {
   LM.addEventListener('mousemove', e => { const li = e.target.closest('li'); if (li) mark(OP().indexOf(li)); });
   document.addEventListener('click', e => { if (!LM.hidden && !$('lang').contains(e.target)) close(false); }); }
 
-// ---- 2 phases: time away T and minutes left free b (kept in the browser) ----
-let PH = { T: 240, b: 10 };
-try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > 0 && v.b >= 0) PH = { T: +v.T, b: +v.b }; } catch (e) {}
+// ---- Recommend: time until the player comes back, T minutes (kept in the browser) ----
+let PH = { T: 240 };
+try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > RESERVE) PH = { T: +v.T }; } catch (e) {}
 const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(PH)); } catch (e) {} };
+// sounds of the game for the bell: database/audio/sounds.json (written by tools/hayday_fetch.py from the .xapk)
+try { const j = JSON.parse(await get('audio/sounds.json')); HDTimer.setSounds((j.sounds || []).map(x => ({ file: 'database/' + x.file, name: x.file.split('/').pop() }))); }
+catch (e) { HDTimer.setSounds([]); }
 
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
-  itemKind: k => G.I[k] ? G.I[k].kind : null, after: V === 'f' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
+  itemKind: k => G.I[k] ? G.I[k].kind : null, after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });
 function go() {
   for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
@@ -83,8 +87,8 @@ function go() {
   if (document.activeElement !== $('num')) $('num').value = L;
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
-  const key = V === 'b' ? 'b' : V === 'f' ? `f${L}|${PH.T}|${PH.b}` : V + L;
-  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.recommend(L) : V === 'f' ? calc.twoPhase(L, PH.T, PH.b) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
+  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}` : V + L;
+  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.twoPhase(L, PH.T, RESERVE) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);
 }

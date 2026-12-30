@@ -7,34 +7,40 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 
 | Tab | What it shows |
 |---|---|
-| **Recommend** | One production line for the whole farm at the chosen level. It gives the highest **profit per run** for the line as a whole. Every production building keeps working. Fields and animals are limited to the level's numbers. Fruit trees are not limited, so the page shows the minimum number needed. |
-| **2 phases** | A plan for playing on a countdown. Enter the time you will be away (T) and the minutes to leave free before the bell (b). Each phase's queues fill T − b. Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. Has a countdown with a bell (Web Audio), kept across reloads. |
+| **Recommend** | A plan for the whole farm, played on a countdown. Set the countdown to the time until you come back (T): hours : minutes : seconds, with Start, Pause, Resume and Reset. Each phase's queues fill T − 5 minutes (time to get back into the game). Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. The bell plays a sound of the game (chosen from `database/audio`), and the countdown is kept across reloads. |
 | **Per hour** | For each production building on its own, the product with the highest profit per hour. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. |
 | **All products** | Exact lookup table, with sorting and filters. |
 
 The legend at the top of each tab states its exact formula.
 
-## Recommend: the calculation (`js/calc.js`)
+## Recommend: the calculation (`js/calc.js`, `twoPhase`)
 
-The tab solves a linear programme with HiGHS, loaded from cdn.jsdelivr.net.
+The player comes back after T minutes (the countdown). A cycle has 2 phases of T each, and the bell rings after T. The calculation keeps 5 minutes free before each bell (time to get back into the game), so each phase's queues fill P = T − 5. Queues have unlimited slots. The line is in a steady state: ingredients are already in stock, and anything left over is sold at the start of a phase.
 
-- **Variables.** `z_k` is the number of buildings, fields or animals busy with product `k`, on average.
-- **Line profit per run.** `Σ z_k × profit per run of k`. For every building, field and animal, that is the profit per run of what it makes, weighted by the share of its time spent on it.
-- **Ingredient cost.** Every ingredient costs its max sale price, because it could be sold instead. An ingredient made inside the line is paid to the building that made it. So when a building's best product uses up other buildings' time, that time is a cost to the line (opportunity cost).
-- **Limits** (from `exp_levels.csv` for the level):
-  - building counts (Feed Mill, Sugar Mill, Smelter and so on);
-  - number of fields;
-  - number of habitats × animals per habitat.
-- **Balance.** For everything made in the line, made ≥ used.
-- **Step 1.** Production buildings never idle: the line is made as busy as the level allows.
-- **Step 2.** Keeping that, the profit per run of the line is maximised.
-- **What gets reported.**
-  - Buildings that still cannot run all the time, and the capacities that hold them back.
-  - Products that tie on profit.
-  - The same line without products that need diamonds.
+**Chain products** need something made with the real capacity of a production building, a field or an animal.
 
-Goods from the mine, fishing, lobster pool, duck salon, mussels, beehives and squirrels are not limited. They cost their max price.
+- They go into the phases, and each one takes at most P.
+- Each building has P minutes per phase.
+- Each field gives 1 harvest per phase, and each animal makes 1 product per phase (nobody replants or feeds while you are away).
+
+**Products on their own** have only ingredients that are free or not limited (wheat, corn, fruit, mine, fishing and so on).
+
+- They are not tied to the phases and can be any length.
+- Wheat and corn come from the newspaper (free, not limited).
+- Fruit trees are not limited; the page shows the minimum number needed.
+
+The linear programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle:
+
+- **Limits:**
+  - building counts, number of fields and number of animals, from `exp_levels.csv` for the level;
+  - for everything made in the line, made ≥ used over the cycle.
+- **Step 1:** production buildings as busy as the level allows.
+- **Step 2:** keeping that, the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price; one made in the line is paid to the building that made it.
+
+The work is then split into the phases. Buildings that supply others make their ingredients in phase 1 and goods to sell in phase 2. Buildings that make goods to sell run in both phases.
+
+Shown for each phase: one card per building, with the number of runs (average, all buildings of a kind together), the profit per run, and where each ingredient comes from. The page also shows the buildings that cannot be kept busy and the capacities that are full.
 
 Fixed rules:
 
@@ -51,6 +57,8 @@ By hand:
 1. Run `tools/hayday_fetch.py` (Python 3.8+). It downloads and decodes the game's CSV files, all languages included, into `hayday_csv_<hash>.zip`.
 2. Unzip the whole content of that zip into `database/`, so the folder holds `database/fingerprint.json`, `database/data/…` and `database/localization/…`.
 3. When the game updates, repeat. The page reads whatever is in `database/`.
+
+With `--apk` (and so with `update_database.bat`), the script also copies the sound files inside the .xapk into `database/audio/` and lists the playable ones in `database/audio/sounds.json`. The bell of the countdown is picked from that list. The game's FMOD sound banks (`.bank`) are copied as well, but a browser cannot play them.
 
 The page finds its files through `fingerprint.json`. It reads:
 
@@ -78,7 +86,7 @@ js/view.js          cards, diagrams with arrows, automatic layout, search, table
 js/wiki.js          wiki links (page list read live from the Fandom API, title pattern for new pages)
 js/i18n.js          interface text, 22 languages
 js/colors.js        colours of the building labels
-js/timer.js         countdown and bell of the 2-phase tab
+js/timer.js         countdown and bell of the Recommend tab
 js/app.js           start-up, language menu, level, tabs
 tools/hayday_fetch.py   downloads the game data
 tools/update_database.bat  drag a .xapk onto it: refreshes database/
