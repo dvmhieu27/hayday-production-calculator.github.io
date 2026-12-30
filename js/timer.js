@@ -60,12 +60,13 @@ function draw() {
     <span class="ul">${esc(unit)}</span><button type="button" class="sb" data-s="${id}" data-d="-1" aria-label="-1 ${esc(unit)}"${edit ? '' : ' disabled'}>▼</button></div>`;
   const status = m === 'run' ? T(S.bellAt, { c: new Date(st.end).toLocaleTimeString(S.loc, { hour: '2-digit', minute: '2-digit' }) }) : m === 'pause' ? S.pause : m === 'rang' ? S.done : '';
   const btn = (id, txt, main) => `<button type="button" id="${id}" class="pill"${main ? ' aria-pressed="true"' : ''}>${esc(txt)}</button>`;
+  // buttons stacked: Start over Test the bell; while counting Pause / Resume over Reset (no bell test then)
   const ctl = m === 'run' ? btn('tPause', '⏸ ' + S.pause) + btn('tReset', '↺ ' + S.reset)
     : m === 'pause' ? btn('tResume', '▶ ' + S.resume, true) + btn('tReset', '↺ ' + S.reset)
-    : btn('tGo', '▶ ' + S.go, true);
+    : btn('tGo', '▶ ' + S.go, true) + `<button type="button" id="tBell" class="pill lite">♪ ${esc(S.testBell)}</button>`;
   el.innerHTML = `<div class="tlab">${esc(S.tAway)}</div>
     <div class="clock${m === 'rang' ? ' done' : ''}" role="timer" aria-live="off">${seg('h', h, S.h, 99)}<span class="colon">:</span>${seg('m', mi, S.min, 59)}<span class="colon">:</span>${seg('s', s, S.sec, 59)}</div>
-    <div class="tside"><div class="tst">${esc(status)}</div><div class="tbt">${ctl}<button type="button" id="tBell" class="pill lite">♪ ${esc(S.testBell)}</button></div></div>`;
+    <div class="tside"><div class="tst">${esc(status)}</div><div class="tbt">${ctl}</div></div>`;
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
   on('tGo', start); on('tPause', pause); on('tResume', resume); on('tReset', reset); on('tBell', () => bell(1));
   if (!edit) return;

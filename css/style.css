@@ -235,7 +235,9 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .rhead .tmr .ul{font-size:11px;margin-top:0}
 .rhead .tmr .tside{gap:6px}
 .rhead .tmr .tst{font-size:13px}
-.rhead .tmr .tbt{gap:8px}
+.rhead .tmr .tbt{gap:6px;flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.rhead .tmr{grid-template-columns:auto auto;justify-content:start}
+.rhead .tmr .tbt .pill{white-space:nowrap;min-width:150px}
 .rhead .tmr .pill{min-height:32px;padding-top:4px;padding-bottom:4px;font-size:14px}
 .tbls.sup2{margin-top:24px}
 /* Recommend: the 2 phase sections (a line under each title), diagram / table switch */

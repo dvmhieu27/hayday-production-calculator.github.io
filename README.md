@@ -53,6 +53,10 @@ Fixed rules:
 - Wheat and corn count 0 coins in the chain tabs, because nobody buys them.
 - Diamonds, lobsters, ducks and vouchers count 0.
 
+## Updating the page files
+
+`index.html` loads `css/style.css` and `js/*.js` with `?v=…` at the end. When you change those files, change that value too: browsers and GitHub Pages then load the new files instead of old copies they kept.
+
 ## Game data (`database/`)
 
 **Quickest way (Windows):** drag the Hay Day `.xapk` (or `.apk` / `.apks`) onto `tools/update_database.bat`. It reads the game data out of the file, checks that it is complete, then deletes everything in `database/` and puts the new data there. Needs Python 3.8+; it installs the `zstandard` package by itself when your Python needs it.
