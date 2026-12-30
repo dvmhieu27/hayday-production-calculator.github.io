@@ -92,7 +92,8 @@ function phaseRows(nodes, rows) {
 }
 function renderRec(d) {
   const S = C.S, mode = C.recView;
-  let h = `<p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>`;
+  // the countdown sits to the right of the description (below it on a narrow screen)
+  let h = `<div class="rhead"><p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div></div>`;
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
   h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>${seg(S.viewD)}</div>`;
   d.phases.forEach((p, i) => {

@@ -210,6 +210,20 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .tmr .pill{min-height:38px}
 .tmr .pill.lite{border-color:var(--line);color:var(--mute);font-weight:500}
 @media (max-width:700px){.tmr{grid-template-columns:1fr}.tmr .clock{grid-row:auto;justify-content:center}}
+/* Recommend: description and a compact countdown side by side */
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 32px;margin:0 0 22px}
+.rhead>.legend{flex:1 1 480px;margin:0}
+.rhead>.tmr{flex:0 0 auto;margin:0 0 0 auto;gap:4px 18px;padding:10px 16px 8px;border-radius:12px}
+.rhead .tmr .tlab{font-size:11px}
+.rhead .tmr .seg,.rhead .tmr .dg{width:50px}
+.rhead .tmr .dg{font-size:32px;padding:0;border-radius:8px}
+.rhead .tmr .colon{font-size:26px;margin-top:-12px}
+.rhead .tmr .sb{width:36px;height:18px;font-size:10px}
+.rhead .tmr .ul{font-size:11px;margin-top:0}
+.rhead .tmr .tside{gap:6px}
+.rhead .tmr .tst{font-size:13px}
+.rhead .tmr .tbt{gap:8px}
+.rhead .tmr .pill{min-height:32px;padding-top:4px;padding-bottom:4px;font-size:14px}
 .tbls.sup2{margin-top:24px}
 /* Recommend: the 2 phase sections (a line under each title), diagram / table switch */
 .rtop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0 0 6px}
