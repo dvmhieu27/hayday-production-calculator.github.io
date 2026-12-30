@@ -7,7 +7,12 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+main{max-width:1760px;margin:0 auto;padding:28px 24px 48px}
+.legend{max-width:1100px}
+.grp>.bh{width:0;min-width:100%}
+.chains>.grp,.low>.grp{border-top:1px solid var(--line);padding-top:22px}
+.low{border-top:1px solid var(--line);padding-top:30px}
+.low>.grp{border-top:0;padding-top:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -161,10 +166,10 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .pt th.on{color:var(--acc)}
 .pt .n{text-align:right;font-variant-numeric:tabular-nums}
 /* database-diagram style, no frames */
-.chains{display:flex;flex-wrap:nowrap;gap:96px;align-items:flex-start;overflow-x:auto;padding:0 0 12px 12px;margin-left:-12px}
-.grp{flex:none;display:flex;flex-direction:column;gap:30px}
+.chains{display:flex;flex-wrap:wrap;gap:64px 96px;align-items:flex-start;overflow-x:auto;padding:0 0 12px 12px;margin-left:-12px}
+.grp{flex:0 1 auto;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:30px}
 .bh{font-weight:700;font-size:18px;margin-bottom:-12px}
-.comps{display:flex;gap:64px;align-items:flex-start;width:max-content}
+.comps{display:flex;flex-wrap:wrap;gap:44px 80px;align-items:flex-start;width:auto}
 .singles{display:flex;gap:56px;align-items:flex-start;width:max-content}
 .er{position:relative;display:flex;gap:96px;align-items:flex-start;width:max-content}
 .col{display:flex;flex-direction:column;gap:30px;align-items:flex-start}
@@ -187,7 +192,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .qq{color:var(--mute)}
 </style>
 <div id="lang"><button id="langb" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langm"><span class="fl" data-l="en"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0h60v30H0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span><span class="fl" data-l="de"><svg viewBox="0 0 5 3" aria-hidden="true"><path d="M0 0h5v3H0z"/><path d="M0 1h5v2H0z" fill="#D00"/><path d="M0 2h5v1H0z" fill="#FFCE00"/></svg></span><span class="fl" data-l="vi"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30v20H0z" fill="#DA251D"/><path d="M15 4l1.76 5.42h5.7l-4.61 3.35 1.76 5.42L15 14.84l-4.61 3.35 1.76-5.42-4.61-3.35h5.7z" fill="#FF0"/></svg></span><span class="ln" translate="no"></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul id="langm" role="listbox" tabindex="-1" hidden><li role="option" id="lo-en" data-l="en" lang="en" translate="no" aria-selected="false"><span class="fl"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0h60v30H0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span><span class="ln">English</span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li role="option" id="lo-de" data-l="de" lang="de" translate="no" aria-selected="false"><span class="fl"><svg viewBox="0 0 5 3" aria-hidden="true"><path d="M0 0h5v3H0z"/><path d="M0 1h5v2H0z" fill="#D00"/><path d="M0 2h5v1H0z" fill="#FFCE00"/></svg></span><span class="ln">Deutsch</span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li role="option" id="lo-vi" data-l="vi" lang="vi" translate="no" aria-selected="false"><span class="fl"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30v20H0z" fill="#DA251D"/><path d="M15 4l1.76 5.42h5.7l-4.61 3.35 1.76 5.42L15 14.84l-4.61 3.35 1.76-5.42-4.61-3.35h5.7z" fill="#FF0"/></svg></span><span class="ln">Tiếng Việt</span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li></ul></div>
-<h1 id="h">Hay Day Management Tool · level <span class="numf"><input id="num" type="number" min="1" max="126" step="1" value="30" placeholder="1–126" inputmode="numeric"><span class="stp"><button id="up" type="button" aria-label="+1">▲</button><button id="dn" type="button" aria-label="-1">▼</button></span></span></h1>
+<h1 id="h">Hay Day Management Tool · level <span class="numf"><input id="num" type="number" min="1" max="126" step="1" value="126" placeholder="1–126" inputmode="numeric"><span class="stp"><button id="up" type="button" aria-label="+1">▲</button><button id="dn" type="button" aria-label="-1">▼</button></span></span></h1>
 <div class="bar" role="group">
   <button class="pill" data-v="h"></button>
   <button class="pill" data-v="r"></button>
@@ -255,7 +260,7 @@ function arrows(){
   }
 }
 addEventListener('resize',arrows);
-const cache={};let L=30,V='h';
+const cache={};let L=126,V='h';
 const file=()=>({h:'h.json',r:'r.json',c:'c.json',b:'t.json'})[V];
 function go(){
   const f=file();
@@ -273,8 +278,8 @@ function render(P){
   const d=P[L];
   if(V==='h'||V==='c'){
     let h='';
-    const grp=(head,gs,forced)=>{const M=gs.filter(g=>Object.keys(g.n).length>1),S=gs.filter(g=>Object.keys(g.n).length==1);
-      return `<div class="grp">${head?`<div class="bh">${head.map(([n,t])=>`${esc(n)} <span class="q">· ${ft(t)}</span>`).join(' + ')}${forced?`<div class="bnote">${S.forced}</div>`:''}</div>`:''}${M.length?`<div class="comps">${M.map(er).join('')}</div>`:''}${S.length?`<div class="singles">${S.map(g=>tbl(g.n[Object.keys(g.n)[0]])).join('')}</div>`:''}</div>`};
+    const grp=(head,gs,forced)=>{const M=gs.filter(g=>Object.keys(g.n).length>1),SN=gs.filter(g=>Object.keys(g.n).length==1);
+      return `<div class="grp">${head?`<div class="bh">${head.map(([n,t])=>`${esc(n)} <span class="q">· ${ft(t)}</span>`).join(' + ')}${forced?`<div class="bnote">${S.forced}</div>`:''}</div>`:''}${M.length?`<div class="comps">${M.map(er).join('')}</div>`:''}${SN.length?`<div class="singles">${SN.map(g=>tbl(g.n[Object.keys(g.n)[0]])).join('')}</div>`:''}</div>`};
     const SG=d.single||[],multi=SG.filter(g=>Object.keys(g.n).length>1),one=SG.filter(g=>Object.keys(g.n).length==1);
     const F=d.field||{s:[],l:[]},M=d.fm||{f:[],link:false},crops=[...F.s,...F.l];
     const field=crops.length?{m:S.field,p:crops.map(([n,t,v])=>[n,'· '+ft(t),v]),k:[]}:null;
