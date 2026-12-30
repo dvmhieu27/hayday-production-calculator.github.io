@@ -7,6 +7,7 @@ const norm = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').rep
 const ink = c => { const m = String(c).match(/^#([0-9a-f]{6})$/i); if (!m) return '#fff'; const n = parseInt(m[1], 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 165 ? '#1d1a16' : '#fff'; };
 let C = null;            // context: { S, item(k), src(k), link(k, isSrc), color(k), L, view }
 const fmt = n => (+n).toLocaleString(C.S.loc, { maximumFractionDigits: 1 });
+const fmtR = n => (+n).toLocaleString(C.S.loc, { maximumFractionDigits: Math.abs(n) < 1 ? 2 : 1 });
 const pct = x => (x * 100).toLocaleString(C.S.loc, { maximumFractionDigits: 0 }) + '%';
 const ft = m => { if (m == null || !m) return '—'; m = Math.round(m * 100) / 100; const h = Math.floor(m / 60), r = Math.round((m - h * 60) * 100) / 100;
   return h ? (r ? `${h} ${C.S.h} ${r} ${C.S.min}` : `${h} ${C.S.h}`) : `${r} ${C.S.min}`; };
@@ -28,7 +29,7 @@ function bestCard(x, unit) {
   return `<div class="tb">${mhead(x.u, x.c)}${x.ps.map(p).join('')}${nd}</div>`;
 }
 function renderBest(d, legend, unit) {
-  return `<p class="legend">${legend}</p>` + (d.length ? `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>` : `<p class="note">${C.S.none}</p>`);
+  return `<p class="legend">${legend}</p>` + (d.length ? `<div class="rtop"><span></span>${seg(C.S.viewC)}</div>` + (C.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>`) : `<p class="note">${C.S.none}</p>`);
 }
 
 // ---------- diagrams: an arrow from the building that makes an ingredient to the one that uses it ----------
@@ -69,10 +70,17 @@ const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i =
 function recCard(n, fk) {
   const S = C.S;
   if (n.kind === 'tree') return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="xu">${T(S.treesN, { n: fmt(n.cnt) })}</span>${note(ft(n.t))}</div></div></div>`;
-  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmt(n.runs) }) : '×' + fmt(n.runs);
+  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
   const info = [n.long ? S.spans : null, n.kind !== 'crop' && n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null, n.made > 0 ? (n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
-  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.cnt)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
+  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
+}
+// diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
+const seg = d => { const m = C.recView; return `<div class="seg2" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${m === 'd'}">${d}</button><button type="button" class="pill" data-rv="t" aria-pressed="${m === 't'}">${C.S.viewT}</button></div>`; };
+// rows of the Per hour / Per run table: the product(s) each building would run, by the tab's profit
+function bestRows(data, rows, by) {
+  const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(data.flatMap(x => x.ps.concat(x.nd || []).map(q => q.k)))];
+  return keys.map(k => byK.get(k)).filter(Boolean).sort((a, b) => (b[by] ?? -Infinity) - (a[by] ?? -Infinity) || C.item(a.k).localeCompare(C.item(b.k)));
 }
 // rows of a phase table: products from raw materials first, then those using goods of other buildings; each by profit per run
 function phaseRows(nodes, rows) {
@@ -82,10 +90,9 @@ function phaseRows(nodes, rows) {
 }
 function renderRec(d) {
   const S = C.S, mode = C.recView;
-  let h = `<p class="legend">${S.legendM}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>`;
+  let h = `<p class="legend">${esc(T(S.legendM, { flex: C.flex.map(u => C.src(u)).join(', ') }))}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>`;
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
-  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>
-    <div class="seg2" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${mode === 'd'}">${S.viewD}</button><button type="button" class="pill" data-rv="t" aria-pressed="${mode === 't'}">${S.viewT}</button></div></div>`;
+  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>${seg(S.viewD)}</div>`;
   d.phases.forEach((p, i) => {
     h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span></h2>`;
     if (mode === 't') { h += `<div class="ptab" data-ph="${i}"></div>`; return; }
@@ -280,8 +287,11 @@ function render(ctx, data) {
       for (const host of out.querySelectorAll('.ptab')) mountTable(host, phaseRows(data.phases[+host.dataset.ph].nodes, rows), { key: 'ph' + host.dataset.ph });
       return; }
   } else {
-    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH}</p>` + (data.length ? `<div class="tbls">${data.map(hourCard).join('')}</div>` : `<p class="note">${ctx.S.none}</p>`);
+    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + (data.length ? `<div class="rtop"><span></span>${seg(ctx.S.viewD)}</div>` + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
     else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
+    for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
+    const host = out.querySelector('.ptab');
+    if (host) { mountTable(host, bestRows(data, ctx.lookup(), ctx.view === 'h' ? 'xh' : 'xl'), { key: 'best' + ctx.view }); return; }
   }
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }

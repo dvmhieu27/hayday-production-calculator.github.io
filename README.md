@@ -7,40 +7,42 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 
 | Tab | What it shows |
 |---|---|
-| **Recommend** | A plan in 2 phases with the same countdown (the time until you come back; queues fill T − 5 minutes). **Main phase**: the main chain runs and its supplier buildings make the ingredients for both phases. **Supplementary phase**: those buildings make goods to sell or ingredients for each other. Each phase can be shown as a diagram (arrows from what makes an ingredient to what uses it) or as a table with the same columns as the lookup table, without level, ordered: products from raw materials first, then products using goods of other buildings, each by profit per run. Countdown with Start / Pause / Resume / Reset and a soft marimba bell, kept across reloads. |
-| **Per hour** | For each production building on its own, the product with the highest profit per hour. |
-| **Per run** | For each production building on its own, the product with the highest profit per run. |
+| **Recommend** | A plan in 2 phases with the same countdown (the time until you come back; queues fill T − 5 minutes). In each phase every production building makes **one product** (nobody can change a queue while you are away), except the Feed Mill and the Smelter. **Main phase**: the phase that makes more ingredients for other buildings; **supplementary phase**: the other. Diagram or table. |
+| **Per hour** | For each production building on its own, the product with the highest profit per hour, with the buildings and fields behind it. Diagram or table. |
+| **Per run** | For each production building on its own, the product with the highest profit per run. Cards or table. |
 | **Lookup table** | Exact lookup table, with sorting and filters. |
 
 The legend at the top of each tab states its exact formula.
 
-## Recommend: the calculation (`js/calc.js`, `twoPhase`)
+## Recommend: the calculation (`js/calc.js`, `phases`)
 
-The player comes back after T minutes (the countdown). A cycle has 2 phases of T each, and the bell rings after T. The calculation keeps 5 minutes free before each bell (time to get back into the game), so each phase's queues fill P = T − 5. Queues have unlimited slots. The line is in a steady state: ingredients are already in stock, and anything left over is sold at the start of a phase.
+The player comes back after T minutes (the countdown). A cycle has 2 phases of T each, and the bell rings after T. The calculation keeps 5 minutes free before each bell (time to get back into the game), so each phase's queues fill P = T − 5.
+
+**One product per building and phase.** Nobody can change a queue while the player is away, so in each phase every production building (each copy, e.g. each of 2 Sugar Mills) makes one product, as many runs as fit. The Feed Mill(s) (they feed the animals, which is a given) and the Smelter (very long products) are the exception: they may queue several products and are not tied to the phases.
 
 **Chain products** need something made with the real capacity of a production building, a field or an animal.
 
-- They go into the phases, and each one takes at most P.
-- Each building has P minutes per phase.
-- Each field gives 1 harvest per phase, and each animal makes 1 product per phase (nobody replants or feeds while you are away).
+- Each one takes at most P; a building runs P minutes of them per phase.
+- Each field gives 1 harvest per phase, and each animal makes 1 product per phase. Each field may grow a different crop.
 
 **Products on their own** have only ingredients that are free or not limited (wheat, corn, fruit, mine, fishing and so on).
 
-- They are not tied to the phases and can be any length.
+- They are not tied to the countdown and can be any length; the building may run them the whole countdown T.
 - Wheat and corn come from the newspaper (free, not limited).
 - Fruit trees are not limited; the page shows the minimum number needed.
 
-The linear programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle:
+The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle of 2 phases:
 
 - **Limits:**
   - building counts, number of fields and number of animals, from `exp_levels.csv` for the level;
-  - for everything made in the line, made ≥ used over the cycle.
+  - one product per building and phase (an integer number of buildings per product);
+  - for everything made in the line, made in the 2 phases ≥ used in the 2 phases (the rest is sold).
 - **Step 1:** production buildings as busy as the level allows.
-- **Step 2:** keeping that, the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price; one made in the line is paid to the building that made it.
+- **Step 2:** keeping that, the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price.
 
-The work is then split into the phases. Buildings that supply others make their ingredients in phase 1 and goods to sell in phase 2. Buildings that make goods to sell run in both phases.
+The phase that makes more ingredients for other buildings is the main phase. Runs can be fractional (average over many cycles).
 
-Shown for each phase: one card per building, with the number of runs (average, all buildings of a kind together), the profit per run, and where each ingredient comes from. The page also shows the buildings that cannot be kept busy and the capacities that are full.
+Shown for each phase, as a diagram (arrows from what makes an ingredient to what uses it; fields are shown like a building) or as a table (the lookup table's columns without the level; products from raw materials first, then those using goods of other buildings, each by profit per run).
 
 Fixed rules:
 

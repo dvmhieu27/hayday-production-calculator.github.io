@@ -8,8 +8,8 @@ main{max-width:1760px;margin:0 auto;padding:28px 24px 48px}
 a.wk{color:inherit;text-decoration:none}
 a.wk:hover{text-decoration:underline;text-underline-offset:3px}
 .mch a.wk:hover{text-decoration-thickness:1px}
-.chains>.grp,.low>.grp{border-top:1px solid var(--line);padding-top:22px}
-.lowh{border-top:1px solid var(--line);padding-top:22px;margin-top:56px;font-weight:700;font-size:18px}
+.chains>.grp,.low>.grp{padding-top:0}
+.lowh{margin-top:56px;font-weight:700;font-size:18px}
 .lowh+.low{margin-top:24px}
 .low>.grp{border-top:0;padding-top:0}
 button,input{font:inherit;color:inherit}
@@ -177,7 +177,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .total.sm b{font-size:24px}
 .tb .sh{font-size:13px;margin-top:1px}
 .th .q{font-weight:600;color:var(--mute)}
-.tbls.sup{margin-top:56px;border-top:1px solid var(--line);padding-top:22px}
+.tbls.sup{margin-top:56px}
 .tbls.sup .th{margin-bottom:4px}
 #gd{font-size:13px;color:var(--mute);margin:-8px 0 14px}
 #lang .flg{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none;object-fit:cover;display:block}
