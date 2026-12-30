@@ -99,7 +99,7 @@ function renderRec(d) {
   d.phases.forEach((p, i) => {
     // fruit trees are not limited: the minimum number of each is noted next to the title
     const trees = p.nodes.filter(n => n.kind === 'tree').sort((a, b) => b.cnt - a.cnt || C.src(a.u).localeCompare(C.src(b.u)));
-    h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>${trees.length ? ` <span class="q tn">· ${S.treeNeed}: ${trees.map(t => `${wl(t.u, true)} ${fmt(t.cnt)}`).join(', ')}</span>` : ''}</h2>`;
+    h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>${trees.length ? ` <span class="q tn">· ${S.treeNeed}: ${trees.map(t => `${wl(t.u, true)} ×${fmt(t.cnt)}`).join(', ')}</span>` : ''}</h2>`;
     if (mode === 't') { h += `<div class="ptab" data-ph="${i}"></div>`; return; }
     const gs = graphs(p.nodes.filter(n => !ONE(n)));
     h += `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`;
