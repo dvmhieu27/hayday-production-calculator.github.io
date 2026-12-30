@@ -1,0 +1,5 @@
+Name,ScoreReadinessMul,ScoreProductionPressureMul,ScoreContentionMul
+String,int,int,int
+EASY,5,-2,-1
+MEDIUM,5,-1,-1
+HARD,0,0,0

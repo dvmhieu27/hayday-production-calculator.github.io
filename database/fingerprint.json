@@ -1,0 +1,1842 @@
+{
+ "files": [
+  {
+   "file": "audio/banks/mobile/master.bank",
+   "sha": "550bf189494cda074836b45578a09f014388d6a5"
+  },
+  {
+   "file": "audio/banks/mobile/master.strings.bank",
+   "sha": "8c79959023704adbbd5d667e611891e1167e3df6"
+  },
+  {
+   "file": "data/about_layout.csv",
+   "sha": "82462db4c29e1dd1ad2bd4f5e0782cccba7c6157"
+  },
+  {
+   "file": "data/achievements.csv",
+   "sha": "cba8daf6a74bac4878b7ce24a60f901fcd32e7fa"
+  },
+  {
+   "file": "data/advance_settings.csv",
+   "sha": "be4fa1a1324480a7330d192b09a8d349533d1fc8"
+  },
+  {
+   "file": "data/ai_names.csv",
+   "sha": "3657b12062ffb65dc2048e0c975ede661a9c8fd6"
+  },
+  {
+   "file": "data/ai_roadside_shop.csv",
+   "sha": "11181eddb8490dbcddfc785a46f099253fe72f8c"
+  },
+  {
+   "file": "data/ambient_animal_spawners.csv",
+   "sha": "3b328aec310f95e35887e6d74197a392cd401fa5"
+  },
+  {
+   "file": "data/ambient_animals.csv",
+   "sha": "de9da722680f4bd14c72e6972ca4bb95451e9778"
+  },
+  {
+   "file": "data/angus.csv",
+   "sha": "9152baa0f3430331339bde2828f923a52ef13e28"
+  },
+  {
+   "file": "data/angus_capacity.csv",
+   "sha": "4d6df3c67d292acd3826361956a038012bbbda39"
+  },
+  {
+   "file": "data/angus_dock.csv",
+   "sha": "b74dafbaa4f7a096ee767be1f0e053a95a771d18"
+  },
+  {
+   "file": "data/animal_accessories.csv",
+   "sha": "40efbb15254b901ed8d68ce087a82e0f18cd8777"
+  },
+  {
+   "file": "data/animal_feed.csv",
+   "sha": "bfb1510c37a48695b3aedd954b963f97131398e6"
+  },
+  {
+   "file": "data/animal_goods.csv",
+   "sha": "76d62668a4469c74ac6027950b6a3041798ee048"
+  },
+  {
+   "file": "data/animal_habitat_pieces.csv",
+   "sha": "af6079e6e68fe10a67b999260861d37ca1b30401"
+  },
+  {
+   "file": "data/animal_habitats.csv",
+   "sha": "b8dad069a24b7c2db069ff19ad0b790114a7e48f"
+  },
+  {
+   "file": "data/animals.csv",
+   "sha": "e5e1f7051bb870668dbe163c746d952a6bef7809"
+  },
+  {
+   "file": "data/asset_load_list.csv",
+   "sha": "caee66c301cc9dd7b3b46f0164e7e5358ec2b38d"
+  },
+  {
+   "file": "data/baby_pets.csv",
+   "sha": "0d274278f98993aad64b58b03cb9134d6d196e0d"
+  },
+  {
+   "file": "data/bait_maker.csv",
+   "sha": "5dad28d113241d33b63f1f2d2b6cc508a4390611"
+  },
+  {
+   "file": "data/baits.csv",
+   "sha": "f29ee5f5e795f3b962211d4dc10d20844ad33d3a"
+  },
+  {
+   "file": "data/bakery_goods.csv",
+   "sha": "394cee14632cafb235123e637f8277f8645c6013"
+  },
+  {
+   "file": "data/balloons.csv",
+   "sha": "e52a034e87f4ba34c0ec1526eaa8271d31bd84a4"
+  },
+  {
+   "file": "data/barbecue_grill_goods.csv",
+   "sha": "6ee6358c5ebfdd78ab8f90aa07eaea7c19136a0e"
+  },
+  {
+   "file": "data/barn_pricing.csv",
+   "sha": "18bce853cf2c182459855e8390bca56dd43f00e9"
+  },
+  {
+   "file": "data/bath_kiosk_goods.csv",
+   "sha": "a379a5405b746acbc9d060f2e6dc04db0bd0d48f"
+  },
+  {
+   "file": "data/birthday_event_bonus_round.csv",
+   "sha": "fb0beaf793629ed8473307d14ede59f2935400f9"
+  },
+  {
+   "file": "data/birthday_event_bonus_round_config.csv",
+   "sha": "b3cdaca0a4e00418bfcf6b1ee88a12e92d7c8ca1"
+  },
+  {
+   "file": "data/birthday_event_bonus_round_reward_rules.csv",
+   "sha": "dfd6bd046e41c737e2d74dc22bfca87997014618"
+  },
+  {
+   "file": "data/birthday_event_bonus_round_reward_sets.csv",
+   "sha": "7ac2496df01f7279b230dbd71df4f1dc66e7ea27"
+  },
+  {
+   "file": "data/birthday_event_tasks.csv",
+   "sha": "699caeb2bb0c47109bd6dcf9a26448f6de52ebad"
+  },
+  {
+   "file": "data/birthday_event_tasks_spawning_rules.csv",
+   "sha": "8fc6585dcae129571f4b826bba6ccb15ad2eb940"
+  },
+  {
+   "file": "data/blacklists.csv",
+   "sha": "06783fd3a20f17aad11ab60a99f3d86226e648e0"
+  },
+  {
+   "file": "data/boat_daily_modifiers.csv",
+   "sha": "58c4c1c39b8661dbabb7c1270b5d62545a617e7c"
+  },
+  {
+   "file": "data/boat_destinations.csv",
+   "sha": "bd7791bbf9d0da04946e4c356229816716501583"
+  },
+  {
+   "file": "data/boat_difficulties.csv",
+   "sha": "d6d33397d7046923b6f2afd945e2807faa226178"
+  },
+  {
+   "file": "data/boat_order_modifiers.csv",
+   "sha": "14729f9193c2af2acb5700714aecc6963a45e596"
+  },
+  {
+   "file": "data/boat_order_reward_sets.csv",
+   "sha": "96878b647d229e1b8957e8ed4c82ed0199589af6"
+  },
+  {
+   "file": "data/boat_timing_modifiers.csv",
+   "sha": "1a4c09562bfc341632b07d98d94ea97284c5d756"
+  },
+  {
+   "file": "data/boats.csv",
+   "sha": "2055edc519d55de100a4a80027ecb0378c45a211"
+  },
+  {
+   "file": "data/boosters.csv",
+   "sha": "1fe6ef60976add9186c4c7c240f0907b401a42a0"
+  },
+  {
+   "file": "data/boy.csv",
+   "sha": "f50bef3e468c7b953ae8502e2bb2b3cc6eddeaa9"
+  },
+  {
+   "file": "data/boy_box.csv",
+   "sha": "63c6d506920ca2d79f617ca96f78867ddc311da3"
+  },
+  {
+   "file": "data/builder_spawners.csv",
+   "sha": "04c84bc5490f11d5b7d8fd8337b504f58a6f4158"
+  },
+  {
+   "file": "data/builders.csv",
+   "sha": "e7d5ec1b746c443a95cc2a341176790aa46a719d"
+  },
+  {
+   "file": "data/cafe_goods.csv",
+   "sha": "fd06d9e0ebc26e87298e4ac77ac286690da9baef"
+  },
+  {
+   "file": "data/cake_oven_goods.csv",
+   "sha": "89a9cb15783b20d62aef80cdc0c8bd6add395ef3"
+  },
+  {
+   "file": "data/calendar_event_gift_box.csv",
+   "sha": "d923a0d41bf94ce19bdf41f4fa49af019f1cc6a4"
+  },
+  {
+   "file": "data/calendar_event_rewards.csv",
+   "sha": "0995f28a819423972d4ba4c70fc1978f62752e2b"
+  },
+  {
+   "file": "data/calendar_events.csv",
+   "sha": "e237b0e23f099eced1bdc6f36ef53beb3b3503ae"
+  },
+  {
+   "file": "data/calendar_events_town.csv",
+   "sha": "f97eb4b11fc0e376ce2118edc7013b45191b217a"
+  },
+  {
+   "file": "data/candle_maker_goods.csv",
+   "sha": "56b1091c47d9f44111c808b0fba4e9b5799ed269"
+  },
+  {
+   "file": "data/candy_machine_goods.csv",
+   "sha": "be5735b3085211aa36e08de40b4d9aefa4eb1b1a"
+  },
+  {
+   "file": "data/car_order_reward_sets.csv",
+   "sha": "051001a9722b234fe8466de1df329149ead5e06a"
+  },
+  {
+   "file": "data/cars.csv",
+   "sha": "0c9bd8682f21f79d7ad823bae0bfb87a841c6ff2"
+  },
+  {
+   "file": "data/cash_packages.csv",
+   "sha": "b94a47cdbdcb680f578598194e5d9c73c42a9dc0"
+  },
+  {
+   "file": "data/catalogue_gifts.csv",
+   "sha": "4a38778561ff046b3e2a2cf25c46c6808f29aaad"
+  },
+  {
+   "file": "data/catalogue_layout.csv",
+   "sha": "62b9d62156d368d265db01692f1d904d037ebe82"
+  },
+  {
+   "file": "data/chain_offer_task_icons.csv",
+   "sha": "852b87f4d59d8d07c49bad5e3d6c4698630bf16f"
+  },
+  {
+   "file": "data/character_speech_fragments.csv",
+   "sha": "cee4c6f38566d89de9254d45c5035476841c8e54"
+  },
+  {
+   "file": "data/chick_stand.csv",
+   "sha": "4855932ab3a26f856fc0284110e0fcd218128f7f"
+  },
+  {
+   "file": "data/circus_animals.csv",
+   "sha": "7c47b23ad60bb78ca1a954cf009fd1d739a89a94"
+  },
+  {
+   "file": "data/circus_train_parts.csv",
+   "sha": "59075c4ea66cb0e6801088e2495e63f2843468d8"
+  },
+  {
+   "file": "data/circus_trains.csv",
+   "sha": "277366964d08f4a2def109ef5fb26b09944e1224"
+  },
+  {
+   "file": "data/collection_tools.csv",
+   "sha": "c605f6194ba45e45a444047d561d950d1dfc4744"
+  },
+  {
+   "file": "data/collection_tools_remap.csv",
+   "sha": "600bd2948a80a4c67f3e9b273037df790454a115"
+  },
+  {
+   "file": "data/colors.csv",
+   "sha": "cb652a0e824a8dfa541fd3a83322622c7ed5c9f2"
+  },
+  {
+   "file": "data/construction_buildings.csv",
+   "sha": "5bbae26f66862b1c0b7c1c0b98823cb13c98870c"
+  },
+  {
+   "file": "data/consumable_boosters.csv",
+   "sha": "1122da84d38a3dd32c4948d1da5b508bc761ecad"
+  },
+  {
+   "file": "data/consumable_bundles.csv",
+   "sha": "544f68f0cdbc203363722f5a0808613cb7c6c102"
+  },
+  {
+   "file": "data/countyfair_bonus_round_config.csv",
+   "sha": "a5cf648fa40c05d17944114bbe9d452838ca4891"
+  },
+  {
+   "file": "data/countyfair_bonus_round_reward_rules.csv",
+   "sha": "26c26eabf6713b2e0c803485381b07e85d9247c0"
+  },
+  {
+   "file": "data/countyfair_bonus_round_reward_sets.csv",
+   "sha": "74f95fc7758e099d1b7b596ababd0f85acc4389e"
+  },
+  {
+   "file": "data/countyfair_dummy_goods.csv",
+   "sha": "cd70f47e8332c647413c2b0c194c6f3217dea856"
+  },
+  {
+   "file": "data/countyfair_reward_sets.csv",
+   "sha": "1c635f83f73e5993986e3a3dfb204be88285a22e"
+  },
+  {
+   "file": "data/creature_definitions.csv",
+   "sha": "ae0870138db2643c96d20c66138c48c1fdfe4180"
+  },
+  {
+   "file": "data/creature_movement_behaviors.csv",
+   "sha": "ca7d13795dc5527e40c05de659dc178ecf83bfa1"
+  },
+  {
+   "file": "data/creature_rewards.csv",
+   "sha": "c22f615684733a5a8b354ed891ce7c008083397a"
+  },
+  {
+   "file": "data/creature_spawn_rules.csv",
+   "sha": "e37f774096184923831a9ef7586231366744324c"
+  },
+  {
+   "file": "data/credits.csv",
+   "sha": "5d2f74e75f073d004fc72a97028f25af0eb87cb2"
+  },
+  {
+   "file": "data/cupcake_maker_goods.csv",
+   "sha": "1145a7bf1921a9b63974c4b498fcc4cb96e25bf7"
+  },
+  {
+   "file": "data/customization_house.csv",
+   "sha": "789a7985e85805ef5fa67087dbaef38264d0fe1f"
+  },
+  {
+   "file": "data/customization_rss.csv",
+   "sha": "b47670805ffd2e7d714782a202c2a0bfcef3bccc"
+  },
+  {
+   "file": "data/customization_styleguide.csv",
+   "sha": "44893a0bcc665c0a93e225cec9a9b5dd0732b520"
+  },
+  {
+   "file": "data/customization_truck.csv",
+   "sha": "e2fbf3b50d24824ea391fa2f07e8adf6c5cbf142"
+  },
+  {
+   "file": "data/dairy_goods.csv",
+   "sha": "9e7bfacb69da5a54a5fb67ec1eed4f2a33e4429e"
+  },
+  {
+   "file": "data/decision_box.csv",
+   "sha": "680f9243708182d73b74087253c7cf868fb1b243"
+  },
+  {
+   "file": "data/deco_ditches.csv",
+   "sha": "670d9d857a2410b8745443c1e440bac1bd98547a"
+  },
+  {
+   "file": "data/deco_ditches_wip.csv",
+   "sha": "cee67208b6af90bccef6b5b7cd161343b61f8744"
+  },
+  {
+   "file": "data/deco_event_borders.csv",
+   "sha": "bab51d847a8624838be9e3a49dd3a64df497193e"
+  },
+  {
+   "file": "data/deco_event_building.csv",
+   "sha": "d9257f8d77b2ecaaf40b49f28b27163cb96c2420"
+  },
+  {
+   "file": "data/deco_event_challenges.csv",
+   "sha": "e4af3c01088c328f85c177045b8c3f7000e03b5e"
+  },
+  {
+   "file": "data/deco_fences.csv",
+   "sha": "578947233caefe496559ebdb77a44eaafd90568b"
+  },
+  {
+   "file": "data/deco_fences_wip.csv",
+   "sha": "f53594af57c93da3e4ab34fb049ae0e3a11dd548"
+  },
+  {
+   "file": "data/deco_layer_categories.csv",
+   "sha": "15d01c51548e0cfc2183a9cb23b51a06f4bf826d"
+  },
+  {
+   "file": "data/deco_sticker_book_collections.csv",
+   "sha": "c08bcc052b18b16b5c528857ac8a50001c9cb46f"
+  },
+  {
+   "file": "data/deco_sticker_book_stand.csv",
+   "sha": "00b03b5ce167dbc2c8e66baec95a784a5290a2eb"
+  },
+  {
+   "file": "data/decoration_event_canvases.csv",
+   "sha": "dd06dec2de186fba81ebd5c887632679959bb97a"
+  },
+  {
+   "file": "data/decorations.csv",
+   "sha": "f225c550e76e037060146c0d437d37ccc4b78f55"
+  },
+  {
+   "file": "data/decorations_wip.csv",
+   "sha": "098e034c4d1da16cbc41055d2cfcead44bb688c1"
+  },
+  {
+   "file": "data/deep_fryer_goods.csv",
+   "sha": "98f8c58627befe1ac1c3e364f7d5ffe0c39800dc"
+  },
+  {
+   "file": "data/deeplinks.csv",
+   "sha": "af1b065cc0c35c750e1ea665f48870c87a603cb5"
+  },
+  {
+   "file": "data/derby.csv",
+   "sha": "4c8ed31f68e411d042b2a9bb822bc71db2b3af7c"
+  },
+  {
+   "file": "data/derby_bingo_rewards.csv",
+   "sha": "e4c678a1200d08d66f7a5be64bec002a8546ad66"
+  },
+  {
+   "file": "data/derby_leagues.csv",
+   "sha": "49ddc2876ae00b40ac094cc6d16034ae20fd7598"
+  },
+  {
+   "file": "data/derby_rewards.csv",
+   "sha": "beca977a7c1e70642e378d6f93bfef691de0ca16"
+  },
+  {
+   "file": "data/derby_thresholds.csv",
+   "sha": "1300d60e17f92c941d75ce952bce0013dcbc3f5f"
+  },
+  {
+   "file": "data/dialogue_characters.csv",
+   "sha": "884908c326e42790cfe0c34024219b026e9aa1fe"
+  },
+  {
+   "file": "data/diamond_packages.csv",
+   "sha": "99e792e772d2e0408413409104c36542764b4e35"
+  },
+  {
+   "file": "data/docks.csv",
+   "sha": "d92fdaf981d050cc3bb106b921d60ee8acdea4a4"
+  },
+  {
+   "file": "data/doner_kebab_stand_goods.csv",
+   "sha": "1d961de7bbe2d5d32b40db9e4acba141fd608466"
+  },
+  {
+   "file": "data/donut_maker_goods.csv",
+   "sha": "5a95283ea6a148925fc62bbb86d1212a0daea80c"
+  },
+  {
+   "file": "data/drasine.csv",
+   "sha": "f19648d8ba62977701cbafba49e1a68134d3d072"
+  },
+  {
+   "file": "data/duck_salon.csv",
+   "sha": "ced2e2dd25abc4833a49e3268b732a61c4fbd95e"
+  },
+  {
+   "file": "data/ducks.csv",
+   "sha": "212bea463d47eeedec12cef403b4d1f08f39818a"
+  },
+  {
+   "file": "data/easter_egg_spawners.csv",
+   "sha": "717b64d6be29bffc76f4f44a9cfbef3a98b02298"
+  },
+  {
+   "file": "data/easter_eggs.csv",
+   "sha": "636fcea3b06ccb769d3b1ed20ab7476e28070281"
+  },
+  {
+   "file": "data/emoji.csv",
+   "sha": "fc67ab2a3108153532989456cabe58e06cd962ad"
+  },
+  {
+   "file": "data/emotes.csv",
+   "sha": "c98e641dcd9718ded5d0fa32cbac5f6f20cde031"
+  },
+  {
+   "file": "data/energy.csv",
+   "sha": "530f020298922c7d08f80b7e488d438ab8e039f1"
+  },
+  {
+   "file": "data/essentials_oils_lab_goods.csv",
+   "sha": "ef768b764c976fbe597129d35961045b45510928"
+  },
+  {
+   "file": "data/eventboard.csv",
+   "sha": "b1cddde8e7eb5c05733b4a54a58ebb90a0f9ab16"
+  },
+  {
+   "file": "data/exp_levels.csv",
+   "sha": "e0fe8d44cddf769c083e0ab17be3595cf32ebee5"
+  },
+  {
+   "file": "data/exp_levels_threshold_rewards.csv",
+   "sha": "6aa93f1b25d270c0377eacb9a871f86811ffa21d"
+  },
+  {
+   "file": "data/expansion_fences.csv",
+   "sha": "3df69f6c7a4201db49c0a981d350dde6b99ac2c3"
+  },
+  {
+   "file": "data/expansions.csv",
+   "sha": "0496d7ad22f217bcdd0196bbaf4d1b7619923e9c"
+  },
+  {
+   "file": "data/facebook_errors.csv",
+   "sha": "0cf31af7e4327d6fcf6194d9de135d4efdc706e8"
+  },
+  {
+   "file": "data/fake_rewards.csv",
+   "sha": "5d270758f32b9821881ad3d6608cfdeb18e70ee5"
+  },
+  {
+   "file": "data/faqs.csv",
+   "sha": "9f30ad6334d8dce2d65447d5dc5e6e0bd14972ec"
+  },
+  {
+   "file": "data/faqs_layout.csv",
+   "sha": "cdf176aa8164123c2901b85525e3f9e1dd99bec5"
+  },
+  {
+   "file": "data/farm_bridge.csv",
+   "sha": "af28ac98847a7fa50e338b112cf0f191209e6719"
+  },
+  {
+   "file": "data/farm_pass_building.csv",
+   "sha": "ab97b00ba15fe420f99de62fc918c245f29c97f3"
+  },
+  {
+   "file": "data/farm_pass_diamond_skip.csv",
+   "sha": "474b599fdd74310dc6c3dd19c6baff14764f7794"
+  },
+  {
+   "file": "data/farm_pass_loop_rewards.csv",
+   "sha": "5c6b8ec21f475c4ad954b7707b5e9e016a713d83"
+  },
+  {
+   "file": "data/farm_pass_notifications.csv",
+   "sha": "90f4d3254dd478ea0a9c25ca312adf4ece8ce0ac"
+  },
+  {
+   "file": "data/farm_pass_perks.csv",
+   "sha": "2b3b7cf8d78ec5b37bc8f71f152e85435f83fe31"
+  },
+  {
+   "file": "data/farm_pass_road.csv",
+   "sha": "e7437542a01ffab3c65a7e65f67ca2f3661c3d08"
+  },
+  {
+   "file": "data/farm_pass_road_decorations.csv",
+   "sha": "d3a14b440da15162c1f7b151d312483b974b9d34"
+  },
+  {
+   "file": "data/farm_pass_tasks.csv",
+   "sha": "e71728a92251d2132ddc319d01994bd26ea10537"
+  },
+  {
+   "file": "data/farm_pass_tasks_daily_spawning_rules.csv",
+   "sha": "d01424a66d82c129682a9dd0a8558254cfbceed9"
+  },
+  {
+   "file": "data/farm_pass_tasks_weekly_spawning_rules.csv",
+   "sha": "dcc65f248ed86015cbba1b36ebab808baf3b5364"
+  },
+  {
+   "file": "data/features.csv",
+   "sha": "8fab05477b54fae50955fd9552bdb3e00e49f921"
+  },
+  {
+   "file": "data/features_unlock.csv",
+   "sha": "7bc0fd6596a4dbdbd84e86906e3ddcd567043290"
+  },
+  {
+   "file": "data/fields.csv",
+   "sha": "f50dde1e498806ccb348f7196ffa7eee63e8d7d0"
+  },
+  {
+   "file": "data/fish_achievements.csv",
+   "sha": "feb0127344e21db4ace5825d38d653abe9590ca2"
+  },
+  {
+   "file": "data/fish_achievements_categories.csv",
+   "sha": "4244ce9a7421b59ea7e5b4f038a0e6e6b7a081be"
+  },
+  {
+   "file": "data/fish_body_type.csv",
+   "sha": "4aa2fd5d38cc6409763e23ba72be89d3949b1011"
+  },
+  {
+   "file": "data/fish_config.csv",
+   "sha": "b73b5b5dc88b7659863f3d5a88c9d1873bb1cbd5"
+  },
+  {
+   "file": "data/fishes.csv",
+   "sha": "2338fb155c1731dc3979df0b96696b6842cbbb26"
+  },
+  {
+   "file": "data/fishing_0.csv",
+   "sha": "b5c4196bfc6468fbed12503da8b630d148b530a1"
+  },
+  {
+   "file": "data/fishing_boat.csv",
+   "sha": "0389a8edb5659a4e0f9887239728ecc9be94e34c"
+  },
+  {
+   "file": "data/fishing_goods.csv",
+   "sha": "dd2d272e8a425d1ff0f6ee32c6bd6f56d0491cc5"
+  },
+  {
+   "file": "data/fishing_hut.csv",
+   "sha": "da2180810785c2bcf5e6dddbe03bd5685bcf1d7d"
+  },
+  {
+   "file": "data/fishing_migration_rewards.csv",
+   "sha": "4dc80755c0053f0becec1b819d04e9362f6cf3f4"
+  },
+  {
+   "file": "data/fishing_spots.csv",
+   "sha": "5903a7572f7db494a821b70779b9ea247923ccf5"
+  },
+  {
+   "file": "data/fishing_xp_levels.csv",
+   "sha": "58df9e23d4f1400cf507196b966ff8d86a9d3fd5"
+  },
+  {
+   "file": "data/flowershop_goods.csv",
+   "sha": "d896d94714f29ef2125045732a4cbe6a38a855a8"
+  },
+  {
+   "file": "data/fondue_pot_goods.csv",
+   "sha": "fe558b28083c16490894a1ef467803de3e802b65"
+  },
+  {
+   "file": "data/fonts.csv",
+   "sha": "964cb4e70e7a9481309f915e9298cdd3d71e1aff"
+  },
+  {
+   "file": "data/forests.csv",
+   "sha": "cda38bae4347927994c1d75aaf19ae415b8e7571"
+  },
+  {
+   "file": "data/free_purchase_tokens.csv",
+   "sha": "05903810efe3b868d56845f1df111da71c5ba5b9"
+  },
+  {
+   "file": "data/fresh_beat_bucket_groups.csv",
+   "sha": "073cf778cd36958a9fd26040986cd3c56c2508f3"
+  },
+  {
+   "file": "data/fresh_beat_buckets.csv",
+   "sha": "27d5c5cf70057ebb3b217085a7eb9e1dd02ec3d3"
+  },
+  {
+   "file": "data/fruit_trees.csv",
+   "sha": "5e2e8aeae978a1ab33bc251edd96689977a12609"
+  },
+  {
+   "file": "data/fruits.csv",
+   "sha": "937e27bfdcca40d270aa63c40b5da4e0528fe1f2"
+  },
+  {
+   "file": "data/fudge_shop_goods.csv",
+   "sha": "08cf06b29164243645dbcccf8266701c3d3c4958"
+  },
+  {
+   "file": "data/game_config.csv",
+   "sha": "733479ead16a7a02d8eba38226c70797a5e34456"
+  },
+  {
+   "file": "data/gatherer_habitats.csv",
+   "sha": "d4799a2588081a48060a733deed6cc29c52996ee"
+  },
+  {
+   "file": "data/gatherer_mine_resources.csv",
+   "sha": "09c8bf78598d1fee3010d983e26d2e00d21ff382"
+  },
+  {
+   "file": "data/gatherer_mines.csv",
+   "sha": "fd5ef15690e27c0dba6b4e7963ede8cab807f560"
+  },
+  {
+   "file": "data/gatherer_nest_goods.csv",
+   "sha": "3fd3c09a985460c279c928aa2c488b46d2f9a196"
+  },
+  {
+   "file": "data/gatherer_nests.csv",
+   "sha": "dbe5142776ba9584bb6ff8b68c3134d265cd933a"
+  },
+  {
+   "file": "data/gatherers.csv",
+   "sha": "ad75c0b81d1af82528301d450b31a644e55ef20c"
+  },
+  {
+   "file": "data/giftmailbox.csv",
+   "sha": "f59fca0076f6a34b17987a79824191e3b6ac215a"
+  },
+  {
+   "file": "data/gifts.csv",
+   "sha": "2112c36f9ef92bcd0ec55f38863f868bf0006daa"
+  },
+  {
+   "file": "data/hat_maker_goods.csv",
+   "sha": "cdc3f4ff41a47f33020ff2317d1b2daa36f753e2"
+  },
+  {
+   "file": "data/help_gps_config.csv",
+   "sha": "09e6d7ed576f7e7e862b99c21f857298ace58b08"
+  },
+  {
+   "file": "data/helper_characters.csv",
+   "sha": "a4e69454e9987ff98996d11a3fbf989f52d1807a"
+  },
+  {
+   "file": "data/helper_collection_area.csv",
+   "sha": "47abef8fa466f937a612a23657f2dd98f6ccf44f"
+  },
+  {
+   "file": "data/helper_house.csv",
+   "sha": "4ee26984c316eb1ce5cd38007ed4143a1780c6a3"
+  },
+  {
+   "file": "data/helpers.csv",
+   "sha": "e6afe345e91d938ba42b4666043c0b94afc4f6f4"
+  },
+  {
+   "file": "data/honey_extractor_goods.csv",
+   "sha": "a8170f91350a4b1f9de8129a8d13fd09e674a941"
+  },
+  {
+   "file": "data/hotdog_stand_goods.csv",
+   "sha": "716d344d1ac7264e163cc4cb118e7663d92afb6e"
+  },
+  {
+   "file": "data/houses.csv",
+   "sha": "4b550ad3b6ce16b5f6e3ca89ca0233c4aa18b4f3"
+  },
+  {
+   "file": "data/ice_cream_maker_goods.csv",
+   "sha": "05a64afa5a31c9cae6324482946f65107a377ba4"
+  },
+  {
+   "file": "data/jam_maker_goods.csv",
+   "sha": "78aefbb3f296054e01967679afa46be79ddfd1df"
+  },
+  {
+   "file": "data/jeweler_goods.csv",
+   "sha": "6637ab8931ff6fc4e25291335d39ded7088a8dcc"
+  },
+  {
+   "file": "data/juice_press_goods.csv",
+   "sha": "3eaa14a5d8442d11cdcea9aff66f0922ce69a62c"
+  },
+  {
+   "file": "data/languages.csv",
+   "sha": "c100115676d2f79022dde2bb1ad995716e20122d"
+  },
+  {
+   "file": "data/level_0.csv",
+   "sha": "77201a31a25bb61a9b597ce8c2acb4be52c47db2"
+  },
+  {
+   "file": "data/level_deco.csv",
+   "sha": "3e125c959d8238a4e6784a9ba4f90306bf29a1c8"
+  },
+  {
+   "file": "data/level_deco_beach.csv",
+   "sha": "9a6276233eff0b41dd573b3eebac0fa35d80f1e2"
+  },
+  {
+   "file": "data/limited_collection_tools.csv",
+   "sha": "51613c44efcd18b7d872e40f70048fdd484447f3"
+  },
+  {
+   "file": "data/loading_screen_hints.csv",
+   "sha": "fe590e135c6d23a85b6cc162b3576ec03037a959"
+  },
+  {
+   "file": "data/lobster_pool.csv",
+   "sha": "53b482988c6b25458bca1be49e0dfea24d987ea0"
+  },
+  {
+   "file": "data/lobsters.csv",
+   "sha": "29197ea5ff7c7b25118f31fba6468f8ffaead7e3"
+  },
+  {
+   "file": "data/loom_goods.csv",
+   "sha": "b74776f1f3aba7a208f4a2bbf520e50f8648582a"
+  },
+  {
+   "file": "data/lumberjack.csv",
+   "sha": "41d655eba45a2b5addcc2cb12138eb9d77fcdac5"
+  },
+  {
+   "file": "data/luts.csv",
+   "sha": "b76e47a5dfecd91db11b1c7f12dca323067bdf26"
+  },
+  {
+   "file": "data/mailboxes.csv",
+   "sha": "487303d422753e11ae51963bb23988b0806bec25"
+  },
+  {
+   "file": "data/mapgame_bonus_round_config.csv",
+   "sha": "a5cf648fa40c05d17944114bbe9d452838ca4891"
+  },
+  {
+   "file": "data/mapgame_bonus_round_reward_rules.csv",
+   "sha": "2b4745c290e3f7391432d7408e21919bc3a82722"
+  },
+  {
+   "file": "data/mapgame_bonus_round_reward_sets.csv",
+   "sha": "a2faf853a0a592abf4694090ef6b67230747416f"
+  },
+  {
+   "file": "data/mapgame_coins.csv",
+   "sha": "9971d6d1a901949a5e10593a3d999552cb819135"
+  },
+  {
+   "file": "data/mapgame_config.csv",
+   "sha": "e72b56af8f6a0029a553541d2b9427409f8f94cb"
+  },
+  {
+   "file": "data/mapgame_daily_quests_progression.csv",
+   "sha": "19c4a59988df79b72eae5ecb2445f65fb324ada7"
+  },
+  {
+   "file": "data/mapgame_decorations.csv",
+   "sha": "b446913d192fdc5b14cc91dc91e9b49c9786ff10"
+  },
+  {
+   "file": "data/mapgame_emojis.csv",
+   "sha": "ecdadaa138dfa52a68f4573af3c544fc6a461a40"
+  },
+  {
+   "file": "data/mapgame_maps.csv",
+   "sha": "279d9b36359d55e1cf00033ae05d19e18646a7b3"
+  },
+  {
+   "file": "data/mapgame_nodes.csv",
+   "sha": "15772d7b8fe58a995151d3b52d4780e91907b0a7"
+  },
+  {
+   "file": "data/mapgame_notifications.csv",
+   "sha": "4868371faff9ae9b504a14792293be4f1bb56517"
+  },
+  {
+   "file": "data/mapgame_quests.csv",
+   "sha": "825c9531821ba528bc8ec79b88e196472febb22d"
+  },
+  {
+   "file": "data/mapgame_reward_sets.csv",
+   "sha": "084c0302c97650e9bb506f0effdc7b81b8f46d2d"
+  },
+  {
+   "file": "data/mapgame_shop_rewards.csv",
+   "sha": "eb2ab10bcaae5a2056631da4efd4b42ce971387b"
+  },
+  {
+   "file": "data/mapgame_stand.csv",
+   "sha": "944336ce64396fa5d8a0a3acae546a543cd6b251"
+  },
+  {
+   "file": "data/mapgame_sunpoints_progression.csv",
+   "sha": "0923fc0ea5b303c1045911851e088ff260c5906a"
+  },
+  {
+   "file": "data/mapgame_sunpoints_tasks.csv",
+   "sha": "b035339297b0aa475f98b0926996900e98e9fe2b"
+  },
+  {
+   "file": "data/mapgame_sunpoints_tasks_spawning_rules.csv",
+   "sha": "6b6a2f3fc122aa1b576c83bd72a8289f37c0ce28"
+  },
+  {
+   "file": "data/mapgame_tasks.csv",
+   "sha": "7a64e15160749bc9d645e9e7ba69c17cf041d668"
+  },
+  {
+   "file": "data/mapgame_tiles.csv",
+   "sha": "bb3ea9df0f3be5e0b8f9c5779778fe122b088de5"
+  },
+  {
+   "file": "data/material_distribution_groups.csv",
+   "sha": "49294a251eaf17e3f63e454743d03468413324de"
+  },
+  {
+   "file": "data/milkshake_bar_goods.csv",
+   "sha": "bc5d6426d5548b5c8399a813af468aab0c1d6c50"
+  },
+  {
+   "file": "data/mine_goods.csv",
+   "sha": "f1b86fd701fa192475e4833c92fc2e4bd89cd301"
+  },
+  {
+   "file": "data/mines.csv",
+   "sha": "0b2ffae699e2e23e80e29db63aa5c387a6b903ec"
+  },
+  {
+   "file": "data/mini_pass_categories.csv",
+   "sha": "f61feb2b6acec2a92e5c8c925db5d24eabb3c14d"
+  },
+  {
+   "file": "data/mini_pass_props.csv",
+   "sha": "fac5448ad7f81c0a619d99e8ab55e0c5ef247b05"
+  },
+  {
+   "file": "data/mini_pass_tasks.csv",
+   "sha": "72237162f856e60bd439b6d9a466d690d7566176"
+  },
+  {
+   "file": "data/mini_passes.csv",
+   "sha": "7edbc8ee168008fd63eeed56876cc06ef32fd60d"
+  },
+  {
+   "file": "data/modular_decoration_prices.csv",
+   "sha": "2061c53e3a6bae3becf895f8fe6fb97f50c10eeb"
+  },
+  {
+   "file": "data/modular_decorations.csv",
+   "sha": "a063f5c178a058250db753627a713964b0dc60a9"
+  },
+  {
+   "file": "data/modular_options.csv",
+   "sha": "2b252c68486dbc7d05bde840556be8f45328718e"
+  },
+  {
+   "file": "data/mollusc_beds.csv",
+   "sha": "43864a450dd22de804ba3c088e7c487656854582"
+  },
+  {
+   "file": "data/mollusc_goods.csv",
+   "sha": "b437c9ae2a6e1a3d4ff0df651f1dbe0cac651c1f"
+  },
+  {
+   "file": "data/molluscs.csv",
+   "sha": "cbe5f8cdc7e865bc0dff63978648d5f8b4e63930"
+  },
+  {
+   "file": "data/money.csv",
+   "sha": "879e31936e644e54251e8715937425010a5c356c"
+  },
+  {
+   "file": "data/movie_tickets.csv",
+   "sha": "71bda9b02eebd753a465c5199f991e804051899d"
+  },
+  {
+   "file": "data/mystery_box_spawners.csv",
+   "sha": "8882df6dd66035550b270e1fa6c11023fd038b58"
+  },
+  {
+   "file": "data/mystery_boxes.csv",
+   "sha": "45ce77a4ecb31cf0b034365b5aff7baa1ff956c0"
+  },
+  {
+   "file": "data/names.csv",
+   "sha": "de0d0e6d61b516e7c32307ca85ea66d7081eedd1"
+  },
+  {
+   "file": "data/neighborhood_badges.csv",
+   "sha": "57bca44f215a893d648074c42a2b04e7c28f518d"
+  },
+  {
+   "file": "data/neighborhood_buildings.csv",
+   "sha": "0d0cf2330d60e4aaf49eaa6e730672746e84d28a"
+  },
+  {
+   "file": "data/neighborhood_donations_area.csv",
+   "sha": "60b3f3a9736292c80b00a238c97b43c5e380d5d3"
+  },
+  {
+   "file": "data/neighborhood_eventboard.csv",
+   "sha": "4da05424839ebf2349a85a60701010204923d97f"
+  },
+  {
+   "file": "data/neighborhood_join_delays.csv",
+   "sha": "8f0dd29824b1fbf235ac921ff0784bcee4ac85c6"
+  },
+  {
+   "file": "data/neighborhood_member_rights.csv",
+   "sha": "25814f2bc7c5f6833387024e6677569a266708fb"
+  },
+  {
+   "file": "data/neighborhood_object_perks.csv",
+   "sha": "cf23b3024c46ae7d2a2099d0fda8d832ad92ddb2"
+  },
+  {
+   "file": "data/neighborhood_object_tasks.csv",
+   "sha": "b8e7fdced0dd99fad159518a6093847460737bf0"
+  },
+  {
+   "file": "data/neighborhood_objects.csv",
+   "sha": "7127d2e794f1a3584bc854c7714871ade84d5bf7"
+  },
+  {
+   "file": "data/neighborhood_request_board.csv",
+   "sha": "c6fc1ed71cfff6876c29aada2e511127b552f154"
+  },
+  {
+   "file": "data/neighborhood_tags.csv",
+   "sha": "00026c2949020c067ff03875fec15bc5c45c370a"
+  },
+  {
+   "file": "data/neighborhood_tasks.csv",
+   "sha": "593c569656fa4d57523995e44b58a52c4598ccf2"
+  },
+  {
+   "file": "data/net_maker.csv",
+   "sha": "ab433e6b7fd00f1aa4ba9240c65ebc7f424ab182"
+  },
+  {
+   "file": "data/nets.csv",
+   "sha": "b47f793df85bb50840557ff7ec38dbe2ab3b666b"
+  },
+  {
+   "file": "data/newspaper_bot_categories.csv",
+   "sha": "28cc9aeba9da08754f89b482a14f13291cae8ce5"
+  },
+  {
+   "file": "data/newspaper_bot_config.csv",
+   "sha": "b663c02874645b06bacea0e4e4f80f3c59c78a55"
+  },
+  {
+   "file": "data/newspaper_layout.csv",
+   "sha": "12ffb0aa788254bf311b4017c27f9796f83e1282"
+  },
+  {
+   "file": "data/newspaper_stories.csv",
+   "sha": "d977fc90e74c15d4a7dcb0c24a6d4760ff4ffe23"
+  },
+  {
+   "file": "data/notifications.csv",
+   "sha": "3b13cae6f64b8cea711137f5a702820d2a6d60a9"
+  },
+  {
+   "file": "data/notifications_android_channels.csv",
+   "sha": "c92b7e41e07b5fec03195ae3c3fa52fbbde6738b"
+  },
+  {
+   "file": "data/notifications_settings.csv",
+   "sha": "b61cb2c6895323cb55f29eab851ef2c68883ad29"
+  },
+  {
+   "file": "data/offers.csv",
+   "sha": "c667640d694b2a5d841c20ae1e8006d30410e424"
+  },
+  {
+   "file": "data/omelet_maker_goods.csv",
+   "sha": "922c090bbd6c033a2c138ad8e37fafeaef6ea733"
+  },
+  {
+   "file": "data/on_farm_reward_boxes.csv",
+   "sha": "bca8839b84af09ef0fd81a33f8271603e0629515"
+  },
+  {
+   "file": "data/open_graph_objects.csv",
+   "sha": "33e0deb6905ff882a5f92674a5468e6c0b9337fa"
+  },
+  {
+   "file": "data/order_generator_config.csv",
+   "sha": "26df043160005bc7273bf4d8c071c71f9edba29a"
+  },
+  {
+   "file": "data/order_item_filters.csv",
+   "sha": "7d938e56462cfad9069b1fe585508a4591745541"
+  },
+  {
+   "file": "data/order_system_config.csv",
+   "sha": "3b95001aee4c831f37650b5ac6e5fdc9f7257f11"
+  },
+  {
+   "file": "data/order_system_difficulties.csv",
+   "sha": "5f1de6538cb740a1eccce9c3172171ab1fc3c3e2"
+  },
+  {
+   "file": "data/order_system_lanes.csv",
+   "sha": "f3534c6811c218e0172e21fd2b54d07fab63c118"
+  },
+  {
+   "file": "data/order_tables.csv",
+   "sha": "979ae488aab650f5ae532c1b35555a9e5a9f2e7a"
+  },
+  {
+   "file": "data/order_track_configs.csv",
+   "sha": "2b194ac2cf0ff4d8a583e037023693b21179285e"
+  },
+  {
+   "file": "data/order_track_groups.csv",
+   "sha": "00cd9f7008ff5fecb4c0d819c2e2e3fec2f09cfc"
+  },
+  {
+   "file": "data/order_tracks.csv",
+   "sha": "e577d6d128c2e851d2290d5b7f599e4d8a12dc88"
+  },
+  {
+   "file": "data/orders.csv",
+   "sha": "11a4c7fac7798eec9323b27c4c7e9c14be17918f"
+  },
+  {
+   "file": "data/parachutes.csv",
+   "sha": "e210de55f7293a557a9c797769e20b1e27e8a7d2"
+  },
+  {
+   "file": "data/passenger.csv",
+   "sha": "3fc7a16652b829b65b489c6f5a98939b58b4a65d"
+  },
+  {
+   "file": "data/passenger_animal_bonus.csv",
+   "sha": "6c7ec45498f34edd2379825c6bf4ae7e50ac962d"
+  },
+  {
+   "file": "data/passenger_bonus.csv",
+   "sha": "43a2cb89ccb86a26e467b1a19811dfa1f6a32a4a"
+  },
+  {
+   "file": "data/passenger_bonus_sets.csv",
+   "sha": "5c31f24b4f698ac5d135a6cd483921d53dfcd87c"
+  },
+  {
+   "file": "data/passenger_spawners.csv",
+   "sha": "4a74aeb685e50c8914503a27dfe0e69ec2ff007e"
+  },
+  {
+   "file": "data/pasta_kitchen_goods.csv",
+   "sha": "e5be9df0946790e4f195547cb3a811c6f049d5e5"
+  },
+  {
+   "file": "data/pasta_maker_goods.csv",
+   "sha": "e65c00d020059694df1f2e94b1badf0ad190776b"
+  },
+  {
+   "file": "data/people.csv",
+   "sha": "c012c7586b358df69526eb93b81de573e848afde"
+  },
+  {
+   "file": "data/people_friendship.csv",
+   "sha": "9e220ecf6763845f39fa78de5bb490de8ba35cde"
+  },
+  {
+   "file": "data/people_narrative_beats.csv",
+   "sha": "8b2ba189668e7414500c071d49c64d87c0859868"
+  },
+  {
+   "file": "data/people_quest_archetypes.csv",
+   "sha": "64cd415a60d3e2a550f9df271a10e09e1f9aba31"
+  },
+  {
+   "file": "data/people_quest_product_groups.csv",
+   "sha": "e81066b7b4f9a5b32d59cff2637468ae02ffec6f"
+  },
+  {
+   "file": "data/people_quest_reward_limitations.csv",
+   "sha": "711de25f8b27fcafefac59f60529eae4bdce170b"
+  },
+  {
+   "file": "data/people_quests.csv",
+   "sha": "72754605d5a11b7ed03ed7d2cde5d6393425c706"
+  },
+  {
+   "file": "data/people_reward_sets.csv",
+   "sha": "17096cad339c56a7b014ead53bc434c5f9805d63"
+  },
+  {
+   "file": "data/people_spawners.csv",
+   "sha": "e0e8cda2be9a06457c781450bc458d503609af60"
+  },
+  {
+   "file": "data/people_spawners_order_excludes.csv",
+   "sha": "c87768e930051bd8264cb65544bf044e79dec118"
+  },
+  {
+   "file": "data/people_spawners_rewards.csv",
+   "sha": "6f7203c34c25db0f295dac6d3f289a94ad2b1861"
+  },
+  {
+   "file": "data/perfumerie_goods.csv",
+   "sha": "8ba967073a5fa293bb13d327b1554446c5728754"
+  },
+  {
+   "file": "data/personal_train.csv",
+   "sha": "4bbfc6263f763c9d516461fd3543bd4c389d1784"
+  },
+  {
+   "file": "data/pet_habitats.csv",
+   "sha": "c320215c5819ab7889161297b3619a83ebdf8eda"
+  },
+  {
+   "file": "data/pets.csv",
+   "sha": "761be31a57f3b9bcccf019de682dc7531d171e37"
+  },
+  {
+   "file": "data/photographer.csv",
+   "sha": "1e2322beb8eb70345650a5cb636a7c18fe4d2110"
+  },
+  {
+   "file": "data/photographer_spawners.csv",
+   "sha": "ebe553f181023ffb76f70cea84e135c4712647ea"
+  },
+  {
+   "file": "data/pie_oven_goods.csv",
+   "sha": "facb626a24729df5656a61e0cf02daf64235220d"
+  },
+  {
+   "file": "data/placeholder_goods.csv",
+   "sha": "c252d14e19c31ee689b3d7ad8e66e2e362500165"
+  },
+  {
+   "file": "data/player_distribution_groups.csv",
+   "sha": "42b88b590920513884f9e7cea1067cd0dc503fc2"
+  },
+  {
+   "file": "data/pop_collection_tools.csv",
+   "sha": "d514491f26dfbf38f78066c069780d0f40d7332b"
+  },
+  {
+   "file": "data/pop_reward_sets.csv",
+   "sha": "553bcfbcd9b5c7554e7d0c00d4245b0eb5c4e39e"
+  },
+  {
+   "file": "data/pop_stand.csv",
+   "sha": "a8166e40b6c7c0209ff578f88df27dd83d181fed"
+  },
+  {
+   "file": "data/popcorn_pot_goods.csv",
+   "sha": "66ed11f70a505b10e443287edeee581328bcd36a"
+  },
+  {
+   "file": "data/porridge_bar_goods.csv",
+   "sha": "769582ef0385b4b83c727f3183bb420ffd858c91"
+  },
+  {
+   "file": "data/postman.csv",
+   "sha": "b10a9c6d19c7e08d4a1d8fa34a1dd474875d1326"
+  },
+  {
+   "file": "data/pottery_studio_goods.csv",
+   "sha": "f9e08e439f3c9c418a9a9f490f1ecfde99f0c5f6"
+  },
+  {
+   "file": "data/predefined_boat_orders.csv",
+   "sha": "d891df8b45fd9d07bf89cc5ecdb151ec99eddc32"
+  },
+  {
+   "file": "data/predefined_orders.csv",
+   "sha": "f50e9618edf3281b841852e9956ba6b9d0a86fda"
+  },
+  {
+   "file": "data/preservation_station_goods.csv",
+   "sha": "0079978f223a4a2782b6bbf6a6ba91112e26b2b2"
+  },
+  {
+   "file": "data/price_ladders.csv",
+   "sha": "80dae8ee4b44d7f667371278b34eca32e4320c2d"
+  },
+  {
+   "file": "data/pricepoints.csv",
+   "sha": "d0ca92438827ddb22e780679f2591eae3270ed0a"
+  },
+  {
+   "file": "data/pricing_country_tiers.csv",
+   "sha": "d7fac9367bee69d04d02c7c78cbcdac7a4404437"
+  },
+  {
+   "file": "data/processing_buildings.csv",
+   "sha": "fa71fd950c4c77ed74a1dde692b7054943ea8d49"
+  },
+  {
+   "file": "data/processing_buildings_wip.csv",
+   "sha": "f221585f76218bc19042ec90406e9f8ceb0c5e66"
+  },
+  {
+   "file": "data/production_buildings_goods.csv",
+   "sha": "63106880947c5b3328cc7dc71088460320aa27c6"
+  },
+  {
+   "file": "data/progression_modifiers.csv",
+   "sha": "d9fc611ed47c274bf3a420d61bd0913d8d3bae33"
+  },
+  {
+   "file": "data/puzzle_pieces.csv",
+   "sha": "4530c49db48f663113cd461df5a8c0c7fc28b991"
+  },
+  {
+   "file": "data/random_drops.csv",
+   "sha": "8edaacb45b1aea21862129f6a0af921170783486"
+  },
+  {
+   "file": "data/reengagement_config.csv",
+   "sha": "925bbce18276a7afacb02613f90d0bcd4cc659c1"
+  },
+  {
+   "file": "data/reengagement_rewards.csv",
+   "sha": "b0811519df755fc5bf6069e0ca0090d2b1e3dbfb"
+  },
+  {
+   "file": "data/reengagement_steps.csv",
+   "sha": "a84521d411c61f46bedcef07f572f9062e49a066"
+  },
+  {
+   "file": "data/regions.csv",
+   "sha": "50aa3250d454852fabfe06ee02c4c058947e791a"
+  },
+  {
+   "file": "data/renovator_stand.csv",
+   "sha": "037e2c14932f32f95a886b76b31d6865c734bdd6"
+  },
+  {
+   "file": "data/reputation_levels.csv",
+   "sha": "34b6bcf93d214f9d1d020d9aac711ee5f3f89907"
+  },
+  {
+   "file": "data/reward_fallbacks.csv",
+   "sha": "5a0cbfb4a5c30fcaa9da07c1cd8be522d32f2b75"
+  },
+  {
+   "file": "data/reward_limits.csv",
+   "sha": "7e4c845e6026c24a1f2f14cc05a45962c4f6b953"
+  },
+  {
+   "file": "data/roadside_shop.csv",
+   "sha": "26fcae9accf8c24a15a9c827cec996eb658a38e4"
+  },
+  {
+   "file": "data/roadside_shop_purchase_modifiers.csv",
+   "sha": "1d095cc3e71867b43e3b6551e066eced66aed7d1"
+  },
+  {
+   "file": "data/rules.csv",
+   "sha": "c1fc3d56555f05832acbfa4889a35e3140a8b15d"
+  },
+  {
+   "file": "data/salad_bar_goods.csv",
+   "sha": "d439bdf8c5f9d095a8f40ea09486e2f39f662b61"
+  },
+  {
+   "file": "data/sanctuary_animal_habitats.csv",
+   "sha": "17c4cf9f61647608f1b315ed7e66f3450f5ef3fb"
+  },
+  {
+   "file": "data/sanctuary_animals.csv",
+   "sha": "d15720ee87dda47a21f9006991ba65c5995874db"
+  },
+  {
+   "file": "data/sanctuary_bookstands.csv",
+   "sha": "166c6ecf7d44a0794d6583b3f5cc9150231cb036"
+  },
+  {
+   "file": "data/sanctuary_collection_area.csv",
+   "sha": "635d48cef13f39dfe51750e1b552506a5901071b"
+  },
+  {
+   "file": "data/sanctuary_events.csv",
+   "sha": "1a52c1b49aba451b946a6f1c175a057d0d6f5ad8"
+  },
+  {
+   "file": "data/sandwich_bar_goods.csv",
+   "sha": "369518d7c9e5c9d3262af69ce9a36f1027c9d4cc"
+  },
+  {
+   "file": "data/sauce_mixer_goods.csv",
+   "sha": "f77232b0a01aec4db9641c8e0d78e41c5fdb9843"
+  },
+  {
+   "file": "data/scarecrows.csv",
+   "sha": "0b2c93917ef25451affb64cdb954e8b501c0a198"
+  },
+  {
+   "file": "data/scid_popups.csv",
+   "sha": "9789ad099984f696ff2a521d2e71a6deccd4dda5"
+  },
+  {
+   "file": "data/scid_reminder_config.csv",
+   "sha": "f1715a3699348ae7f5c32c4c45691c89a3fad188"
+  },
+  {
+   "file": "data/score_boards.csv",
+   "sha": "8f5814b9e7809955c57c46de5a3051cebd8a0e24"
+  },
+  {
+   "file": "data/seasonal_catalogue_gifts.csv",
+   "sha": "20bde95a38eab8b0ddc0d3dd2c0176982c2f4104"
+  },
+  {
+   "file": "data/seasonal_catalogue_layout.csv",
+   "sha": "ee35173f1a4fb3974d2968e96c04d4fa770e9905"
+  },
+  {
+   "file": "data/seasonal_currencies.csv",
+   "sha": "39092838ead5832f08e203b279ec6ea94f216894"
+  },
+  {
+   "file": "data/seasonal_goods.csv",
+   "sha": "3959d9641096d8e4d45fa76ca7d2e8935bdd2d98"
+  },
+  {
+   "file": "data/service_buildings.csv",
+   "sha": "12fdb02871114b27b130d38fa6cbf507b04705ce"
+  },
+  {
+   "file": "data/sewing_machine_goods.csv",
+   "sha": "c8333636ec0b2136a6606e10b4cd40ddb595ef18"
+  },
+  {
+   "file": "data/shacks.csv",
+   "sha": "5e55ede7dc2e5b7c13e9c26d88c6464da9e88748"
+  },
+  {
+   "file": "data/silo_pricing.csv",
+   "sha": "c72cdd5bf47bd23cf2a1d7bc37f38715f9bd40eb"
+  },
+  {
+   "file": "data/silos.csv",
+   "sha": "50d8bb8c4a192eec978e3b47e688a15ece188bed"
+  },
+  {
+   "file": "data/smelter_goods.csv",
+   "sha": "6a943ac60dc208467ae392f466436d854e9e453b"
+  },
+  {
+   "file": "data/smoothie_mixer_goods.csv",
+   "sha": "a07256693c6db9abb673e05338d8cdee7966a4eb"
+  },
+  {
+   "file": "data/sounds.csv",
+   "sha": "5a031c9aa9f5e8820ed2b9344b2c5ceeccfc4c77"
+  },
+  {
+   "file": "data/soup_kitchen_goods.csv",
+   "sha": "e1d3d124a2cc883450a45cd19d1b9547b4a45333"
+  },
+  {
+   "file": "data/special_boat_rewards.csv",
+   "sha": "f8ff9918e9ef5ee1e19860a2e959b628e9536687"
+  },
+  {
+   "file": "data/special_orders.csv",
+   "sha": "e94ee767da30ed8237c5b783943eeb06fe1d068e"
+  },
+  {
+   "file": "data/speech_typing_configs.csv",
+   "sha": "4b0ee6333d198b3c7613761db83fcaf710c069a7"
+  },
+  {
+   "file": "data/spin_wheel_default.json",
+   "sha": "0f77bffceac498fc9f6e740cbeb2c734d11655fb"
+  },
+  {
+   "file": "data/squirrel_nest_goods.csv",
+   "sha": "4a9f7fc0716c5336e8c0cd8829b3e4f713f5455e"
+  },
+  {
+   "file": "data/starter_packages.csv",
+   "sha": "d6e8cfc14864d66354c113b4f4bf50bd59f8185d"
+  },
+  {
+   "file": "data/stew_pot_goods.csv",
+   "sha": "6f37364f2ab0160f351a40bb79cada16044c1818"
+  },
+  {
+   "file": "data/streak_tasks.csv",
+   "sha": "4c0ae99823fc86fac0acb9c495c6c905168266c9"
+  },
+  {
+   "file": "data/sugar_mill_goods.csv",
+   "sha": "bab30cae9a54130af735f6b570865aba0de10d54"
+  },
+  {
+   "file": "data/supply_shed.csv",
+   "sha": "dfab2dff36b6e08fa82671440098aa220113f6a2"
+  },
+  {
+   "file": "data/sushi_bar_goods.csv",
+   "sha": "ca24908f3b7bc8f5cf8159e3688441d15ee0f92f"
+  },
+  {
+   "file": "data/tackle_box.csv",
+   "sha": "486c9f5dfd16478076a4e944173317dce6d571b3"
+  },
+  {
+   "file": "data/taco_kitchen_goods.csv",
+   "sha": "22a9c60b1d8885b9703f9ef0d56beda2acfa5ae3"
+  },
+  {
+   "file": "data/targeted_offers.csv",
+   "sha": "610ce9cd4b347906dc343237bc30e1f58a5c7b83"
+  },
+  {
+   "file": "data/tea_stand_goods.csv",
+   "sha": "9e9fcb8807415f2b182396541a9a4a03c8a22783"
+  },
+  {
+   "file": "data/text_styles.csv",
+   "sha": "d6cd1f5a8b2ee762a07969286c511d207aa9376a"
+  },
+  {
+   "file": "data/themes.csv",
+   "sha": "15d6085b8e7215b757a089175154e424f4020495"
+  },
+  {
+   "file": "data/tiles.csv",
+   "sha": "b0c91ad35aa26ba0080d1665f893d4f7d8949cc8"
+  },
+  {
+   "file": "data/tool_offers.csv",
+   "sha": "510bb42ad4000a8313196d21f3b220446022569b"
+  },
+  {
+   "file": "data/tools.csv",
+   "sha": "e8de558a39248e98522b5a9e60029bf97a21ed98"
+  },
+  {
+   "file": "data/town_halls.csv",
+   "sha": "3b1f49835d50023a577d31a30d9ef831e57e6dd4"
+  },
+  {
+   "file": "data/town_request_board.csv",
+   "sha": "2c56c2f546d9b1b0b09c1040d41ae04396281209"
+  },
+  {
+   "file": "data/townhall_settings.csv",
+   "sha": "4601d2e3991e6c57d00c6842df4606365c0f6a29"
+  },
+  {
+   "file": "data/tracking_events.csv",
+   "sha": "ca7ffa66c965492bb8087748fb14ccecd9e590f4"
+  },
+  {
+   "file": "data/train.csv",
+   "sha": "192c82ddd2c553d6a9f349eb37b20733cc8d6557"
+  },
+  {
+   "file": "data/train_config.csv",
+   "sha": "f3d6c7ac057879515a9778da8b028f66a627439f"
+  },
+  {
+   "file": "data/train_crossings.csv",
+   "sha": "46367a0d1ce8f8aecfa2d18bc50fe5baa9c8bc5a"
+  },
+  {
+   "file": "data/train_expansions.csv",
+   "sha": "eb80041dae4527f9a511b1faf3310597af35a873"
+  },
+  {
+   "file": "data/train_parts.csv",
+   "sha": "a7f0c1ecc4cb3958fb133a3130b66fc1e5ead72d"
+  },
+  {
+   "file": "data/train_station_0.csv",
+   "sha": "0188108a274e92803edd2aa04e1f624dcfeab676"
+  },
+  {
+   "file": "data/train_stations.csv",
+   "sha": "0b0e0fe58c1a695c37e8c07a60b7e5711470c1ab"
+  },
+  {
+   "file": "data/treat_maker.csv",
+   "sha": "8f46d1cdd2b6fc640a70edf20693cbc6b5225bb2"
+  },
+  {
+   "file": "data/treat_maker_goods.csv",
+   "sha": "8d5b68decf7bf3b3ff7473b3bb9cc0a80e180e8c"
+  },
+  {
+   "file": "data/truck_difficulties.csv",
+   "sha": "146ab2c7368e5f20956cb1bcb0f93ff63d8ac65d"
+  },
+  {
+   "file": "data/tutorial_config.csv",
+   "sha": "77209b712ecfc5b1eaae1af048c5ad1221c03b75"
+  },
+  {
+   "file": "data/tutorial_groups.csv",
+   "sha": "737f59d48fe1d5a6fed7b7020dd7332c47fce55f"
+  },
+  {
+   "file": "data/tutorial_people_orders.csv",
+   "sha": "f60a8284e901e94a1494be92fdbfbd07ca3d72b0"
+  },
+  {
+   "file": "data/tutorials.csv",
+   "sha": "d1efa6362c6e702b0fb092ed1b399857c1aa8cb1"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_2020_01.json",
+   "sha": "ec77e4577a68512b5792e164e9c78d59404a4398"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_2020_01_sanctuary.json",
+   "sha": "b0c9182ae20b7f042f246091d1a54c14f4e8f30b"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_2020_02.json",
+   "sha": "1309c7f36523667a330b79ab4cade276da35aea5"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_2020_02_sanctuary.json",
+   "sha": "adec0b4ece3b344466463c5a746ced7063352d7c"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_December16.json",
+   "sha": "68bce74728e6bf4a41f135f812bf11dc70477e50"
+  },
+  {
+   "file": "data/valley_maps/mapgame_board_January16.json",
+   "sha": "889f47fd680c0c900f8b50f2c4847342f10c352f"
+  },
+  {
+   "file": "data/videos.csv",
+   "sha": "0628a3b54a6e7912dab2dc1ae5819b26a00fdc25"
+  },
+  {
+   "file": "data/visit_hud_config.csv",
+   "sha": "5b0e8adc1262a0401b86643c1314cf996c8fc81d"
+  },
+  {
+   "file": "data/visitor_pose_rigs.json",
+   "sha": "50bd892a241b477eab470b4cacc02ea34334e76e"
+  },
+  {
+   "file": "data/vouchers.csv",
+   "sha": "770d0891cea02f2104fe42394b95a453504fa94b"
+  },
+  {
+   "file": "data/waffle_maker_goods.csv",
+   "sha": "5247eed58be72a3ec24e36e70b7804e16afad74f"
+  },
+  {
+   "file": "data/warehouses.csv",
+   "sha": "bb57067a0b39f2893b6b9cb387c76b4e3d654eab"
+  },
+  {
+   "file": "data/weighted_reward_groups.csv",
+   "sha": "b652cdbd9c7ecaae304b71c8bd7d60c5abb78825"
+  },
+  {
+   "file": "data/wheel_cars.csv",
+   "sha": "14860afec1079a85475793e04b9fe334044979a0"
+  },
+  {
+   "file": "data/wok_kitchen_goods.csv",
+   "sha": "dfe734b3b64e6a0c99b91bf7506468753be9d7ec"
+  },
+  {
+   "file": "data/wonders.csv",
+   "sha": "77d05fbeb8439693beb2870ac0cb9a81411c9bb0"
+  },
+  {
+   "file": "data/workbench.csv",
+   "sha": "888114cec82102fce9e642c5723fcaef86f8ba14"
+  },
+  {
+   "file": "data/workbench_buildings.csv",
+   "sha": "8b77651a4888b542aa7730773bf08af6c5cfe52a"
+  },
+  {
+   "file": "data/workbench_legacy_perks.csv",
+   "sha": "c830bf84ea040f3ac559d42ca60d89f9c19fc07f"
+  },
+  {
+   "file": "data/workbench_materials.csv",
+   "sha": "033d2a8d9ba8c00c6aa39fed33fcaecf746becb7"
+  },
+  {
+   "file": "data/workbench_perks.csv",
+   "sha": "4dd65ee6a9a317a2bd574bef10a9dc487e9b7fb6"
+  },
+  {
+   "file": "data/yoghurt_maker_goods.csv",
+   "sha": "aa36ecddd3c8cef671a776fc63e78b53c6f7af14"
+  },
+  {
+   "file": "fallback_maintenance.html",
+   "sha": "8384403f688b0065d3d87fabe1cb7e34b624e566"
+  },
+  {
+   "file": "font/SC-UDKakugo_Large-B_Unified.ttf",
+   "sha": "02a07843f46283bdad89f8adc75f10ee064c2a6c"
+  },
+  {
+   "file": "font/UbuntuCondensed-Regular.ttf",
+   "sha": "69987c86a6cd4d0b00bfc8b97f56258c251bb0ed"
+  },
+  {
+   "file": "font/opensans-bold.ttf",
+   "sha": "9e02114780f9700311ce9238fa7f4a0f43f7b2e5"
+  },
+  {
+   "file": "font/sc_ccbackbeatregular.ttf",
+   "sha": "16e99605f1f8f08ae3e834f4945817f5a74c020a"
+  },
+  {
+   "file": "font/sc_secorigbb.ttf",
+   "sha": "12cd2160e3f820ad4fb82884f548e402f7c7b6e9"
+  },
+  {
+   "file": "gfxconfig/vulkan_device_whitelist.txt",
+   "sha": "3ffdf72fd82b1497be85b40041dbe9789f93e59e"
+  },
+  {
+   "file": "goods_template.csv",
+   "sha": "09f1de08e09b364eb82642dc2fec168207fdf85a"
+  },
+  {
+   "file": "localization/ar.csv",
+   "sha": "d09194ebc5c016d1dab479434e8387f8bde635d3"
+  },
+  {
+   "file": "localization/ch.csv",
+   "sha": "92f026acdb591823c022587d90e96aa37eeb19bd"
+  },
+  {
+   "file": "localization/cht.csv",
+   "sha": "be6f764b0339d84ca04cdb425634312eacdcf8dc"
+  },
+  {
+   "file": "localization/da.csv",
+   "sha": "8d5f6179642c16d7d9c621f0950f0ae2d824df85"
+  },
+  {
+   "file": "localization/de.csv",
+   "sha": "0f9d05390ead526eed6711485c8b0693016c19af"
+  },
+  {
+   "file": "localization/es.csv",
+   "sha": "5a01cc32871499fd6c859ee2cccfa7e554e9eba8"
+  },
+  {
+   "file": "localization/fi.csv",
+   "sha": "104b269ede89a2c393d2da00d8d1c5999090c7cf"
+  },
+  {
+   "file": "localization/fr.csv",
+   "sha": "df19822f32c5912185e60a4a6327803889738e41"
+  },
+  {
+   "file": "localization/id.csv",
+   "sha": "8b74ef7a39892d54e6fd7d9029050013df68de6b"
+  },
+  {
+   "file": "localization/it.csv",
+   "sha": "689448262cb978338f9251ece9c399a3c13c799a"
+  },
+  {
+   "file": "localization/jp.csv",
+   "sha": "0a0b248ba1915f1552befadd83cd14da651dcc08"
+  },
+  {
+   "file": "localization/kr.csv",
+   "sha": "5f0a3d43428c3ed97b2110c99e2f9186b2456c28"
+  },
+  {
+   "file": "localization/ms.csv",
+   "sha": "83f73ba0cbae69dcbe8074262bc5f8ad3d0954fe"
+  },
+  {
+   "file": "localization/nl.csv",
+   "sha": "d9266ffe34f07956504520f0b917e6949ff60298"
+  },
+  {
+   "file": "localization/no.csv",
+   "sha": "60deb859cc0caebba583834ae60af7c4922818ff"
+  },
+  {
+   "file": "localization/pt.csv",
+   "sha": "40962480f80b0e441bdfb26e1367dc49909b1d38"
+  },
+  {
+   "file": "localization/ru.csv",
+   "sha": "554533857c7f0370f3099a62c0bad7e7b4ebd7d0"
+  },
+  {
+   "file": "localization/sv.csv",
+   "sha": "0082ff3e34d558bdc8582fe0c217350570953443"
+  },
+  {
+   "file": "localization/texts.csv",
+   "sha": "c5a6e92d15c6763573016e569a4f306fc155a423"
+  },
+  {
+   "file": "localization/texts_patch.csv",
+   "sha": "0be9a2d3d3ceb371e1cd686d974f9e31e255e9e3"
+  },
+  {
+   "file": "localization/th.csv",
+   "sha": "ae88b426f1dae7db5f98d0ea9eeb6b4b790d1eb4"
+  },
+  {
+   "file": "localization/tr.csv",
+   "sha": "80ceede41486ae0677b6672877d94875377bb954"
+  },
+  {
+   "file": "localization/vi.csv",
+   "sha": "242cdbad33c1d5b61ce6c7864d62968b833ce2ea"
+  },
+  {
+   "file": "luts/builtin_stage_gradient_dusk.png",
+   "sha": "4df4e62b989b13cf12b715f39168c487191b2176"
+  },
+  {
+   "file": "luts/builtin_stage_gradient_night.png",
+   "sha": "d7a196b187cc5ffa611bb2bb9c2548b6f13408ee"
+  },
+  {
+   "file": "luts/cool.png",
+   "sha": "8267fba13e1d9c837d1529715430efc08ae10e8d"
+  },
+  {
+   "file": "luts/halloween.png",
+   "sha": "bf6424733938e96c4ccc915e30b08038b7821b79"
+  },
+  {
+   "file": "luts/high_contrast.png",
+   "sha": "43e7e08d69b75cd7d5ac33de645b61777ebc5acb"
+  },
+  {
+   "file": "luts/identity.png",
+   "sha": "fd2ab3df5419a4832afdc1e422ffd8b7887d5a3d"
+  },
+  {
+   "file": "luts/invert.png",
+   "sha": "214e2b7f7466fed3edb61b97c65b1af4b1db0b4c"
+  },
+  {
+   "file": "luts/sepia.png",
+   "sha": "d46e81d3294f82f66ec0e23235a6cf19b6e5ac1f"
+  },
+  {
+   "file": "luts/warm.png",
+   "sha": "ab304c9929ab97707a0e0d36e51c5bff91ca13f6"
+  },
+  {
+   "file": "supercell_id_config.json",
+   "sha": "e5b2ba54251f5a6af2bdf311bb6e015111a209ca"
+  }
+ ],
+ "sha": "355ac629b68f107477f183e17f783e540273b451",
+ "version": "1.74.99"
+}

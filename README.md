@@ -43,6 +43,10 @@ Fixed rules:
 
 ## Game data (`database/`)
 
+**Quickest way (Windows):** drag the Hay Day `.xapk` (or `.apk` / `.apks`) onto `tools/update_database.bat`. It reads the game data out of the file, checks that it is complete, then deletes everything in `database/` and puts the new data there. Needs Python 3.8+; it installs the `zstandard` package by itself when your Python needs it.
+
+By hand:
+
 1. Run `tools/hayday_fetch.py` (Python 3.8+). It downloads and decodes the game's CSV files, all languages included, into `hayday_csv_<hash>.zip`.
 2. Unzip the whole content of that zip into `database/`, so the folder holds `database/fingerprint.json`, `database/data/…` and `database/localization/…`.
 3. When the game updates, repeat. The page reads whatever is in `database/`.
@@ -75,5 +79,6 @@ js/i18n.js          interface text, 22 languages
 js/colors.js        colours of the building labels
 js/app.js           start-up, language menu, level, tabs
 tools/hayday_fetch.py   downloads the game data
+tools/update_database.bat  drag a .xapk onto it: refreshes database/
 database/           the game data (you put it here)
 ```

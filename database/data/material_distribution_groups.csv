@@ -1,0 +1,37 @@
+Name,Good,Rarity
+String,String,int
+Barn1,Bolt,3
+,Plank,2
+,Duct Tape,1
+Barn2,Bolt,2
+,Plank,1
+,Duct Tape,3
+Barn3,Bolt,1
+,Plank,3
+,Duct Tape,2
+Silo1,Nail,3
+,Screw,2
+,Wood Panel,1
+Silo2,Nail,1
+,Screw,3
+,Wood Panel,2
+Silo3,Nail,2
+,Screw,1
+,Wood Panel,3
+Land1,Land Deed,3
+,Mallet,2
+,Marker Stake,1
+Land2,Land Deed,2
+,Mallet,1
+,Marker Stake,3
+Land3,Land Deed,1
+,Mallet,3
+,Marker Stake,2
+Vouchers1,Voucher1,1
+,Voucher2,2
+,Voucher3,3
+,Voucher4,4
+Vouchers2,Voucher1,2
+,Voucher2,1
+,Voucher3,3
+,Voucher4,4

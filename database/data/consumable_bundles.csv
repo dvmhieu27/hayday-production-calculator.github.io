@@ -1,0 +1,14 @@
+Name,Consumable,DiamondPrice,PriceLadder,Amount,AvailableInUpsell,Order,NumTimesPurchasable,PurchaseLimitPeriod
+String,String,int,String,int,Boolean,int,int,String
+Fertiliser_Small_1,Fertiliser_Small,2,ConsumableSmallFertilizerTest,5,TRUE,0,3,Daily
+Fertiliser_Small_2,Fertiliser_Small,4,ConsumableSmallFertilizerTest,12,TRUE,0,0,
+Fertiliser_Medium_1,Fertiliser_Medium,4,,5,TRUE,0,0,
+Fertiliser_Medium_2,Fertiliser_Medium,8,,12,TRUE,0,0,
+Fertiliser_Large_1,Fertiliser_Large,8,,6,TRUE,0,0,
+Fertiliser_Large_2,Fertiliser_Large,12,,12,TRUE,0,0,
+Battery_Small_1,Battery_Small,3,,5,TRUE,0,2,Lifetime
+Battery_Small_2,Battery_Small,5,,12,TRUE,0,0,
+Battery_Medium_1,Battery_Medium,6,,5,TRUE,0,0,
+Battery_Medium_2,Battery_Medium,10,,12,TRUE,0,0,
+Battery_Large_1,Battery_Large,15,,4,TRUE,0,0,
+Battery_Large_2,Battery_Large,30,,10,TRUE,0,0,

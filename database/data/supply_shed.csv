@@ -1,0 +1,5 @@
+Name,ShopIconFileName,ShopIconExportName,ShopIconAnimScale,ShopIconClipped,UnlockLevel,TimeMin,TimeSec,Price,MaxHabitatsColumnName,FileName,ExportName,TileWidth,TileHeight,ExpToBuild,InstantComplete,TID,DescriptionTID,TapSound,TapProcessingSound,CollectSound,BuySound,RandomSounds,PendingRelease
+String,String,String,int,boolean,int,int,int,int,String,String,String,int,int,int,int,String,String,String,String,String,String,String,boolean
+Supply_Shed,,,100,,8,,0,0,,sc/buildings_supply_shed.sc,supply_shed_01_ActiveLow,2,2,3,1,TID_SUPPLY_SHED,TID_SUPPLY_SHED_DESCRIPTION,TapDecorationGeneric,,Collect,Buy,,TRUE
+,,,,,,,,,,sc/buildings_supply_shed.sc,supply_shed_01_ActiveMed,,,,,,,,,,,,,
+,,,,,,,,,,sc/buildings_supply_shed.sc,supply_shed_01_InactiveFull,,,,,,,,,,,,,

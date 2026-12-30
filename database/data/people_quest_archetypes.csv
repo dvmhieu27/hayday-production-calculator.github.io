@@ -1,0 +1,8 @@
+Name,Disabled,DistributionCount,EffortBucketVeryLow,EffortBucketLow,EffortBucketMedium,EffortBucketHigh,EffortBucketVeryHigh,BaseFriendshipPoints,MinProductCount,RequireProductionBuilding,ModifyGiftByFriendshipMultiplier,GiftCap,TutorialTitleTID,TutorialText1TID,TutorialText2TID,TutorialText3TID,holdDelayUntilAmount,holdDelayMs,DragThreshold,EnableNumberFloater,CoinsBaseMultiplier,ExpBaseMultiplier,TutorialPopupFileName,TutorialPopupExportName,holdAmountMilestones,IconFileName,IconExportName,DisableQuestRefusal
+String,boolean,int,int,int,int,int,int,int,int,boolean,String,int,String,String,String,String,int,int,int,boolean,int,int,String,String,int,String,String,boolean
+Farmhand,true,1,,,,,,,,,1,,,,,,,,,false,0,0,sc/hud_visitors_friends.sc,tutorial_dealers_choice,,sc/icons.sc,icon_quest_dealers_choice,false
+DC,,16,10,20,35,50,100,25,3,true,1,,TID_PEOPLE_QUEST_TUTORIAL_DC_TITLE,TID_PEOPLE_QUEST_TUTORIAL_DC_TEXT_1,TID_PEOPLE_QUEST_TUTORIAL_DC_TEXT_2,TID_PEOPLE_QUEST_TUTORIAL_DC_TEXT_3,2,500,20,false,100,100,sc/hud_visitors_friends.sc,tutorial_dealers_choice,1,sc/icons.sc,icon_quest_dealers_choice,true
+,,,,,,,,,,,,,,,,,4,100,,,,,,,,,,
+,,,,,,,,,,,,,,,,,8,50,,,,,,,,,,
+,,,,,,,,,,,,,,,,,25,30,,,,,,,,,,
+GiftHorse,,2,,,,,,10,2,false,0.4,5,TID_PEOPLE_QUEST_TUTORIAL_GIFT_HORSE_TITLE,TID_PEOPLE_QUEST_TUTORIAL_GIFT_HORSE_TEXT_1,TID_PEOPLE_QUEST_TUTORIAL_GIFT_HORSE_TEXT_2,TID_PEOPLE_QUEST_TUTORIAL_GIFT_HORSE_TEXT_3,,,,false,0,0,sc/hud_visitors_friends.sc,tutorial_gift_horse,,sc/icons.sc,icon_quest_gift_horse,false

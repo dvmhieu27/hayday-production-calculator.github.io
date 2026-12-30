@@ -1,0 +1,6 @@
+Name,ShopIconFileName,ShopIconExportName,UnlockLevel,TimeMin,TimeSec,Slots,Price,PriceIncrease,DoPriceIncreaseEveryNObject,MaxHabitatsColumnName,FileName,ExportName,ExportNameMastered,TileWidth,TileHeight,ExpToBuild,InstantComplete,TID,DescriptionTID,TapSound,TapProcessingSound,CollectSound,BuySound,RandomSounds,BuildingMasteryHours,BuildingMasteryBonusPercent,BuildingMasteryBonusType,BuildingMasteryStarDiamondPrice,BuildingMasteryWorkbenchMigrationLevel,BuildingMasteryEnabled,RepairPrice,PendingRelease
+String,String,String,int,int,int,int,int,int,int,String,String,String,String,int,int,int,int,String,String,String,String,String,String,String,int,int,String,int,int,Boolean,int,Boolean
+TreatMakerBroken,,,1,,,,,,,,sc/fishing_buildings.sc,treat_maker_broken,,2,2,,,TID_TREAT_MAKER,TID_TREAT_MAKER_DESCRIPTION,,,,,,,,,,,false,28000,
+TreatMaker,,,1,2880,,2,0,,,,sc/fishing_buildings.sc,treat_maker,treat_maker_mastery,2,2,32,65,TID_TREAT_MAKER,TID_TREAT_MAKER_DESCRIPTION,NetmakerTap,NetmakerTapProcessing,Collect,Buy,,120,-5,SpeedUp,372,1,true,,
+,,,,,,,,,,,,,,,,,,,,,,,,,960,-10,SpeedUp,1370,2,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,6840,-15,SpeedUp,5000,3,,,

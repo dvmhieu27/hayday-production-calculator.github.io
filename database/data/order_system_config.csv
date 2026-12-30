@@ -1,0 +1,17 @@
+Name,IntValue,StringValue,BooleanValue
+String,int,String,boolean
+CandidateCount,5,,
+SurplusCount,2,,
+MaxGoodsHistory,50,,
+MaxBuildingsHistory,20,,
+InventoryWeightCap,1,,
+MaxPenaltyForBuildingHistory,85,,
+MaxPenaltyForGoodsHistory,90,,
+OrderSetCount,5,,
+ReferenceWait,60,,
+EasyCount,3,,
+MediumCount,4,,
+StorageCapMultiplier,3,,
+CropDivider,10,,
+FruitTreeDivider,18,,
+AnimalProductDivider,4,,

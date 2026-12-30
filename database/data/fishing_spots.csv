@@ -1,0 +1,82 @@
+Name,FileName,ExportName,AdjacentSpots,TileWidth,TileHeight,TID,RandomSounds,TapSound,Tag,CollectionTool,CollectionToolAmount,CooldownMinutes,CooldownInstantCompletePrice,Usage,FishingLevelRequired,IconExportName,BackgroundExportName,Shapes,ShapeWeights
+String,String,String,String,int,int,String,String,String,String,String,int,int,int,String,int,String,String,String,int
+Spot1_shallow,sc/fishes_spot_animations.sc,shallow_area2,Spot2_shallow,4,4,TID_FISHING_SPOT_1,,WaterTap,HutLanding,,,120,5,,,icon_hut_landing,bg_hut_landing,Fat,1
+,,,Spot4_reed,,,,,,,,,,,,,,,Slim,3
+,,,,,,,,,,,,,,,,,,Normal,6
+,,,,,,,,,,,,,,,,,,Catfish,3
+,,,,,,,,,,,,,,,,,,Anglerfish,6
+Spot2_shallow,sc/fishes_spot_animations.sc,shallow_area1,Spot1_shallow,4,4,TID_FISHING_SPOT_2,,WaterTap,LilypadShallows,Land Deed,4,120,5,,26,icon_lilypad_shallows,bg_lilypad_shallows,Fat,1
+,,,Spot3_rocky,,,,,,,Mallet,4,,,,,,,Slim,3
+,,,Spot8_deep,,,,,,,Marker Stake,4,,,,,,,Normal,6
+,,,,,,,,,,,,,,,,,,Catfish,3
+,,,,,,,,,,,,,,,,,,Anglerfish,6
+Spot3_rocky,sc/fishes_spot_animations.sc,rocky_area2,Spot2_shallow,4,4,TID_FISHING_SPOT_3,,WaterTap,TheStream,Land Deed,12,150,6,,16,icon_the_stream,bg_the_stream,Fat,3
+,,,Spot10_swamp,,,,,,,Mallet,12,,,,,,,Slim,6
+,,,Spot1_shallow,,,,,,,Marker Stake,12,,,,,,,Normal,1
+,,,,,,,,,,,,,,,,,,Catfish,6
+,,,,,,,,,,,,,,,,,,Anglerfish,1
+Spot4_reed,sc/fishes_spot_animations.sc,reed_area1,Spot1_shallow,4,4,TID_FISHING_SPOT_4,,WaterTap,LotusCove,,,180,6,,,icon_lotus_cove,bg_lotus_cove,Fat,6
+,,,Spot5_reed,,,,,,,,,,,,,,,Slim,1
+,,,,,,,,,,,,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot5_reed,sc/fishes_spot_animations.sc,reed_area2,Spot4_reed,4,4,TID_FISHING_SPOT_5,,WaterTap,TheWaterfall,Land Deed,8,180,6,,34,icon_the_waterfall,bg_the_waterfall,Fat,6
+,,,Spot6_rocky,,,,,,,Mallet,8,,,,,,,Slim,1
+,,,Spot7_deep,,,,,,,Marker Stake,8,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot6_rocky,sc/fishes_spot_animations.sc,rocky_area1,Spot5_reed,4,4,TID_FISHING_SPOT_6,,WaterTap,DriftwoodShoals,Land Deed,14,150,6,,41,icon_driftwood_shoals,bg_driftwood_shoals,Fat,3
+,,,Spot7_deep,,,,,,,Mallet,14,,,,,,,Slim,6
+,,,Spot9_deep,,,,,,,Marker Stake,14,,,,,,,Normal,1
+,,,Spot11_shallow,,,,,,,,,,,,,,,Catfish,6
+,,,,,,,,,,,,,,,,,,Anglerfish,1
+Spot7_deep,sc/fishes_spot_animations.sc,deep_area1,Spot5_reed,4,4,TID_FISHING_SPOT_7,,WaterTap,TheDepths,Land Deed,18,240,7,,48,icon_the_depths,bg_the_depths,Fat,3
+,,,Spot6_rocky,,,,,,,Mallet,18,,,,,,,Slim,3
+,,,Spot8_deep,,,,,,,Marker Stake,18,,,,,,,Normal,3
+,,,Spot9_deep,,,,,,,,,,,,,,,Catfish,3
+,,,Spot12_rocky,,,,,,,,,,,,,,,Anglerfish,3
+Spot8_deep,sc/fishes_spot_animations.sc,deep_area2,Spot2_shallow,4,4,TID_FISHING_SPOT_8,,WaterTap,TheUnsinkable,Land Deed,16,240,7,,54,icon_the_unsinkable,bg_the_unsinkable,Fat,3
+,,,Spot7_deep,,,,,,,Mallet,16,,,,,,,Slim,3
+,,,Spot10_swamp,,,,,,,Marker Stake,16,,,,,,,Normal,3
+,,,Spot12_rocky,,,,,,,,,,,,,,,Catfish,3
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot9_deep,sc/fishes_spot_animations.sc,deep_area3,Spot6_rocky,4,4,TID_FISHING_SPOT_9,,WaterTap,OnTheRocks,Land Deed,20,240,7,,60,icon_on_the_rocks,bg_on_the_rocks,Fat,3
+,,,Spot7_deep,,,,,,,Mallet,20,,,,,,,Slim,3
+,,,Spot11_shallow,,,,,,,Marker Stake,20,,,,,,,Normal,3
+,,,Spot12_rocky,,,,,,,,,,,,,,,Catfish,3
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot10_swamp,sc/fishes_spot_animations.sc,swamp_area1,Spot8_deep,4,4,TID_FISHING_SPOT_10,,WaterTap,FireflyMarsh,Land Deed,22,180,6,,66,icon_firefly_marsh,bg_firefly_marsh,Fat,6
+,,,Spot3_rocky,,,,,,,Mallet,22,,,,,,,Slim,1
+,,,,,,,,,,Marker Stake,22,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot11_shallow,sc/fishes_spot_animations.sc,shallow_area3,Spot6_rocky,4,4,TID_FISHING_SPOT_11,,WaterTap,ThePilings,Land Deed,24,120,5,,72,icon_the_pilings,bg_the_pilings,Fat,1
+,,,Spot9_deep,,,,,,,Mallet,24,,,,,,,Slim,3
+,,,,,,,,,,Marker Stake,24,,,,,,,Normal,6
+,,,,,,,,,,,,,,,,,,Catfish,3
+,,,,,,,,,,,,,,,,,,Anglerfish,6
+Spot12_rocky,sc/fishes_spot_animations.sc,rocky_area3,Spot7_deep,4,4,TID_FISHING_SPOT_12,,WaterTap,KelpBeds,Land Deed,26,150,6,,78,icon_kelp_beds,bg_kelp_beds,Fat,3
+,,,Spot8_deep,,,,,,,Mallet,26,,,,,,,Slim,6
+,,,Spot9_deep,,,,,,,Marker Stake,26,,,,,,,Normal,1
+,,,,,,,,,,,,,,,,,,Catfish,6
+,,,,,,,,,,,,,,,,,,Anglerfish,1
+Spot13_reed,sc/fishes_spot_animations.sc,reed_area3,Spot12_rocky,4,4,TID_FISHING_SPOT_13,,WaterTap,BulrushBay,Land Deed,28,180,6,,84,icon_bulrush_bay,bg_bulrush_bay,Fat,6
+,,,Spot10_swamp,,,,,,,Mallet,28,,,,,,,Slim,1
+,,,Spot8_deep,,,,,,,Marker Stake,28,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot14_swamp,sc/fishes_spot_animations.sc,swamp_area2,Spot11_shallow,4,4,TID_FISHING_SPOT_14,,WaterTap,HyacinthHideout,Land Deed,30,180,6,,90,icon_hyacinth_hideout,bg_hyacinth_hideout,Fat,6
+,,,Spot9_deep,,,,,,,Mallet,30,,,,,,,Slim,1
+,,,,,,,,,,Marker Stake,30,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot15_swamp,sc/fishes_spot_animations.sc,swamp_area3,Spot14_swamp,4,4,TID_FISHING_SPOT_15,,WaterTap,TheMarshland,Land Deed,32,180,6,,95,icon_the_marshland,bg_the_marshland,Fat,6
+,,,Spot9_deep,,,,,,,Mallet,32,,,,,,,Slim,1
+,,,,,,,,,,Marker Stake,32,,,,,,,Normal,3
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,3
+Spot16_dock,,,,3,2,TID_FISHING_SPOT_DOCK,,WaterTap,,,,120,5,Helper,,,,Fat,1
+,,,,,,,,,,,,,,,,,,Slim,1
+,,,,,,,,,,,,,,,,,,Normal,1
+,,,,,,,,,,,,,,,,,,Catfish,1
+,,,,,,,,,,,,,,,,,,Anglerfish,1

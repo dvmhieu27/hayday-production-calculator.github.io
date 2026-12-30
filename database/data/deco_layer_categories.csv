@@ -1,0 +1,11 @@
+Name,Passable,GroundObject,AllowObjectsOnTop,CanBePlacedOnTop,IsWaterTile,IsFenceCategory,IsPathCategory
+String,Boolean,Boolean,Boolean,Boolean,Boolean,Boolean,Boolean
+BasicPath,TRUE,TRUE,TRUE,FALSE,FALSE,FALSE,TRUE
+PathWithTallSections,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE
+ImpassableGround,FALSE,TRUE,FALSE,FALSE,FALSE,TRUE,TRUE
+Fence,FALSE,FALSE,FALSE,TRUE,FALSE,TRUE,FALSE
+WaterTile,FALSE,TRUE,FALSE,FALSE,TRUE,TRUE,TRUE
+ImpassableDecoSupportingGround,FALSE,TRUE,TRUE,FALSE,FALSE,TRUE,TRUE
+FenceBehaviourPathShop,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,TRUE
+ImpassablePathWithTallSections,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE
+DecoSupportingPathWithTallSections,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,TRUE

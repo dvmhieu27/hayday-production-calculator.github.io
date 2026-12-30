@@ -1,0 +1,13 @@
+Name,ToolIconFileName,ToolIconExportName,TID,RequirementAmount,Requirement,TimeMin,OrderPrice,OrderExp,ExpCollect,InstantComplete,DumbValue,OrderValue,BoatOrderValue,ProcessingBuilding,UnlockLevel,DescriptionTID,Difficulty,PendingRelease,OrderValueV2,GainSpawnSound,GainBankedSound
+String,String,String,String,int,String,int,int,int,int,int,int,int,int,String,int,string,int,Boolean,int,String,String
+Dough Treat,sc/icons.sc,recipe_dough_treat,TID_TREAT_DOUGH,10,Mussel Meat,20,200,30,20,3,100,100,100,TreatMaker,30,TID_TREAT_MAKER_PRODUCT_DESCRIPTION,30,,100,,
+,,,,2,Bread,,,,,,,,,,,,,,,,
+,,,,5,Corn,,,,,,,,,,,,,,,,
+Sweet Treat,sc/icons.sc,recipe_sweet_treat,TID_TREAT_SWEET,15,Mussel Meat,45,360,60,35,5,180,180,180,TreatMaker,35,TID_TREAT_MAKER_PRODUCT_DESCRIPTION,55,,180,,
+,,,,3,Cream,,,,,,,,,,,,,,,,
+,,,,1,Honey,,,,,,,,,,,,,,,,
+,,,,2,Strawberry,,,,,,,,,,,,,,,,
+Spicy Treat,sc/icons.sc,recipe_spicy_treat,TID_TREAT_SPICY,20,Mussel Meat,60,440,75,45,7,220,220,220,TreatMaker,40,TID_TREAT_MAKER_PRODUCT_DESCRIPTION,70,,220,,
+,,,,2,Cheese,,,,,,,,,,,,,,,,
+,,,,5,Chili,,,,,,,,,,,,,,,,
+,,,,5,Tomato,,,,,,,,,,,,,,,,

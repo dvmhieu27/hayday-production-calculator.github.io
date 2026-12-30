@@ -1,0 +1,7 @@
+Name,AppearLimit,TotalAmountLimit,MinLevel,MaxLevel,ResetPeriodDays
+String,int,int,int,int,int
+CATCH-ALL,10,0,0,0,1
+FreeCash,10,0,0,0,1
+ExpPoints,10,0,0,0,1
+PeopleFriendshipPoint,99999,0,0,0,1
+data/collection_tools.csv,10,0,0,0,1

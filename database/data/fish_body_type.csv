@@ -1,0 +1,7 @@
+Name,TID,ShadowFileName,ShadowExportName,LegacyInstanceNamePrefix,LegacyHasLashes
+String,String,String,String,String,Boolean
+Fat,TID_FISHDEX_BODY_TYPE_FAT,sc/fishes_spot_animations.sc,fish_fat_silhouette,FatFish,TRUE
+Slim,TID_FISHDEX_BODY_TYPE_SLIM,sc/fishes_spot_animations.sc,fish_slim_silhouette,SlimFish,TRUE
+Normal,TID_FISHDEX_BODY_TYPE_NORMAL,sc/fishes_spot_animations.sc,fish_silhouette,NormalFish,FALSE
+Catfish,TID_FISHDEX_BODY_TYPE_CATFISH,sc/fishes_spot_animations.sc,fish_catfish_silhouette,NormalFish,FALSE
+Anglerfish,TID_FISHDEX_BODY_TYPE_ANGLERFISH,,,NormalFish,FALSE

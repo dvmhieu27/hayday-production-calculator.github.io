@@ -1,0 +1,5 @@
+Name,IntValue,StringValue,BooleanValue
+String,int,String,boolean
+BackgroundColor,,FF4C919F,
+NumberOfPassengerGreetings,5,,
+NumberOfPassengerRewardGreetings,5,,
