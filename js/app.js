@@ -68,6 +68,7 @@ async function setLang(code) {
   document.addEventListener('click', e => { if (!LM.hidden && !$('lang').contains(e.target)) close(false); }); }
 
 // ---- Recommend: time until the player comes back, T minutes (kept in the browser) ----
+let RV = (() => { try { return localStorage.getItem('hdpc_rview') === 't' ? 't' : 'd'; } catch (e) { return 'd'; } })();   // Recommend: diagram or table
 let PH = { T: 240 };
 try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > RESERVE) PH = { T: +v.T }; } catch (e) {}
 const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(PH)); } catch (e) {} };
@@ -75,7 +76,9 @@ const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(P
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
-  itemKind: k => G.I[k] ? G.I[k].kind : null, after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
+  itemKind: k => G.I[k] ? G.I[k].kind : null,
+  recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
+  lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k), LANG === 'DE' ? (isSrc ? N.src(k) : N.item(k)) : null, LANG) });
 function go() {
   for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
@@ -84,7 +87,7 @@ function go() {
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
   const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}` : V + L;
-  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.plan(L, PH.T, RESERVE) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
+  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);
 }

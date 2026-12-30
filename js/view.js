@@ -66,35 +66,32 @@ const er = (g, card) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] 
 const srcNote = i => { if (C.free(i.k)) return C.S.free; if (!i.from) return ''; return '← ' + esc(i.kind === 'crop' ? C.src('Field') : C.src(i.from)); };
 const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
-function planCard(n, fk) {
+function recCard(n, fk) {
   const S = C.S;
-  const info = [n.solo ? S.soloS : null, n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null, n.made > 0 ? (n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used) : null].filter(Boolean).join(' · ');
+  if (n.kind === 'tree') return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="xu">${T(S.treesN, { n: fmt(n.cnt) })}</span>${note(ft(n.t))}</div></div></div>`;
+  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmt(n.runs) }) : '×' + fmt(n.runs);
+  const info = [n.long ? S.spans : null, n.kind !== 'crop' && n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null, n.made > 0 ? (n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
-  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.cnt)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">×${fmt(n.runs)}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div><div class="qq sh">${info}</div></div>${planIng(n.ing, fk)}${alt}</div>`;
+  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.cnt)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
 }
-function renderPlan(d) {
-  const S = C.S;
-  let h = `<p class="legend">${S.legendQ}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>`;
+// rows of a phase table: products from raw materials first, then those using goods of other buildings; each by profit per run
+function phaseRows(nodes, rows) {
+  const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(nodes.filter(n => n.kind !== 'tree').map(n => n.k))];   // trees are not tied to the phases
+  const made = k => byK.get(k).ing.some(i => C.itemKind(i.k) === 'building');   // uses a good of another building
+  return keys.map(k => byK.get(k)).filter(Boolean).sort((a, b) => (made(a.k) - made(b.k)) || (b.xl - a.xl) || C.item(a.k).localeCompare(C.item(b.k)));
+}
+function renderRec(d) {
+  const S = C.S, mode = C.recView;
+  let h = `<p class="legend">${S.legendM}</p><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>`;
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
-  h += `<div class="total"><span class="tl">${S.cycR}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small><div class="parts">${S.pB}: ${fmt(d.parts.b)} · ${S.soloS}: ${fmt(d.parts.s)} · ${S.pF}: ${fmt(d.parts.f)} · ${S.pA}: ${fmt(d.parts.a)} · ${T(S.fit, { t: ft(d.P) })}</div></div>`;
-  const bn = d.nodes.filter(n => n.kind !== 'crop');
-  const users = {}; for (const n of bn) for (const i of n.ing) (users[i.k] = users[i.k] || []).push(n);
-  const animalSide = n => n.kind === 'animal' || ((users[n.k] || []).length > 0 && users[n.k].every(u => u.kind === 'animal') && n.sold === 0);
-  const farm = graphs(bn.filter(animalSide)), gs = graphs(bn.filter(n => !animalSide(n)));
-  const multi = gs.filter(g => Object.keys(g.n).length > 1), single = gs.filter(g => Object.keys(g.n).length === 1);
-  const blk = g => Object.keys(g.n).length > 1 ? er(g, planCard) : planCard(Object.values(g.n)[0]);
-  if (farm.length || multi.length) h += `<div class="chains">${farm.length ? `<div class="grp"><div class="bh">${S.animalsT}</div><div class="comps">${farm.map(blk).join('')}</div></div>` : ''}${multi.map(g => `<div class="grp"><div class="comps">${er(g, planCard)}</div></div>`).join('')}</div>`;
-  if (single.length) h += `<div class="lowh">${S.bonus}</div><div class="low">${single.map(g => planCard(Object.values(g.n)[0])).join('')}</div>`;
-  const cards = [];
-  const crops = d.nodes.filter(n => n.kind === 'crop').sort((a, b) => b.runs - a.runs);
-  if (crops.length) cards.push(`<div class="tb">${mhead('Field', d.fields)}<ul class="ing">${crops.map(n => `<li><span class="in">${wl(n.k)}</span> <span class="xu">${T(S.fieldsN, { n: fmt(n.runs) })}</span>${note(fmt(n.v) + ' ' + S.perrun + ' ' + S.perField)}${note(n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used)}</li>`).join('')}</ul></div>`);
-  if (d.animalsAll.length) cards.push(`<div class="tb"><div class="th">${S.animalsT}</div><ul class="ing">${d.animalsAll.map(a => { const n = d.nodes.find(x => x.u === a.u);
-    return `<li><span class="in">${wl(a.u, true)}</span> <span class="xu">${T(S.animalsN, { n: fmt(n ? n.runs : 0), c: fmt(a.c) })}</span></li>`; }).join('')}</ul></div>`);
-  if (d.trees.length) cards.push(`<div class="tb"><div class="th">${S.treesT}</div><ul class="ing">${d.trees.map(t => `<li><span class="in">${wl(t.u, true)}</span> <span class="xu">${T(S.treesN, { n: fmt(t.n) })}</span>${note(C.item(t.k))}</li>`).join('')}</ul></div>`);
-  if (d.other.length) cards.push(`<div class="tb"><div class="th">${S.otherT}</div><ul class="ing">${d.other.map(o => `<li><span class="in">${wl(o.k)}</span>${note(C.src(o.u))}</li>`).join('')}</ul></div>`);
-  if (cards.length) h += `<div class="tbls sup">${cards.join('')}</div>`;
-  if (d.idle.length) h += `<p class="idle">${S.idleT}:</p><ul class="idl">${d.idle.map(i => `<li><b>${wl(i.u, true)}</b>${i.cnt > 1 ? ` ×${fmt(i.cnt)}` : ''} — ${i.nosell ? S.nosell : T(S.idleN, { p: pct(i.free) })}</li>`).join('')}</ul>`;
-  if (d.full.length) h += `<p class="idle">${S.fullT}: <b>${d.full.map(u => wl(u, true)).join(', ')}</b></p>`;
+  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>
+    <div class="seg2" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${mode === 'd'}">${S.viewD}</button><button type="button" class="pill" data-rv="t" aria-pressed="${mode === 't'}">${S.viewT}</button></div></div>`;
+  d.phases.forEach((p, i) => {
+    h += `<h2 class="phh">${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span></h2>`;
+    if (mode === 't') { h += `<div class="ptab" data-ph="${i}"></div>`; return; }
+    const gs = graphs(p.nodes);
+    h += `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`;
+  });
   return h;
 }
 
@@ -194,7 +191,7 @@ function search() {
   const out = $('out');
   const units = [...new Set(out.querySelectorAll('.chains>*,.low>*,.tbls>*,.idl>li'))];
   let bar = out.querySelector('.mf');
-  if (!bar) { bar = document.createElement('div'); bar.className = 'mf'; const lg = out.querySelector('.total') || out.querySelector('.legend'); lg ? lg.after(bar) : out.prepend(bar); }
+  if (!bar) { bar = document.createElement('div'); bar.className = 'mf'; const lg = out.querySelector('.rtop') || out.querySelector('.total') || out.querySelector('.legend'); lg ? lg.after(bar) : out.prepend(bar); }
   bar.innerHTML = `<label class="q" for="msq">${C.S.search}</label><input id="msq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(C.S.searchPh)}" value="${esc(MQ)}"><span class="q" id="mfn"></span>`;
   const nameEls = u => u.querySelectorAll('.mch,.pc,.in,.fkc,b');
   const apply = () => {
@@ -216,63 +213,79 @@ function search() {
 }
 
 // ---------- the lookup table ----------
-let SORT = ['lv', 1], FIL = {}, ING = '';
+const TST = {};      // sort and filters of each table, kept while the page is open
 const FUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11l-4.2 5.2v4.3l-2.6 1.2V8.2z" fill="currentColor"/></svg>';
-function table(rows0) {
-  const S = C.S, L = C.L;
-  const T0 = rows0.filter(r => L == null || r.lv <= L).map(r => Object.assign({}, r, { i: C.item(r.k), m: C.src(r.u), ingN: r.ing.map(x => [C.item(x.k), x.q, x.k]) }));
-  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]];
+let POP = null, POPcur = null;
+function popup() {
+  if (POP) return POP;
+  POP = document.createElement('div'); POP.id = 'ddp'; POP.hidden = true; document.body.appendChild(POP);
+  POP.addEventListener('click', e => e.stopPropagation());
+  const close = () => { POP.hidden = true; POPcur = null; };
+  document.addEventListener('click', close); addEventListener('scroll', e => { if (!POP.contains(e.target)) close(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  return POP;
+}
+// host: element; rows0: calc table rows; opt: { key, level (show level column and keep rows ≤ L), order (default row order) }
+function mountTable(host, rows0, opt) {
+  const S = C.S, L = C.L, st = TST[opt.key] || (TST[opt.key] = { sort: opt.level ? ['lv', 1] : null, fil: {}, ing: '' });
+  const T0 = rows0.filter(r => !opt.level || L == null || r.lv <= L).map((r, i) => Object.assign({}, r, { i: C.item(r.k), m: C.src(r.u), ingN: r.ing.map(x => [C.item(x.k), x.q, x.k]), _o: i }));
+  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]].filter(c => opt.level || c[0] !== 'lv');
   const ALLING = new Set(T0.flatMap(r => r.ingN.map(([n]) => norm(n))));
   const show = (c, v) => v == null ? '—' : c === 't' ? ft(v) : ['p', 'iv', 'xl', 'xh'].includes(c) ? fmt(v) : v;
   const cell = (r, c) => c === 'i' ? `<b>${wl(r.k)}</b>${r.y > 1 ? ` <span class="qq">×${r.y}</span>` : ''}` : c === 'ing' ? (r.ingN.length ? r.ingN.map(([n, q, k]) => `<div>${wl(k)}${q !== 1 ? ` <span class="qq">×${esc(q)}</span>` : ''}</div>`).join('') : '—') : c === 'm' ? wl(r.u, true) : esc(show(c, r[c]));
   const opts = {}; for (const [c, , t, f] of cols) { if (f !== 'sel') continue; opts[c] = [...new Set(T0.map(r => r[c]).filter(v => v != null))].sort((a, b) => String(a).localeCompare(String(b), S.loc)); }
-  for (const c in FIL) if (FIL[c] && opts[c]) for (const v of [...FIL[c]]) if (!opts[c].includes(v)) FIL[c].delete(v);
-  const active = c => c === 'ing' ? !!ING.split(',').map(norm).filter(Boolean).length : !!(FIL[c] && FIL[c].size);
-  const keep = r => { const toks = ING.split(',').map(norm).filter(Boolean);
+  for (const c in st.fil) if (st.fil[c] && opts[c]) for (const v of [...st.fil[c]]) if (!opts[c].includes(v)) st.fil[c].delete(v);
+  const active = c => c === 'ing' ? !!st.ing.split(',').map(norm).filter(Boolean).length : !!(st.fil[c] && st.fil[c].size);
+  const keep = r => { const toks = st.ing.split(',').map(norm).filter(Boolean);
     if (toks.length) { const names = r.ingN.map(([n]) => norm(n)); if (!toks.every(k => ALLING.has(k) ? names.includes(k) : names.some(n => n.includes(k)))) return false; }
-    for (const [c, , , f] of cols) { if (f !== 'sel') continue; const s = FIL[c]; if (s && s.size && !s.has(r[c])) return false; }
+    for (const [c, , , f] of cols) { if (f !== 'sel') continue; const s_ = st.fil[c]; if (s_ && s_.size && !s_.has(r[c])) return false; }
     return true; };
-  const body = () => { const [k, dir] = SORT;
-    const rows = T0.filter(keep).sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, S.loc) : x - y) * dir; });
-    document.querySelector('.pt tbody').innerHTML = rows.map(r => `<tr>${cols.map(([c, , t]) => `<td class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ig' : ''}">${cell(r, c)}</td>`).join('')}</tr>`).join('');
-    $('cnt').textContent = `${rows.length} / ${T0.length} ${S.items}`;
-    for (const th of document.querySelectorAll('.pt th[data-c]')) { const c = th.dataset.c; th.classList.toggle('on', c === k); const i = th.querySelector('i'); if (i) i.textContent = c === k ? (dir < 0 ? ' ▼' : ' ▲') : ''; }
-    for (const b of document.querySelectorAll('.pt .fb')) b.classList.toggle('act', active(b.dataset.f)); };
-  $('out').innerHTML = `<p class="legend">${S.legendT}</p><p class="legend" id="cnt"></p><div class="tw"><table class="pt"><thead><tr>${cols.map(([c, n, t, f]) => `<th${c !== 'ing' ? ` data-c="${c}"` : ''} class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ns' : ''}"><span class="hc">${n}${c !== 'ing' ? '<i></i>' : ''}${f ? `<button type="button" class="fb" data-f="${c}" aria-label="${esc(S.filterBy)} ${esc(n)}" title="${esc(S.filterBy)} ${esc(n)}">${FUN}</button>` : ''}</span></th>`).join('')}</tr></thead><tbody></tbody></table></div><div id="ddp" hidden></div>`;
-  for (const th of document.querySelectorAll('.pt th[data-c]')) th.addEventListener('click', () => { const c = th.dataset.c; SORT = [c, SORT[0] === c ? -SORT[1] : (['i', 'm'].includes(c) ? 1 : -1)]; body(); });
-  const P = $('ddp'); let cur = null;
-  const close = () => { P.hidden = true; cur = null; };
-  const fill = (c, q) => { const f = FIL[c] || (FIL[c] = new Set()); const list = opts[c].filter(v => !q || norm(show(c, v)).includes(norm(q)));
+  host.innerHTML = `${opt.level ? `<p class="legend cnt"></p>` : ''}<div class="tw"><table class="pt"><thead><tr>${cols.map(([c, n, t, f]) => `<th${c !== 'ing' ? ` data-c="${c}"` : ''} class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ns' : ''}"><span class="hc">${n}${c !== 'ing' ? '<i></i>' : ''}${f ? `<button type="button" class="fb" data-f="${c}" aria-label="${esc(S.filterBy)} ${esc(n)}" title="${esc(S.filterBy)} ${esc(n)}">${FUN}</button>` : ''}</span></th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
+  const body = () => { const so = st.sort;
+    const rows = T0.filter(keep).sort((a, b) => { if (!so) return a._o - b._o; const [k, dir] = so; const x = a[k], y = b[k]; if (x == null && y == null) return a._o - b._o; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, S.loc) : x - y) * dir || a._o - b._o; });
+    host.querySelector('tbody').innerHTML = rows.map(r => `<tr>${cols.map(([c, , t]) => `<td class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ig' : ''}">${cell(r, c)}</td>`).join('')}</tr>`).join('');
+    const cnt = host.querySelector('.cnt'); if (cnt) cnt.textContent = `${rows.length} / ${T0.length} ${S.items}`;
+    for (const th of host.querySelectorAll('th[data-c]')) { const c = th.dataset.c, on = !!so && c === so[0]; th.classList.toggle('on', on); const i = th.querySelector('i'); if (i) i.textContent = on ? (so[1] < 0 ? ' ▼' : ' ▲') : ''; }
+    for (const b of host.querySelectorAll('.fb')) b.classList.toggle('act', active(b.dataset.f)); };
+  for (const th of host.querySelectorAll('th[data-c]')) th.addEventListener('click', () => { const c = th.dataset.c;
+    st.sort = st.sort && st.sort[0] === c ? (opt.level || st.sort[1] < 0 ? [c, -st.sort[1]] : null) : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
+  const P = popup();
+  const fill = (c, q) => { const f = st.fil[c] || (st.fil[c] = new Set()); const list = opts[c].filter(v => !q || norm(show(c, v)).includes(norm(q)));
     P.querySelector('.ol').innerHTML = list.map(v => `<label><input type="checkbox" data-j="${opts[c].indexOf(v)}"${f.has(v) ? ' checked' : ''}> ${esc(show(c, v))}</label>`).join('') || `<p class="legend">—</p>`; };
-  for (const bt of document.querySelectorAll('.pt .fb')) bt.addEventListener('click', e => { e.stopPropagation(); const c = bt.dataset.f; if (cur === c) { close(); return; } cur = c; const f = cols.find(x => x[0] === c)[3];
+  for (const bt of host.querySelectorAll('.fb')) bt.addEventListener('click', e => { e.stopPropagation(); const c = bt.dataset.f, id = opt.key + c;
+    if (POPcur === id && !P.hidden) { P.hidden = true; POPcur = null; return; } POPcur = id; const f = cols.find(x => x[0] === c)[3];
     if (f === 'txt') {
-      P.innerHTML = `<p class="legend">${S.ingHint}</p><input class="q" type="search" placeholder="${esc(S.ingPh)}" value="${esc(ING)}"><button class="clr">${S.clear}</button>`;
-      const q = P.querySelector('.q'); q.addEventListener('input', ev => { ING = ev.target.value; body(); });
-      P.querySelector('.clr').addEventListener('click', () => { ING = ''; q.value = ''; body(); });
+      P.innerHTML = `<p class="legend">${S.ingHint}</p><input class="q" type="search" placeholder="${esc(S.ingPh)}" value="${esc(st.ing)}"><button class="clr">${S.clear}</button>`;
+      const q = P.querySelector('.q'); q.addEventListener('input', ev => { st.ing = ev.target.value; body(); });
+      P.querySelector('.clr').addEventListener('click', () => { st.ing = ''; q.value = ''; body(); });
     } else {
       P.innerHTML = `<input class="q" type="search" placeholder="${esc(S.find)}"><div class="ol"></div><button class="clr">${S.clear}</button>`;
       fill(c, ''); P.querySelector('.q').addEventListener('input', ev => fill(c, ev.target.value));
-      P.querySelector('.ol').addEventListener('change', ev => { const v = opts[c][+ev.target.dataset.j]; const s = FIL[c]; ev.target.checked ? s.add(v) : s.delete(v); body(); });
-      P.querySelector('.clr').addEventListener('click', () => { FIL[c] = new Set(); fill(c, P.querySelector('.q').value); body(); });
+      P.querySelector('.ol').addEventListener('change', ev => { const v = opts[c][+ev.target.dataset.j]; const s_ = st.fil[c]; ev.target.checked ? s_.add(v) : s_.delete(v); body(); });
+      P.querySelector('.clr').addEventListener('click', () => { st.fil[c] = new Set(); fill(c, P.querySelector('.q').value); body(); });
     }
     const r = bt.getBoundingClientRect(); P.style.left = Math.max(8, Math.min(r.left - 8, innerWidth - 270)) + 'px'; P.style.top = (r.bottom + 6) + 'px'; P.hidden = false; P.querySelector('.q').focus(); });
-  P.addEventListener('click', e => e.stopPropagation());
-  document.addEventListener('click', close); addEventListener('scroll', e => { if (!P.contains(e.target)) close(); }, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   body();
 }
 
 // ---------- entry ----------
 function render(ctx, data) {
   C = ctx; LAST = [ctx, data]; const out = $('out');
-  if (ctx.view === 'b') { table(data); return; }
-  if (ctx.view === 'r') out.innerHTML = renderPlan(data);
-  else if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH}</p>` + (data.length ? `<div class="tbls">${data.map(hourCard).join('')}</div>` : `<p class="note">${ctx.S.none}</p>`);
-  else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
-  if (ctx.after) ctx.after();
+  if (ctx.view === 'b') { out.innerHTML = `<p class="legend">${ctx.S.legendT}</p><div id="lt"></div>`; mountTable($('lt'), data, { key: 'lookup', level: true }); return; }
+  if (ctx.view === 'r') {
+    out.innerHTML = renderRec(data);
+    for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
+    if (ctx.after) ctx.after();
+    if (ctx.recView === 't' && !data.bad) { const rows = ctx.lookup();
+      for (const host of out.querySelectorAll('.ptab')) mountTable(host, phaseRows(data.phases[+host.dataset.ph].nodes, rows), { key: 'ph' + host.dataset.ph });
+      return; }
+  } else {
+    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH}</p>` + (data.length ? `<div class="tbls">${data.map(hourCard).join('')}</div>` : `<p class="note">${ctx.S.none}</p>`);
+    else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
+  }
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }
-function resetFilters() { MQ = ''; FIL = {}; ING = ''; }
+function resetFilters() { MQ = ''; for (const k in TST) delete TST[k]; }
 let LT, LAST = null, LW = innerWidth; addEventListener('resize', () => { clearTimeout(LT); LT = setTimeout(() => { if (!LAST || LAST[0].view === 'b' || innerWidth === LW) return; LW = innerWidth; render(LAST[0], LAST[1]); }, 150); });
 root.HDView = { render, resetFilters, esc };
 })(window);

@@ -124,6 +124,42 @@ function makeCalc(G, highs) {
       nodes, trees: trees.sort((x, y) => y.n - x.n), other, idle, full, fields: F, animalsAll });
   }
 
+  // ---------- Recommend: the 2 phases of a cycle (2 countdowns of the same length) ----------
+  // The cycle repeats the best countdown plan twice (same profit, steady state). Each building's work is then placed:
+  //   main phase: the main chain runs, and every building that supplies it makes the ingredients (for both phases);
+  //   supplementary phase: those buildings no longer need to make ingredients, so they make goods to sell
+  //   (or ingredients for each other); the buildings that sell run in both phases.
+  // Per phase: chain products at most P = T − 5 minutes per building, all products at most T; 1 harvest per field, 1 product per animal.
+  function phases(L, T) {
+    const p = plan(L, T); if (p.bad) return p;
+    const P = p.P, ph = [[], []];
+    const units = {}; for (const n of p.nodes) (units[n.u] = units[n.u] || []).push(n);
+    for (const u in units) {
+      const ns = units[u], kind = ns[0].kind, cnt = ns[0].cnt, bld = kind === 'building';
+      const w = n => bld ? n.t : 1;                                        // capacity used by one run
+      const capChain = bld ? cnt * P : cnt, capAll = bld ? cnt * T : cnt;
+      const left = [{ chain: capChain, all: capAll }, { chain: capChain, all: capAll }];
+      const out = [new Map(), new Map()];
+      const put = (n, i, runs) => { if (runs <= 1e-9) return; out[i].set(n, (out[i].get(n) || 0) + runs);
+        const t = runs * w(n); left[i].all -= t; if (!n.solo) left[i].chain -= t; };
+      const room = (n, i) => Math.max(0, Math.min(left[i].all, n.solo ? Infinity : left[i].chain)) / w(n);
+      const supply = ns.filter(n => n.used > 1e-9), sell = ns.filter(n => n.used <= 1e-9);
+      for (const n of supply.sort((a, b) => b.t - a.t)) { let r = 2 * n.runs; const a = Math.min(r, room(n, 0)); put(n, 0, a); r -= a; put(n, 1, Math.min(r, room(n, 1))); }
+      for (const n of sell.sort((a, b) => b.t - a.t)) { let r = 2 * n.runs;
+        const a = Math.min(r / 2, room(n, 0)); put(n, 0, a); r -= a; const b = Math.min(r, room(n, 1)); put(n, 1, b); r -= b; put(n, 0, Math.min(r, room(n, 0))); }
+      for (const i of [0, 1]) for (const [n, runs] of out[i]) ph[i].push(Object.assign({}, n, { runs, share: runs * w(n) / capAll, long: n.t > P }));
+    }
+    // fruit trees: shown where their fruit is used; the number is for the whole farm
+    const tree = k => p.trees.find(t => t.k === k);
+    const out = ph.map(list => {
+      const used = new Set(); for (const n of list) for (const i of n.ing) if (i.kind === 'tree') used.add(i.k);
+      const trees = [...used].map(k => { const t = tree(k), it = I[k]; return { k, u: it.src, kind: 'tree', runs: t ? t.n : 0, cnt: t ? t.n : 0, v: perRunProfit(k), t: it.t, y: it.y, ing: [], share: 1, sold: 0, made: 1, used: 1 }; });
+      const nodes = list.concat(trees);
+      return { nodes, profit: list.reduce((s, n) => s + n.runs * n.v, 0) };
+    });
+    return Object.assign({}, p, { phases: out, total: out[0].profit + out[1].profit });
+  }
+
   // ---------- Per hour: the chain behind a product (the buildings that make its ingredients) ----------
   function chainOf(k, L) {
     const seen = new Map(), st = [k];
@@ -143,7 +179,7 @@ function makeCalc(G, highs) {
         iv: R1(iv), xl: R1(xl), xh: it.t > 0 ? R1(xl * 60 / it.t) : null }); }
     return rows;
   }
-  return { perHour, perRun, plan, chainOf, table: tableRows, perRunProfit, perHourProfit, val };
+  return { perHour, perRun, plan, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val };
 }
 const API = { makeCalc, FREE, DIAMOND, BUFFER };
 if (typeof module !== 'undefined') module.exports = API; else root.HDCalc = API;

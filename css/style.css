@@ -210,6 +210,14 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .tmr .pill{min-height:38px}
 .tmr .pill.lite{border-color:var(--line);color:var(--mute);font-weight:500}
 @media (max-width:700px){.tmr{grid-template-columns:1fr}.tmr .clock{grid-row:auto;justify-content:center}}
-.lowh.phh.cur{color:var(--acc)}
-.lowh.phh.cur::after{content:" ●";color:var(--acc)}
 .tbls.sup2{margin-top:24px}
+/* Recommend: the 2 phase sections (a line under each title), diagram / table switch */
+.rtop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0 0 6px}
+.rtop .total{margin:0}
+.seg2{display:inline-flex;gap:0}
+.seg2 .pill{border-radius:0;margin-left:-1px}
+.seg2 .pill:first-child{border-radius:999px 0 0 999px;margin-left:0}
+.seg2 .pill:last-child{border-radius:0 999px 999px 0}
+h2.phh{font-size:20px;font-weight:700;margin:44px 0 0;padding:0 0 10px;border-bottom:1px solid var(--line)}
+h2.phh .q{font-weight:600;font-size:15px;color:var(--mute)}
+h2.phh+.chains,h2.phh+.ptab{margin-top:26px}

@@ -7,10 +7,10 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 
 | Tab | What it shows |
 |---|---|
-| **Recommend** | A plan for the whole farm, played on a countdown. Set the countdown to the time until you come back (T): hours : minutes : seconds, with Start, Pause, Resume and Reset. Each phase's queues fill T − 5 minutes (time to get back into the game). Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. The bell is a soft marimba tune, and the countdown is kept across reloads. |
+| **Recommend** | A plan in 2 phases with the same countdown (the time until you come back; queues fill T − 5 minutes). **Main phase**: the main chain runs and its supplier buildings make the ingredients for both phases. **Supplementary phase**: those buildings make goods to sell or ingredients for each other. Each phase can be shown as a diagram (arrows from what makes an ingredient to what uses it) or as a table with the same columns as the lookup table, without level, ordered: products from raw materials first, then products using goods of other buildings, each by profit per run. Countdown with Start / Pause / Resume / Reset and a soft marimba bell, kept across reloads. |
 | **Per hour** | For each production building on its own, the product with the highest profit per hour. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. |
-| **All products** | Exact lookup table, with sorting and filters. |
+| **Lookup table** | Exact lookup table, with sorting and filters. |
 
 The legend at the top of each tab states its exact formula.
 
