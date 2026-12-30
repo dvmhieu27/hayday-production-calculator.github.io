@@ -187,3 +187,14 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .grp>.bh+.comps{margin-top:22px}
 .chains,.low,.tbls{max-width:100%}
 .comps>.er,.comps>.tb,.er>.col{flex:none}
+.tmr{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:0 0 20px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tmr .tin{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px}
+.tmr input{width:64px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.tmr .tclk{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tmr .tclk b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1}
+.tmr .tst{color:var(--mute);font-size:14px}
+.tmr .tbt{display:flex;gap:10px;flex-wrap:wrap}
+.tmr .pill{min-height:38px}
+.lowh.phh.cur{color:var(--acc)}
+.lowh.phh.cur::after{content:" ●";color:var(--acc)}
+.tbls.sup2{margin-top:24px}

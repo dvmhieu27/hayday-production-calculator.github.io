@@ -8,6 +8,7 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 | Tab | What it shows |
 |---|---|
 | **Recommend** | One production line for the whole farm at the chosen level. It gives the highest **profit per run** for the line as a whole. Every production building keeps working. Fields and animals are limited to the level's numbers. Fruit trees are not limited, so the page shows the minimum number needed. |
+| **2 phases** | A plan for playing on a countdown. Enter the time you will be away (T) and the minutes to leave free before the bell (b). Each phase's queues fill T − b. Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. Has a countdown with a bell (Web Audio), kept across reloads. |
 | **Per hour** | For each production building on its own, the product with the highest profit per hour. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. |
 | **All products** | Exact lookup table, with sorting and filters. |
@@ -77,6 +78,7 @@ js/view.js          cards, diagrams with arrows, automatic layout, search, table
 js/wiki.js          wiki links (page list read live from the Fandom API, title pattern for new pages)
 js/i18n.js          interface text, 22 languages
 js/colors.js        colours of the building labels
+js/timer.js         countdown and bell of the 2-phase tab
 js/app.js           start-up, language menu, level, tabs
 tools/hayday_fetch.py   downloads the game data
 tools/update_database.bat  drag a .xapk onto it: refreshes database/

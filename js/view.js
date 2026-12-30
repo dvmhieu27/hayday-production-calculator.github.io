@@ -61,7 +61,7 @@ function graphs(nodes) {            // connected chains: arrow a -> b when b use
 }
 function lineCard(n, fk) {
   const unit = C.S.perrun;
-  const info = [n.share < 0.9995 ? T(C.S.time, { p: pct(n.share) }) : null, n.sold > 0 ? T(C.S.sold, { p: pct(n.sold) }) : C.S.used].filter(Boolean).join(' · ');
+  const info = [n.share < 0.9995 ? T(C.S.time, { p: pct(n.share) }) : null, n.sold > 0.005 ? T(C.S.sold, { p: pct(n.sold) }) : C.S.used].filter(Boolean).join(' · ');
   const head = n.kind === 'crop' ? '' : mhead(n.u, n.cnt);
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, unit)}${note(C.S.alt)}${a.dia ? note(C.S.dia) : ''}</div>${ingUl(a.ing)}</div>`).join('');
   return `<div class="tb" data-id="${esc(n.k)}">${head}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${n.y > 1 ? ` <span class="qq">×${n.y}</span>` : ''}${note(ft(n.t))}${coin(n.v, unit)}${n.dia ? note(C.S.dia) : ''}</div><div class="qq sh">${info}</div></div>${ingUl(n.ing, fk)}${alt}</div>`;
@@ -86,7 +86,7 @@ function renderLine(d) {
   // supplies: fields, animals, trees, other sources
   const crops = d.nodes.filter(n => n.kind === 'crop').sort((a, b) => b.z - a.z);
   const cards = [];
-  if (crops.length) cards.push(`<div class="tb">${mhead('Field', d.fields)}<ul class="ing">${crops.map(n => `<li><span class="in">${wl(n.k)}</span> <span class="xu">${T(S.fieldsN, { n: fmt(n.z) })}</span>${note(n.sold > 0 ? T(S.sold, { p: pct(n.sold) }) : S.used)}${note(fmt(n.v) + ' ' + unit + ' ' + S.perField)}</li>`).join('')}</ul></div>`);
+  if (crops.length) cards.push(`<div class="tb">${mhead('Field', d.fields)}<ul class="ing">${crops.map(n => `<li><span class="in">${wl(n.k)}</span> <span class="xu">${T(S.fieldsN, { n: fmt(n.z) })}</span>${note(n.sold > 0.005 ? T(S.sold, { p: pct(n.sold) }) : S.used)}${note(fmt(n.v) + ' ' + unit + ' ' + S.perField)}</li>`).join('')}</ul></div>`);
   const an = d.nodes.filter(n => n.kind === 'animal');
   const allA = (d.animalsAll || []);
   if (allA.length) cards.push(`<div class="tb"><div class="th">${S.animalsT}</div><ul class="ing">${allA.map(a => { const n = an.find(x => x.u === a.u);
@@ -98,6 +98,36 @@ function renderLine(d) {
   if (idle.length) h += `<p class="idle">${S.idleT}:</p><ul class="idl">${idle.map(i => `<li><b>${wl(i.u, true)}</b>${i.cnt > 1 ? ` ×${fmt(i.cnt)}` : ''} — ${i.nosell ? S.nosell : T(S.idleN, { p: pct(i.free / i.cnt) })}</li>`).join('')}</ul>`;
   if (d.full.length) h += `<p class="idle">${S.fullT}: <b>${d.full.map(u => wl(u, true)).join(', ')}</b></p>`;
   if (d.nodia) h += `<div class="lowh">${S.nodiaT}</div><div class="total sm"><span class="tl">${S.total}</span> <b>${fmt(d.nodia.total)}</b> <small>${unit}</small></div><div class="low">${d.nodia.nodes.map(n => lineCard(n)).join('')}</div>`;
+  return h;
+}
+
+// ---------- 2 phases on a countdown ----------
+function phaseIng(i) {
+  const src = i.from ? (C.itemKind(i.k) === 'crop' ? C.src('Field') : C.src(i.from)) : '';
+  return `<li><span class="in">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${i.free ? note(C.S.free) : src ? note('← ' + esc(src)) : ''}</li>`;
+}
+function phaseCard(x, unitWord) {
+  const S = C.S, unit = S.perrun;
+  const busy = x.busy != null && x.busy < 0.9995 ? note(T(S.busy, { p: pct(x.busy) })) : '';
+  if (x.kind === 'crop') return `<div class="tb">${mhead('Field', x.cnt, busy)}<ul class="ing">${x.items.map(it => `<li><span class="in">${wl(it.k)}</span> <span class="xu">${T(S.fieldsN, { n: fmt(it.runs) })}</span>${note(fmt(it.v) + ' ' + unit + ' ' + S.perField)}${note(it.sold > 0.005 ? T(S.sold, { p: pct(it.sold) }) : S.used)}</li>`).join('')}</ul></div>`;
+  const items = x.items.map(it => `<div class="pblk"><div><span class="pc pk">${wl(it.k)}</span> <span class="qq">×${fmt(it.runs)}${unitWord ? ' ' + unitWord : ''}</span>${note(ft(it.t))}${coin(it.v, unit)}${it.dia ? note(S.dia) : ''}</div><div class="qq sh">${it.made > 0 ? (it.sold > 0.005 ? T(S.sold, { p: pct(it.sold) }) : S.used) : ''}</div>${it.ing.length ? `<ul class="ing">${it.ing.map(phaseIng).join('')}</ul>` : ''}</div>`).join('');
+  return `<div class="tb">${mhead(x.u, x.cnt, busy)}${items}</div>`;
+}
+function renderPhases(d) {
+  const S = C.S, unit = S.perrun;
+  let h = `<p class="legend">${S.legendF}</p>`;
+  h += `<div id="tmr" class="tmr"></div>`;
+  if (d.bad) return h + `<p class="note">${S.badT}</p>`;
+  h += `<div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small><div class="parts">${T(S.ph, { n: 1 })}: ${fmt(d.phases[0].profit)} · ${T(S.ph, { n: 2 })}: ${fmt(d.phases[1].profit)} · ${S.soloS}: ${fmt(d.solo.profit)} · ${T(S.fit, { t: ft(d.P) })}</div></div>`;
+  d.phases.forEach((p, i) => { h += `<div class="lowh phh" data-ph="${i + 1}">${T(S.ph, { n: i + 1 })} <span class="q">· ${fmt(p.profit)} ${S.coins}</span></div>` +
+    (p.units.length ? `<div class="tbls sup2">${p.units.map(x => phaseCard(x)).join('')}</div>` : `<p class="note">${S.phaseNone}</p>`); });
+  if (d.solo.units.length) h += `<div class="lowh">${S.solo} <span class="q">· ${fmt(d.solo.profit)} ${S.coins}</span></div><p class="note">${S.soloN}</p><div class="tbls sup2">${d.solo.units.map(x => phaseCard(x, S.perCycle)).join('')}</div>`;
+  const cards = [];
+  if (d.trees.length) cards.push(`<div class="tb"><div class="th">${S.treesT}</div><ul class="ing">${d.trees.map(t => `<li><span class="in">${wl(t.u, true)}</span> <span class="xu">${T(S.treesN, { n: fmt(t.n) })}</span>${note(C.item(t.k))}</li>`).join('')}</ul></div>`);
+  if (d.other.length) cards.push(`<div class="tb"><div class="th">${S.otherT}</div><ul class="ing">${d.other.map(o => `<li><span class="in">${wl(o.k)}</span>${note(C.src(o.u))}</li>`).join('')}</ul></div>`);
+  if (cards.length) h += `<div class="tbls sup">${cards.join('')}</div>`;
+  if (d.idle.length) h += `<p class="idle">${S.idleT}:</p><ul class="idl">${d.idle.map(i => `<li><b>${wl(i.u, true)}</b>${i.cnt > 1 ? ` ×${fmt(i.cnt)}` : ''} — ${i.nosell ? S.nosell : T(S.idleN, { p: pct(i.free) })}</li>`).join('')}</ul>`;
+  if (d.full.length) h += `<p class="idle">${S.fullT}: <b>${d.full.map(u => wl(u, true)).join(', ')}</b></p>`;
   return h;
 }
 
@@ -257,8 +287,10 @@ function render(ctx, data) {
   C = ctx; LAST = [ctx, data]; const out = $('out'); C.made = null;
   if (ctx.view === 'b') { table(data); return; }
   if (ctx.view === 'r') out.innerHTML = renderLine(data);
+  else if (ctx.view === 'f') out.innerHTML = renderPhases(data);
   else if (ctx.view === 'h') out.innerHTML = renderBest(data, ctx.S.legendH, ctx.S.perh);
   else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
+  if (ctx.after) ctx.after();
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }
 function resetFilters() { MQ = ''; FIL = {}; ING = ''; }
