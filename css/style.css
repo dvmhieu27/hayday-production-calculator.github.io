@@ -252,15 +252,28 @@ h2.phh .q{font-weight:600;font-size:15px;color:var(--mute)}
 h2.phh .tn{font-weight:500}
 h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 
-/* navbar: title and game data on the left, tabs and language on the right; at the top of the page (not sticky) */
+/* navbar: title (game data beside it) on the left, tabs and language on the right; at the top of the page (not sticky) */
 .nav{background:var(--panel);border-bottom:1px solid var(--line)}
-.navin{max-width:1760px;margin:0 auto;padding:8px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
-.nav h1{font-size:22px;line-height:1.2;margin:0}
+.navin{max-width:1760px;margin:0 auto;padding:0 24px;min-height:54px;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 28px}
+.nl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;align-self:center;padding:8px 0}
+.nav h1{font-size:21px;line-height:1.2;margin:0}
 .nav h1 .numf input{border-bottom-width:2px}
 .nav h1 .stp button{font-size:.42em}
-.nr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.nav .bar{margin:0;gap:6px}
-.nav .bar .pill{min-height:34px;padding:0 14px;font-size:14px;border-width:1.5px}
+.nav #gd{font-size:12px;color:var(--mute);white-space:nowrap}
+.nr{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 18px}
+.nav .bar{display:flex;align-items:stretch;gap:2px;margin:0}
+.nav .bar .pill{min-height:0;height:auto;padding:0 14px;font-size:14px;font-weight:600;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mute)}
+.nav .bar .pill:hover{color:var(--ink)}
+.nav .bar .pill[aria-pressed=true]{background:transparent;color:var(--ink);border-bottom-color:var(--acc)}
+.nav .bar .pill:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+.nav #lang{align-self:center}
+.nav #langb{border-color:transparent;background:transparent;padding:6px 8px}
+.nav #langb:hover,.nav #langb[aria-expanded=true]{background:var(--bg);border-color:var(--line)}
+@media (max-width:900px){.nr{width:100%;justify-content:space-between}.nav .bar .pill{padding:10px 10px}}
+/* tables in the middle of the screen; a phase title sits on its table's left edge */
+.ptab,#lt{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+.pwrap{width:fit-content;max-width:100%;margin:0 auto}
+.pwrap>h2.phh{width:0;min-width:100%;box-sizing:border-box}
 /* diagram / table switch: small icons in the bottom-right corner of the screen */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}
 .fab .pill{min-height:38px;width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-width:1.5px}
