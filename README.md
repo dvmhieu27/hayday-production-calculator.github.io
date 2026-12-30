@@ -7,7 +7,7 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 
 | Tab | What it shows |
 |---|---|
-| **Recommend** | A plan for the whole farm, played on a countdown. Set the countdown to the time until you come back (T): hours : minutes : seconds, with Start, Pause, Resume and Reset. Each phase's queues fill T − 5 minutes (time to get back into the game). Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. The bell plays a sound of the game (chosen from `database/audio`), and the countdown is kept across reloads. |
+| **Recommend** | A plan for the whole farm, played on a countdown. Set the countdown to the time until you come back (T): hours : minutes : seconds, with Start, Pause, Resume and Reset. Each phase's queues fill T − 5 minutes (time to get back into the game). Each field gives 1 harvest and each animal 1 product per phase. Phase 1: supplier buildings make ingredients; phase 2: they make goods to sell. Products whose ingredients are all free or not limited run on their own, outside the phases. The bell is a soft marimba tune, and the countdown is kept across reloads. |
 | **Per hour** | For each production building on its own, the product with the highest profit per hour. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. |
 | **All products** | Exact lookup table, with sorting and filters. |
@@ -57,8 +57,6 @@ By hand:
 1. Run `tools/hayday_fetch.py` (Python 3.8+). It downloads and decodes the game's CSV files, all languages included, into `hayday_csv_<hash>.zip`.
 2. Unzip the whole content of that zip into `database/`, so the folder holds `database/fingerprint.json`, `database/data/…` and `database/localization/…`.
 3. When the game updates, repeat. The page reads whatever is in `database/`.
-
-With `--apk` (and so with `update_database.bat`), the script also copies the sound files inside the .xapk into `database/audio/` and lists the playable ones in `database/audio/sounds.json`. The bell of the countdown is picked from that list. The game's FMOD sound banks (`.bank`) are copied as well, but a browser cannot play them.
 
 The page finds its files through `fingerprint.json`. It reads:
 

@@ -53,10 +53,6 @@ def http_get(url, tries=3):
             time.sleep(1.5 * (i + 1))
 
 
-# sound files the browser can play (the calculator uses one as its bell); FMOD .bank files are copied as they are
-AUDIO_EXT = ('.ogg', '.mp3', '.wav', '.m4a', '.aac', '.opus', '.flac')
-
-
 # ---------- 1. find the version ----------
 
 class ApkFiles:
@@ -70,13 +66,11 @@ class ApkFiles:
                     try: add(zipfile.ZipFile(io.BytesIO(z.read(n))))
                     except zipfile.BadZipFile: pass
         add(zipfile.ZipFile(path))
-        self.index = {}; self.audio = {}
+        self.index = {}
         for z in self.zips:
             for n in z.namelist():
                 n2 = n.replace('\\', '/')
                 if n2.startswith('assets/'): self.index.setdefault(n2[len('assets/'):], (z, n))
-                if n2.lower().endswith(AUDIO_EXT) or (n2.lower().endswith('.bank') and '/audio/' in '/' + n2.lower()):
-                    self.audio.setdefault(n2[len('assets/'):] if n2.startswith('assets/') else n2, (z, n))
     def get(self, name):
         hit = self.index.get(name)
         return hit[0].read(hit[1]) if hit else None
@@ -269,20 +263,7 @@ def main():
             if i % 25 == 0 or i == len(want):
                 log(f'  {i}/{len(want)}')
         zout.writestr('fingerprint.json', json.dumps(fp, indent=1))
-        # sounds of the game, for the countdown bell of the calculator: database/audio/...
-        if apk and apk.audio:
-            sounds = []
-            for name, (z, n) in sorted(apk.audio.items()):
-                data = z.read(n); rel = 'audio/' + name
-                p_ = os.path.join(out, 'csv', *rel.split('/')); os.makedirs(os.path.dirname(p_), exist_ok=True); open(p_, 'wb').write(data)
-                zout.writestr(rel, data)
-                if name.lower().endswith(AUDIO_EXT): sounds.append({'file': rel, 'bytes': len(data)})
-            idx = json.dumps({'sounds': sounds}, indent=1)
-            open(os.path.join(out, 'csv', 'audio', 'sounds.json'), 'w', encoding='utf-8').write(idx)
-            zout.writestr('audio/sounds.json', idx)
-            log(f'sounds: {len(sounds)} playable files, {len(apk.audio) - len(sounds)} FMOD banks, in audio/')
-        elif apk:
-            log('no sound files found inside the APK')
+
     log(f'\ndone: {ok} files ({from_apk} from the APK), {bad} failed' + (f', {len(mismatch)} with a different checksum than listed' if mismatch else ''))
     log('decoded CSV files:', os.path.join(out, 'csv'))
     log('zip of all decoded files:', zpath)

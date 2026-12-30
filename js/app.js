@@ -71,10 +71,6 @@ async function setLang(code) {
 let PH = { T: 240 };
 try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > RESERVE) PH = { T: +v.T }; } catch (e) {}
 const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(PH)); } catch (e) {} };
-// sounds of the game for the bell: database/audio/sounds.json (written by tools/hayday_fetch.py from the .xapk)
-try { const j = JSON.parse(await get('audio/sounds.json')); HDTimer.setSounds((j.sounds || []).map(x => ({ file: 'database/' + x.file, name: x.file.split('/').pop() }))); }
-catch (e) { HDTimer.setSounds([]); }
-
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
@@ -88,7 +84,7 @@ function go() {
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`;
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
   const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}` : V + L;
-  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.twoPhase(L, PH.T, RESERVE) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
+  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.plan(L, PH.T, RESERVE) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);
 }
