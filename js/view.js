@@ -94,7 +94,6 @@ function qLayout(box) {
 }
 function recCard(n, fk) {
   const S = C.S;
-  if (n.kind === 'tree') return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="xu">${T(S.treesN, { n: fmt(n.cnt) })}</span>${note(ft(n.t))}</div></div></div>`;
   const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
   const info = [n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');

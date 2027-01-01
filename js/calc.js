@@ -184,18 +184,17 @@ function makeCalc(G, highs) {
     const x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
     // ---------- results ----------
     // news: bought in the newspaper in this phase (extra production: always from outside the line)
-    const ingOf = (k, p) => I[k].ing.filter(([a]) => !(I[k].kind === 'crop' && a === k)).map(([a, q]) => ({ k: a, q, from: (a in I) ? I[a].src : null, kind: (a in I) ? I[a].kind : null,
+    const ingOf = (k, p) => I[k].ing.filter(([a]) => !(I[k].kind === 'crop' && a === k)).map(([a, q]) => ({ k: a, q, kind: (a in I) ? I[a].kind : null,
       news: inNews(a) && (p == null ? !ext(a) : x(`b${p}_${sid(a)}`) > 1e-6) }));
     const prof = n => (pr[n] || 0) * x(n);
     const ph = [0, 1].map(p => {
-      const nodes = [], sums = {}; let profit = 0, supply = 0;
+      const nodes = []; let profit = 0, supply = 0;
       V.forEach((v, i) => { const it = I[v.k];
-        if (v.kind === 'crop') { const h = x(`h${p}_${i}`); if (h > 5e-3) nodes.push({ k: v.k, u: 'Field', kind: 'crop', runs: h, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [], share: h / F }); return; }
-        if (v.kind === 'animal') { const a = x(`a${p}_${i}`); if (a > 5e-3) nodes.push({ k: v.k, u: v.u, kind: 'animal', runs: a, cnt: v.n, v: perRunProfit(v.k, L), t: it.t, y: 1, ing: ingOf(v.k, p), share: a / v.n }); return; }
+        if (v.kind === 'crop') { const h = x(`h${p}_${i}`); if (h > 5e-3) nodes.push({ k: v.k, u: 'Field', kind: 'crop', runs: h, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [] }); return; }
+        if (v.kind === 'animal') { const a = x(`a${p}_${i}`); if (a > 5e-3) nodes.push({ k: v.k, u: v.u, kind: 'animal', runs: a, cnt: v.n, v: perRunProfit(v.k, L), t: it.t, y: 1, ing: ingOf(v.k, p) }); return; }
         const s = v.S ? x(`s${p}_${i}`) : 0, xx = x(`x${p}_${i}`), r = s + xx; if (r < 0.02) return;   // less than 1 run in 50 phases: not worth showing
         const flex = FLEX.has(v.u), m = flex ? machOf(Q, v.u, L) : Math.round((v.S ? x(`ys${p}_${i}`) : 0) + x(`yx${p}_${i}`)), sl = slotsOf(Q, v.u);
-        const node = { k: v.k, u: v.u, kind: 'building', runs: r, line: s, sell: xx, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, p),
-          share: r * w(v.k) / (Math.max(1, m) * T) };
+        const node = { k: v.k, u: v.u, kind: 'building', runs: r, line: s, sell: xx, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, p) };
         if (!flex && it.t <= T && sl * it.t < T - 1e-9 && r >= m * sl - 1e-6) node.qEnd = sl * it.t;   // too few slots: the queue ends before the player is back
         if (it.t > T) node.every = every(it.t);
         supply += s * it.t; nodes.push(node); });
@@ -215,7 +214,7 @@ function makeCalc(G, highs) {
     const extra = [];
     V.forEach((v, i) => { if (!v.Z) return; const r = x(`z${i}`); if (r < 0.02) return; const it = I[v.k], flex = FLEX.has(v.u), m = flex ? machOf(Q, v.u, L) : Math.round(x(`yz${i}`));
       const node = { k: v.k, u: v.u, kind: 'building', runs: r, sell: r, cnt: machOf(Q, v.u, L), mach: m, slots: slotsOf(Q, v.u), v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, null),
-        share: r * w(v.k) / (Math.max(1, m) * T), extra: true, pv: r * (I[v.k].y * val(v.k, L) - extCost(v.k) - newsCostZ(v.k)) };
+        extra: true, pv: r * (I[v.k].y * val(v.k, L) - extCost(v.k) - newsCostZ(v.k)) };
       if (!flex && it.t <= T && node.slots * it.t < T - 1e-9 && r >= m * node.slots - 1e-6) node.qEnd = node.slots * it.t;
       if (it.t > T) node.every = every(it.t);
       extra.push(node); });
@@ -235,18 +234,18 @@ function makeCalc(G, highs) {
     }
     const swap = ph[1].supply > ph[0].supply + 1e-6; if (swap) ph.reverse();
     // fruit trees (not limited): the minimum number, per section that uses their fruit
-    const fruitUse = (nodes, mult) => { const u = {}; for (const n of nodes) for (const i of n.ing) if (i.kind === 'tree') u[i.k] = (u[i.k] || 0) + n.runs * i.q * mult; return u; };
+    const fruitUse = nodes => { const u = {}; for (const n of nodes) for (const i of n.ing) if (i.kind === 'tree') u[i.k] = (u[i.k] || 0) + n.runs * i.q; return u; };
     const treesOf = u => Object.entries(u).filter(([, n]) => n > 1e-6).map(([k, n]) => ({ k, u: I[k].src, cnt: Math.ceil(n * every(I[k].t) / I[k].y - 1e-9) }))
       .sort((a, b) => b.cnt - a.cnt || (a.u < b.u ? -1 : 1));
-    for (const P of ph) P.trees = treesOf(fruitUse(P.nodes, 1));
-    const extraTrees = treesOf(fruitUse(extra, 1));
+    for (const P of ph) P.trees = treesOf(fruitUse(P.nodes));
+    const extraTrees = treesOf(fruitUse(extra));
     // the longest time the queues can last: the longest product a building can make here × its queue slots
     const lim = [];
     for (const { u } of buildings(L)) { if (machOf(Q, u, L) <= 0 || !byU[u]) continue;
       lim.push({ u, q: slotsOf(Q, u) * Math.max(...byU[u].map(i => I[V[i].k].t)) }); }
     const tMax = lim.length ? Math.min(...lim.map(x => x.q)) : Infinity;
     const short = lim.filter(x => x.q < T - 1e-9).sort((x, y) => x.q - y.q);
-    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, extraPrep, total: ph[0].profit + ph[1].profit + 2 * extraProfit, fields: F, tMax, short, status: R.Status });
+    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, extraPrep, fields: F, tMax, short, status: R.Status });
   }
 
   // ---------- Per hour: the chain behind a product (the buildings and fields that make its ingredients) ----------
