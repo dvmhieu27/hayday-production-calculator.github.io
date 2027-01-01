@@ -258,7 +258,8 @@ function makeCalc(G, highs) {
     const rows = [];
     for (const k in I) { const it = I[k];
       const iv = it.ing.reduce((s, [a, q]) => s + q * rp(a), 0), xl = it.y * rp(k) - iv;
-      rows.push({ k, u: it.src, lv: it.level, t: it.t || null, p: it.p1, y: it.y, ing: it.ing.map(([a, q]) => ({ k: a, q })),
+      rows.push({ k, u: it.src, lv: it.level, t: it.t || null, p: it.p1, p10: it.nosell ? 0 : R1(it.price * 10), y: it.y,   // p10: max price of a stack of 10
+        ing: it.ing.map(([a, q]) => ({ k: a, q })),
         iv: R1(iv), xl: R1(xl), xh: it.t > 0 ? R1(xl * 60 / it.t) : null }); }
     return rows;
   }

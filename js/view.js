@@ -98,28 +98,8 @@ const ICO = {
 const seg = (d, ic) => { const m = C.recView, t = C.S.viewT;
   return `<div class="seg2 fab" role="group"><button type="button" class="pill" data-rv="d" aria-pressed="${m === 'd'}" aria-label="${esc(d)}" title="${esc(d)}">${ICO[ic || 'd']}</button><button type="button" class="pill" data-rv="t" aria-pressed="${m === 't'}" aria-label="${esc(t)}" title="${esc(t)}">${ICO.t}</button></div>`; };
 // rows of the Per hour / Per run table: the product(s) each building would run, by the tab's profit
-function bestRows(data, rows, by) {
-  const byK = new Map(rows.map(r => [r.k, r])), keys = [...new Set(data.flatMap(x => x.ps.concat(x.nd || []).map(q => q.k)))];
-  return keys.map(k => byK.get(k)).filter(Boolean).sort((a, b) => (b[by] ?? -Infinity) - (a[by] ?? -Infinity) || C.item(a.k).localeCompare(C.item(b.k)));
-}
-// rows of a phase table: one group per chain
-function phaseRows(nodes, rows) {
-  const byK = new Map(rows.map(r => [r.k, r])), loc = C.S.loc, out = [], done = new Set();
-  // one group per chain: a product that is sold, with everything the line makes for it (ingredients before what uses
-  // them); the chain that earns the most in the phase comes first; a product shared by chains shows in the first one
-  // animals link a feed to what is made from their goods, so they join the chains, though they get no row
-  const N = new Map(nodes.filter(n => n.kind !== 'tree').map(n => [n.k, n]));
-  const ins = k => N.get(k).ing.map(i => i.k).filter(a => a !== k && N.has(a));
-  const fed = new Set(); for (const k of N.keys()) for (const a of ins(k)) fed.add(a);
-  const byName = (a, b) => C.src(N.get(a).u).localeCompare(C.src(N.get(b).u), loc) || C.item(a).localeCompare(C.item(b), loc);
-  const up = (k, seen = new Set()) => { if (seen.has(k)) return seen; seen.add(k); for (const a of ins(k)) up(a, seen); return seen; };
-  const earn = ks => [...ks].reduce((s, k) => s + (N.get(k).runs || 0) * (N.get(k).v || 0), 0);
-  const ends = [...N.keys()].filter(k => !fed.has(k)).map(k => ({ k, v: earn(up(k)) })).sort((a, b) => b.v - a.v || byName(a.k, b.k));
-  const emit = k => { if (done.has(k)) return; done.add(k); for (const a of ins(k).sort(byName)) emit(a); if (byK.has(k) && !ONE(N.get(k))) out.push(byK.get(k)); };
-  for (const e of ends) emit(e.k);
-  for (const k of [...N.keys()].sort(byName)) emit(k);   // a loop with no product sold outside it
-  return out;
-}
+// rows of a table of the other tabs: the products shown there, sorted like the lookup table
+function rowsOf(keys, rows) { const K = new Set(keys); return rows.filter(r => K.has(r.k)); }
 // short lists under a section title (stock to have, newspaper to buy, buildings not used, animals not fed) as chips,
 // so a long list wraps into a compact block instead of one long line
 const chipRow = (label, items) => items.length ? `<div class="prow"><span class="pl">${esc(label)}</span><span class="chips">${items.join('')}</span></div>` : '';
@@ -192,9 +172,6 @@ function bindNews(out) {
     if (npr.value === '' || !(+npr.value >= 0)) { npr.focus(); return; }
     const l = list().filter(e => e.k !== k); l.push({ k, n: stack(nq.value), s: +npr.value }); C.setNews(l); });
 }
-// rows of a section table, grouped by chain (see phaseRows); extra production: by profit per return
-function extraRows(nodes, rows) { const byK = new Map(rows.map(r => [r.k, r]));
-  return nodes.slice().sort((a, b) => b.pv - a.pv).map(n => byK.get(n.k)).filter(Boolean); }
 
 // Per hour: one list for the whole farm, every building running its best product at the same time (all its copies):
 // ingredients × 60 ÷ production time; a product that needs diamonds gives way to the one without them, if any.
@@ -357,13 +334,13 @@ function popup() {
 }
 // host: element; rows0: calc table rows; opt: { key, level (show level column and keep rows ≤ L), order (default row order) }
 function mountTable(host, rows0, opt) {
-  const S = C.S, L = C.L, st = TST[opt.key] || (TST[opt.key] = { sort: opt.lookup ? ['lv', 1] : null, fil: {}, ing: '' });
+  const S = C.S, L = C.L, st = TST[opt.key] || (TST[opt.key] = { sort: ['lv', 1], fil: {}, ing: '' });
   const T0 = rows0.filter(r => L == null || r.lv <= L).map((r, i) => Object.assign({}, r, { i: C.item(r.k), m: C.src(r.u), ingN: r.ing.map(x => [C.item(x.k), x.q, x.k]), _o: i }));
-  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]];
+  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['p10', S.cP10, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]];
   { const a = cols.findIndex(c => c[0] === 'i'), b = cols.findIndex(c => c[0] === 'm'); [cols[a], cols[b]] = [cols[b], cols[a]]; }   // building before product, in every table
   const ALLING = new Set(T0.flatMap(r => r.ingN.map(([n]) => norm(n))));
-  const show = (c, v) => v == null ? '—' : c === 't' ? ft(v) : ['p', 'iv', 'xl', 'xh'].includes(c) ? fmt(v) : v;
-  const cell = (r, c) => c === 'i' ? `<b>${wl(r.k)}</b>${r.y > 1 ? ` <span class="qq">×${r.y}</span>` : ''}` : c === 'ing' ? (r.ingN.length ? r.ingN.map(([n, q, k]) => `<div>${wl(k)}${q !== 1 ? ` <span class="qq">×${esc(q)}</span>` : ''}</div>`).join('') : '—') : c === 'm' ? wl(r.u, true) : esc(show(c, r[c]));
+  const show = (c, v) => v == null ? '—' : c === 't' ? ft(v) : ['p', 'p10', 'iv', 'xl', 'xh'].includes(c) ? fmt(v) : v;
+  const cell = (r, c) => c === 'i' ? `${wl(r.k)}${r.y > 1 ? ` <span class="qq">×${r.y}</span>` : ''}` : c === 'ing' ? (r.ingN.length ? r.ingN.map(([n, q, k]) => `<div>${wl(k)}${q !== 1 ? ` <span class="qq">×${esc(q)}</span>` : ''}</div>`).join('') : '—') : c === 'm' ? wl(r.u, true) : esc(show(c, r[c]));
   const opts = {}; for (const [c, , t, f] of cols) { if (f !== 'sel') continue; opts[c] = [...new Set(T0.map(r => r[c]).filter(v => v != null))].sort((a, b) => String(a).localeCompare(String(b), S.loc)); }
   for (const c in st.fil) if (st.fil[c] && opts[c]) for (const v of [...st.fil[c]]) if (!opts[c].includes(v)) st.fil[c].delete(v);
   const active = c => c === 'ing' ? !!st.ing.split(',').map(norm).filter(Boolean).length : !!(st.fil[c] && st.fil[c].size);
@@ -380,7 +357,7 @@ function mountTable(host, rows0, opt) {
     for (const b of host.querySelectorAll('.fb')) b.classList.toggle('act', active(b.dataset.f)); return rows.length; };
   if (!opt.measure) TBODIES.push(() => host.isConnected ? body() : 0);
   for (const th of host.querySelectorAll('th[data-c]')) th.addEventListener('click', () => { const c = th.dataset.c;
-    st.sort = st.sort && st.sort[0] === c ? (opt.lookup || st.sort[1] < 0 ? [c, -st.sort[1]] : null) : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
+    st.sort = st.sort && st.sort[0] === c ? [c, -st.sort[1]] : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
   const P = popup();
   const fill = (c, q) => { const f = st.fil[c] || (st.fil[c] = new Set()); const list = opts[c].filter(v => !q || norm(show(c, v)).includes(norm(q)));
     P.querySelector('.ol').innerHTML = list.map(v => `<label><input type="checkbox" data-j="${opts[c].indexOf(v)}"${f.has(v) ? ' checked' : ''}> ${esc(show(c, v))}</label>`).join('') || `<p class="legend">—</p>`; };
@@ -432,7 +409,7 @@ function render(ctx, data) {
     bindNews(out);
     if (ctx.recView === 't' && !data.bad) { const rows = ctx.lookup();
       for (const host of out.querySelectorAll('.ptab')) { const k = host.dataset.ph;
-        mountTable(host, k === 'x' ? extraRows(data.extra, rows) : phaseRows(data.phases[+k].nodes, rows), { key: 'ph' + k }); }
+        mountTable(host, rowsOf((k === 'x' ? data.extra : data.phases[+k].nodes).filter(n => !ONE(n)).map(n => n.k), rows), { key: 'ph' + k }); }
       search(); return; }
   } else {
     if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + hourPrepAll(data) + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
@@ -440,7 +417,7 @@ function render(ctx, data) {
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
     bindNews(out);
     const host = out.querySelector('.ptab');
-    if (host) { mountTable(host, bestRows(data, ctx.lookup(), ctx.view === 'h' ? 'xh' : 'xl'), { key: 'best' + ctx.view }); search(); return; }
+    if (host) { mountTable(host, rowsOf(data.flatMap(x => x.ps.concat(x.nd || []).map(q => q.k)), ctx.lookup()), { key: 'best' + ctx.view }); search(); return; }
   }
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }

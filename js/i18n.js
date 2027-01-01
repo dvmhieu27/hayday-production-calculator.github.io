@@ -445,6 +445,9 @@ for (const k in UI14) Object.assign(UI[k], UI14[k]);
 // navbar: game version
 const UI15 = {"EN": {"ver": "version"}, "VI": {"ver": "phiên bản"}, "DE": {"ver": "Version"}, "ES": {"ver": "versión"}, "FR": {"ver": "version"}, "IT": {"ver": "versione"}, "NL": {"ver": "versie"}, "NO": {"ver": "versjon"}, "PT": {"ver": "versão"}, "TR": {"ver": "sürüm"}, "DA": {"ver": "version"}, "SV": {"ver": "version"}, "ID": {"ver": "versi"}, "RU": {"ver": "версия"}, "CH": {"ver": "版本"}, "CHT": {"ver": "版本"}, "JP": {"ver": "バージョン"}, "FI": {"ver": "versio"}, "KR": {"ver": "버전"}, "AR": {"ver": "الإصدار"}, "MS": {"ver": "versi"}, "TH": {"ver": "เวอร์ชัน"}};
 for (const k in UI15) Object.assign(UI[k], UI15[k]);
+// tables: price of a stack of 10
+const UI16 = {"EN": {"cP10": "Stack price (×10)"}, "VI": {"cP10": "Giá bán stack ×10"}, "DE": {"cP10": "Stapelpreis (×10)"}, "ES": {"cP10": "Precio del lote (×10)"}, "FR": {"cP10": "Prix du lot (×10)"}, "IT": {"cP10": "Prezzo pila (×10)"}, "NL": {"cP10": "Stapelprijs (×10)"}, "NO": {"cP10": "Stabelpris (×10)"}, "PT": {"cP10": "Preço da pilha (×10)"}, "TR": {"cP10": "Yığın fiyatı (×10)"}, "DA": {"cP10": "Stakpris (×10)"}, "SV": {"cP10": "Stapelpris (×10)"}, "ID": {"cP10": "Harga tumpukan (×10)"}, "RU": {"cP10": "Цена стопки (×10)"}, "CH": {"cP10": "一叠售价（×10）"}, "CHT": {"cP10": "一疊售價（×10）"}, "JP": {"cP10": "10個まとめの価格"}, "FI": {"cP10": "Pinon hinta (×10)"}, "KR": {"cP10": "10개 묶음 가격"}, "AR": {"cP10": "سعر الرزمة (×10)"}, "MS": {"cP10": "Harga timbunan (×10)"}, "TH": {"cP10": "ราคากอง (×10)"}};
+for (const k in UI16) Object.assign(UI[k], UI16[k]);
 // flag picture for the language button (flagcdn.com); a language the game adds later is shown without a flag
 const FLAG = { EN: 'gb', DE: 'de', ES: 'es', FR: 'fr', IT: 'it', NL: 'nl', NO: 'no', PT: 'pt', TR: 'tr', DA: 'dk', SV: 'se', ID: 'id', RU: 'ru', CH: 'cn', CHT: 'tw',
   JP: 'jp', FI: 'fi', KR: 'kr', AR: 'sa', MS: 'my', VI: 'vn', TH: 'th' };
