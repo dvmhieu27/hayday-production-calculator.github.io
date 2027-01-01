@@ -100,7 +100,7 @@ function makeCalc(G, highs) {
   // production buildings the player can set (queue slots, number of buildings)
   const buildings = L => Object.keys(G.PB).filter(u => G.PB[u] <= L && G.count(u, L) > 0 && !(G.SRC[u] && G.SRC[u].nosell))
     .sort((a, b) => G.PB[a] - G.PB[b] || (a < b ? -1 : 1)).map(u => ({ u, n: G.count(u, L) }));
-  const FEED_W = 1e4, Z_EPS = 1e-3, Y_EPS = 1e-3;   // weight of an animal fed (before any profit); tiny preference for extra production
+  const FEED_W = 1e4, Z_EPS = 1e-3, Y_EPS = 1e-3, BAL_W = 1e3;   // BAL_W: 1 field more in one phase weighs like 1000 building minutes   // weight of an animal fed (before any profit); tiny preference for extra production
   function phases(L, T, Q = {}) {
     const F = G.fields(L), out = { T };
     if (!(T > 0)) return Object.assign(out, { bad: true });
@@ -191,7 +191,11 @@ function makeCalc(G, highs) {
           for (const n in use) plus(bal, n, use[n]); for (const n in made) plus(bal, n, -made[n]);
           rows.push({ a: bal, s: '=', b: 0 }); }
       }
-      // step 1: the most animals fed, then the highest profit; step 2: with that, the least building time
+      // the fields of each crop are split evenly between the 2 phases where the profit allows it (d…: how far apart the
+      // phases are), so every phase sows for the line and for the animals instead of one phase doing all of one
+      const bal = {}; V.forEach((v, i) => { if (v.kind !== 'crop') return; const d = `d${i}`; add(d); bal[d] = 1;
+        rows.push({ a: { [d]: 1, [`h0_${i}`]: -1, [`h1_${i}`]: 1 }, s: '>=', b: 0 }, { a: { [d]: 1, [`h0_${i}`]: 1, [`h1_${i}`]: -1 }, s: '>=', b: 0 }); });
+      // step 1: the most animals fed, then the highest profit; step 2: with that, fields split evenly first, then the least building time
       const opt = { presolve: 'on', mip_rel_gap: 1e-7, time_limit: 60 };
       const o1 = {}; for (const n in pr) plus(o1, n, pr[n]); for (const n in fed) plus(o1, n, FEED_W * fed[n]); for (const n in obj) plus(o1, n, obj[n]);
       const r1 = highs.solve(milpText(names, ints, ub, rows, o1), opt);
@@ -202,7 +206,7 @@ function makeCalc(G, highs) {
       rows.push({ a: pr, s: '>=', b: prof1 - Math.abs(prof1) * 1e-7 - 1e-4 });
       // (a machine count is only bounded from below by its runs: without a cost the solver may keep idle machines; each one
       //  kept costs a little, so machines with nothing to do stay free)
-      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]); for (const n of ints) if (/^y/.test(n)) plus(o2, n, Y_EPS);
+      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]); for (const n of ints) if (/^y/.test(n)) plus(o2, n, Y_EPS); for (const n in bal) plus(o2, n, BAL_W);
       const res = highs.solve(milpText(names, ints, ub, rows, o2, 'Minimize'), opt);
       R = /Optimal|Time limit/.test(res.Status) ? res : r1;
       x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
