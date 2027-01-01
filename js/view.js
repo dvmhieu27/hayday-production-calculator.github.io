@@ -29,7 +29,7 @@ function bestCard(x, unit) {
   return `<div class="tb">${mhead(x.u, x.c)}${x.ps.map(p).join('')}${nd}</div>`;
 }
 function renderBest(d, legend, unit) {
-  return `<p class="legend">${legend}</p>` + (d.length ? seg(C.S.viewC, 'c') + (C.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>`) : `<p class="note">${C.S.none}</p>`);
+  return `<p class="legend">${legend}</p>` + newsPanel() + (d.length ? seg(C.S.viewC, 'c') + (C.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${d.map(x => bestCard(x, unit)).join('')}</div>`) : `<p class="note">${C.S.none}</p>`);
 }
 
 // ---------- diagrams: an arrow from the building that makes an ingredient to the one that uses it ----------
@@ -125,21 +125,25 @@ function phaseRows(nodes, rows) {
 const chipRow = (label, items) => items.length ? `<div class="prow"><span class="pl">${esc(label)}</span><span class="chips">${items.join('')}</span></div>` : '';
 const chip = (name, n, title) => `<span class="chip"${title ? ` title="${esc(title)}"` : ''}>${name}${n != null ? ` <b>${esc(n)}</b>` : ''}</span>`;
 const up = n => fmt(Math.ceil(n - 1e-6));
+function prepRow(items, trees) {
+  const loc = C.S.loc;
+  return chipRow(C.S.prep, items.slice().sort((a, b) => C.item(a.k).localeCompare(C.item(b.k), loc)).map(x => chip(wl(x.k), '×' + up(x.n)))
+    .concat(trees.map(t => chip(wl(t.u, true), '×' + fmt(t.cnt)))));
+}
 function phaseInfo(p) {
   const S = C.S;
-  const rows = chipRow(S.prep, p.prep.filter(x => !C.single(x.k) || C.itemKind(x.k) !== 'tree').map(x => chip(wl(x.k), up(x.n))))
-    + chipRow(S.buyN, p.buy.map(x => chip(wl(x.k), up(x.n))))
-    + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 ? `${x.free}/${x.m}` : null)))
-    + chipRow(S.noFeed, p.notFed.map(a => chip(wl(a.u, true), a.n < a.of - 1e-6 ? `${up(a.n)}/${a.of}` : fmt(a.of), a.long ? S.longT : null)));
+  const rows = prepRow(p.prep, p.trees)
+    + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 && x.free < x.m ? '×' + x.free : null))
+      .concat(p.notFed.map(a => chip(wl(a.u, true), null, a.long ? S.longT : null))));
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
-const treeNote = trees => trees.length ? ` <span class="q tn">· ${C.S.treeNeed}: ${trees.map(t => `${wl(t.u, true)} ×${fmt(t.cnt)}`).join(', ')}</span>` : '';
+const extraInfo = d => { const r = prepRow(d.extraPrep || [], d.extraTrees || []); return r ? `<div class="pinfo">${r}</div>` : ''; };
 function renderRec(d) {
   const S = C.S, mode = C.recView;
   // the countdown sits to the right of the description (below it on a narrow screen)
   // the queues run out before the player comes back: warned under the countdown
   const warn = !d.bad && d.short && d.short.length ? `<p class="twarn" role="status">${T(esc(S.warnT), { t: esc(ft(d.tMax)), list: d.short.map(x => `${wl(x.u, true)} (${esc(ft(x.q))})`).join(', ') })} <button type="button" class="pill lite" data-tab="p">${esc(S.tP)}</button></p>` : '';
-  let h = `<div class="rhead"><p class="legend">${esc(S.legendM)}</p><div class="rside"><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>${warn}</div></div>` + qPanel() + newsPanel();
+  let h = `<div class="rhead"><div class="rmain"><p class="legend">${esc(S.legendM)}</p>${qPanel()}${newsPanel()}</div><div class="rside"><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>${warn}</div></div>`;
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
   h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div></div>${seg(S.viewD)}`;
   const sec = (key, title, nodes, info, draw) => {
@@ -150,8 +154,8 @@ function renderRec(d) {
   };
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
     return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
-  d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>${treeNote(p.trees)}`, p.nodes, phaseInfo(p), chains); });
-  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins} ${esc(S.perRet)}</span>${treeNote(d.extraTrees)}`, d.extra, '',
+  d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, p.nodes, phaseInfo(p), chains); });
+  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins} ${esc(S.perRet)}</span>`, d.extra, extraInfo(d),
     nodes => `<div class="chains">${nodes.map(n => recCard(n)).join('')}</div>`);
   return h;
 }
@@ -160,33 +164,32 @@ let NOPEN = (() => { try { return localStorage.getItem('hdpc_nopen') === '1'; } 
 function newsPanel() {
   const S = C.S;
   if (C.L == null || C.L < C.newsLevel) return `<p class="qq nlow">${esc(T(S.newsLow, { news: C.newsLevel }))}</p>`;
-  const rows = C.news.map((e, j) => `<div class="nrow"><span class="nname">${wl(e.k)}</span>`
-    + `<label>${esc(S.newsQty)} <input type="number" class="ni" data-i="${j}" data-f="q" min="0" step="1" placeholder="∞" value="${e.q == null ? '' : esc(e.q)}"></label>`
-    + `<label>${esc(S.newsPrice)} <input type="number" class="ni" data-i="${j}" data-f="p" min="0" step="0.1" value="${esc(e.p)}"></label>`
-    + `<button type="button" class="pill lite ndel" data-i="${j}" aria-label="${esc(S.del)}" title="${esc(S.del)}">×</button></div>`).join('');
+  const num = (cls, j, f, v, min, max, step) => `<input type="number" class="${cls}"${j != null ? ` data-i="${j}" data-f="${f}"` : ''} min="${min}"${max != null ? ` max="${max}"` : ''} step="${step}" value="${v == null ? '' : esc(v)}">`;
+  const rows = C.news.map((e, j) => `<span class="nname">${wl(e.k)}</span>${num('ni', j, 'n', e.n, 1, 10, 1)}${num('ni', j, 's', e.s, 0, null, 1)}`
+    + `<button type="button" class="pill lite ndel" data-i="${j}" aria-label="${esc(S.del)}" title="${esc(S.del)}">×</button>`).join('');
   const opts = C.allItems().map(k => C.item(k)).sort((a, b) => a.localeCompare(b, C.S.loc)).map(n => `<option value="${esc(n)}">`).join('');
   return `<details class="qset nset"${NOPEN ? ' open' : ''}><summary>${esc(S.news)}${C.news.length ? ` <span class="q">(${C.news.length})</span>` : ''}</summary>`
-    + `<p class="qq nhint">${esc(S.newsHint)}</p><div class="nlist">${rows}</div>`
-    + `<div class="nrow nadd"><input class="nin" list="nitems" placeholder="${esc(S.newsItem)}" aria-label="${esc(S.newsItem)}">`
-    + `<label>${esc(S.newsQty)} <input type="number" class="nq" min="0" step="1" placeholder="∞"></label>`
-    + `<label>${esc(S.newsPrice)} <input type="number" class="np" min="0" step="0.1"></label>`
+    + `<p class="qq nhint">${esc(S.newsHint)}</p>`
+    + `<div class="ngrid"><span class="nh">${esc(S.newsItem)}</span><span class="nh">${esc(S.newsQty)}</span><span class="nh">${esc(S.newsPrice)}</span><span></span>${rows}`
+    + `<input class="nin" list="nitems" placeholder="${esc(S.newsItem)}" aria-label="${esc(S.newsItem)}">${num('nq', null, null, 10, 1, 10, 1)}${num('np', null, null, null, 0, null, 1)}`
     + `<button type="button" class="pill lite nbtn">${esc(S.newsAdd)}</button></div><datalist id="nitems">${opts}</datalist></details>`;
 }
 function bindNews(out) {
   const box = out.querySelector('.nset'); if (!box) return;
   box.addEventListener('toggle', () => { NOPEN = box.open; try { localStorage.setItem('hdpc_nopen', NOPEN ? '1' : '0'); } catch (e) {} });
   const list = () => C.news.map(e => Object.assign({}, e));
-  for (const i of box.querySelectorAll('input.ni')) i.addEventListener('change', () => { const l = list(), e = l[+i.dataset.i]; if (!e) return;
-    if (i.dataset.f === 'q') e.q = i.value === '' ? null : Math.max(0, Math.round(+i.value)); else { if (i.value === '' || !(+i.value >= 0)) return; e.p = +i.value; }
+  const stack = v => Math.max(1, Math.min(10, Math.round(+v) || 1));
+  for (const i of box.querySelectorAll('input.ni')) i.addEventListener('change', () => { const l = list(), e = l[+i.dataset.i]; if (!e || i.value === '') return;
+    if (i.dataset.f === 'n') e.n = stack(i.value); else { if (!(+i.value >= 0)) return; e.s = +i.value; }
     C.setNews(l); });
   for (const b of box.querySelectorAll('.ndel')) b.addEventListener('click', () => { const l = list(); l.splice(+b.dataset.i, 1); C.setNews(l); });
   const nin = box.querySelector('.nin'), nq = box.querySelector('.nq'), npr = box.querySelector('.np');
   // the name typed (in the page's language or in English) → the item
   const find = v => { const t = norm(v); if (!t) return null; return C.allItems().find(k => norm(C.item(k)) === t || norm(k) === t) || null; };
-  nin.addEventListener('change', () => { const k = find(nin.value); nin.classList.toggle('bad', !!nin.value && !k); if (k && npr.value === '') npr.value = C.itemPrice(k); });
+  nin.addEventListener('change', () => { nin.classList.toggle('bad', !!nin.value && !find(nin.value)); });
   box.querySelector('.nbtn').addEventListener('click', () => { const k = find(nin.value); if (!k) { nin.classList.add('bad'); nin.focus(); return; }
-    const p = npr.value === '' ? C.itemPrice(k) : +npr.value; if (!(p >= 0)) { npr.focus(); return; }
-    const l = list().filter(e => e.k !== k); l.push({ k, q: nq.value === '' ? null : Math.max(0, Math.round(+nq.value)), p }); C.setNews(l); });
+    if (npr.value === '' || !(+npr.value >= 0)) { npr.focus(); return; }
+    const l = list().filter(e => e.k !== k); l.push({ k, n: stack(nq.value), s: +npr.value }); C.setNews(l); });
 }
 // rows of a section table, grouped by chain (see phaseRows); extra production: by profit per return
 function extraRows(nodes, rows) { const byK = new Map(rows.map(r => [r.k, r]));
@@ -388,9 +391,10 @@ function render(ctx, data) {
         mountTable(host, k === 'x' ? extraRows(data.extra, rows) : phaseRows(data.phases[+k].nodes, rows), { key: 'ph' + k }); }
       return; }
   } else {
-    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
+    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
     else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
+    bindNews(out);
     const host = out.querySelector('.ptab');
     if (host) { mountTable(host, bestRows(data, ctx.lookup(), ctx.view === 'h' ? 'xh' : 'xl'), { key: 'best' + ctx.view }); return; }
   }

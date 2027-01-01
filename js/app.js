@@ -87,10 +87,12 @@ const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(
   if (Object.keys(q).length) QS[u] = q; else delete QS[u];
   try { localStorage.setItem('hdpc_queue', JSON.stringify(QS)); } catch (e) {}
   go(); };
-// newspaper (from the level it opens): [{ k: item, q: amount per return (null = no limit), p: price }], kept in the browser
-let NEWS = (() => { try { const v = JSON.parse(localStorage.getItem('hdpc_news') || '[]'); return Array.isArray(v) ? v.filter(e => e && G.I[e.k]) : []; } catch (e) { return []; } })();
+// newspaper (from the level it opens), shared by the 3 chain tabs: [{ k: item, n: items in the stack (1–10), s: stack price }],
+// kept in the browser; a first visit starts with wheat and corn, 10 for 1 coin
+const NEWS0 = [{ k: 'Wheat', n: 10, s: 1 }, { k: 'Corn', n: 10, s: 1 }].filter(e => G.I[e.k]);
+let NEWS = (() => { try { const r = localStorage.getItem('hdpc_news2'); if (r == null) return NEWS0; const v = JSON.parse(r); return Array.isArray(v) ? v.filter(e => e && G.I[e.k]) : NEWS0; } catch (e) { return NEWS0; } })();
 calc.setNews(NEWS);
-const setNews = list => { NEWS = list; calc.setNews(NEWS); try { localStorage.setItem('hdpc_news', JSON.stringify(NEWS)); } catch (e) {} go(); };
+const setNews = list => { NEWS = list; calc.setNews(NEWS); try { localStorage.setItem('hdpc_news2', JSON.stringify(NEWS)); } catch (e) {} go(); };
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));

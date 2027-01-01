@@ -218,7 +218,10 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 @media (max-width:700px){.tmr{grid-template-columns:1fr}.tmr .clock{grid-row:auto;justify-content:center}}
 /* Recommend: description and a compact countdown side by side */
 .rhead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 32px;margin:0 0 22px}
-.rhead>.legend{flex:1 1 480px;margin:0}
+.rhead>.legend,.rmain{flex:1 1 480px;margin:0}
+.rmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rmain>.legend{margin:0}
+.rmain>.qset,.rmain>.nlow{margin:0}
 .rside{flex:0 1 auto;margin:0 0 0 auto;display:flex;flex-direction:column;gap:8px;max-width:520px}
 .rside>.tmr{margin:0;gap:4px 18px;padding:10px 16px 8px;border-radius:12px}
 .twarn{margin:0;font-size:13px;line-height:1.5;color:var(--ink);padding:8px 12px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0}
@@ -293,18 +296,16 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .chip b{font-variant-numeric:tabular-nums}
 .chip[title]{border-style:dashed}
 .pinfo+.ptab{margin-top:16px}
-/* newspaper list */
-.nset .nhint{margin:8px 0 10px;max-width:760px}
-.nlist{display:flex;flex-direction:column;gap:6px}
-.nrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--mute)}
-.nrow .nname{min-width:160px;font-weight:600;color:var(--ink)}
-.nrow label{display:inline-flex;align-items:center;gap:5px}
-.nrow input{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
-.nrow input[type=number]{width:5.5em;text-align:right}
-.nrow .nin{width:200px}
-.nrow .nin.bad{border-color:var(--acc)}
-.nrow .pill{min-height:26px;padding:2px 10px;font-size:13px}
-.nadd{margin-top:10px;padding-top:10px}
+/* newspaper list: one grid, so the rows already added and the new one line up */
+.nset .nhint{margin:8px 0 10px;max-width:760px;font-size:13px;line-height:1.5;color:var(--mute)}
+.ngrid{display:grid;grid-template-columns:minmax(160px,220px) 9.5em 9.5em auto;gap:6px 14px;align-items:center;font-size:13px;width:max-content;max-width:100%}
+.ngrid .nh{color:var(--mute);font-size:12px}
+.ngrid .nname{font-weight:600;color:var(--ink)}
+.ngrid input{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);box-sizing:border-box;width:100%}
+.ngrid input[type=number]{text-align:right}
+.ngrid .nin.bad{border-color:var(--acc)}
+.ngrid .pill{min-height:26px;padding:2px 10px;font-size:13px;justify-self:start}
+.ngrid .nin{margin-top:6px}.ngrid .nin~.nq,.ngrid .nin~.np,.ngrid .nin~.nbtn{margin-top:6px}
 .nlow{margin:0 0 14px}
 /* diagram / table switch: small icons in the bottom-right corner of the screen */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}

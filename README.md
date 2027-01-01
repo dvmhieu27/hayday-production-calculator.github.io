@@ -18,15 +18,15 @@ The legend at the top of each tab states its exact formula.
 
 ## Recommend: the calculation (`js/calc.js`, `phases`)
 
-T = the time until the player comes back (the countdown). A cycle has 2 phases of T each. What a phase makes is collected when the player comes back and used in the next phase, so everything a phase queues must be in stock when it starts: the page lists it under each phase title (with what to buy in the newspaper, the buildings not used and the animals not fed).
+T = the time until the player comes back (the countdown). A cycle has 2 phases of T each. What a phase makes is collected when the player comes back and used in the next phase, so everything a phase queues must be in stock when it starts. Under each title the page lists what to prepare (items, newspaper purchases and the minimum number of fruit trees) and what is not used (buildings and animals).
 
 - **One product per building and phase.** Nobody can change a queue while the player is away. The Feed Mill(s) and the Smelter may queue several products.
 - **Queue:** set on the page (slots 1–11 per building, number of buildings; kept in the browser). A building finishes at most its slots of products per phase, and its queue runs past the player's return by at most one product: a product up to T, at most T ÷ time of them; a product longer than T is queued alone and the building then waits (1 every ceil(time ÷ T) returns).
-- **Animals are always fed** (products up to T; the others are listed as not fed). Their feed comes first; only the rest of the Feed Mill's and the fields' capacity is left for other products.
+- **Animals are always fed**, the whole group of a kind or none (products up to T; the others are listed as not used). Their feed comes first; only the rest of the Feed Mill's and the fields' capacity is left for other products.
 - **Fields:** each field gives 1 harvest per phase, so only crops up to T.
 - **For the line or for sale:** a building makes a product either for the line (exactly what the line uses) or to sell (all of it). Crops and animal goods the line does not use are sold.
 - **Extra production:** buildings that make something to sell only from things outside the line (fruit, mine, newspaper…), the same every time the player comes back; counted twice per cycle.
-- **Newspaper** (from the level it opens, read from `features.csv`, level 7 today): the items the player is willing to buy, with the amount per return (empty = no limit) and the price, kept in the browser. Such an item also sells for that price, in every tab but the lookup table. There is no default list: wheat and corn are grown like any crop unless the player adds them.
+- **Newspaper** (from the level it opens, read from `features.csv`, level 7 today), shared by the Recommend, Per hour and Per run tabs: item, number of items in the stack (at most 10) and stack price, as the player sees them there; kept in the browser. 1 item costs stack price ÷ number, without limit, and such an item also sells for that price (not in the lookup table). A first visit starts with wheat and corn, 10 for 1 coin.
 - Fruit trees are not limited; the minimum number is noted next to each title.
 
 The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net): step 1 the most animals fed, then the highest profit per cycle (sales − newspaper purchases − fruit, ores and other items from outside the line at their price); step 2, keeping that, the least building time. Runs are averages over many cycles, so they can be fractional. The phase that makes more for the line is the main phase.

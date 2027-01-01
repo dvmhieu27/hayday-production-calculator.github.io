@@ -13,11 +13,11 @@ const R1 = v => Math.round(v * 10 + (v >= 0 ? 1e-9 : -1e-9)) / 10;
 
 function makeCalc(G, highs) {
   const I = G.I;
-  // newspaper list: item → { p: price the player pays there, q: amount per return (Infinity = no limit) };
-  // used only from the level the newspaper opens
+  // newspaper list, as the player sees it there: { k: item, n: items in the stack (1–10), s: price of the stack };
+  // 1 item costs s ÷ n, without limit (the newspaper refills); used only from the level the newspaper opens
   let NEWS = new Map();
-  const setNews = list => { NEWS = new Map((list || []).filter(e => e && (e.k in I) && Number.isFinite(+e.p) && +e.p >= 0)
-    .map(e => [e.k, { p: +e.p, q: e.q == null || e.q === '' || !Number.isFinite(+e.q) ? Infinity : Math.max(0, +e.q) }])); };
+  const setNews = list => { NEWS = new Map((list || []).filter(e => e && (e.k in I) && +e.n >= 1 && +e.n <= 10 && Number.isFinite(+e.s) && +e.s >= 0)
+    .map(e => [e.k, { p: +e.s / Math.round(+e.n), q: Infinity }])); };
   const newsOn = L => L != null && L >= G.newsLevel;
   const newsPrice = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).p : null;
   const newsQty = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).q : 0;
@@ -127,7 +127,8 @@ function makeCalc(G, highs) {
     for (let p = 0; p < 2; p++) {
       V.forEach((v, i) => {
         if (v.kind === 'crop') { add(`h${p}_${i}`); return; }
-        if (v.kind === 'animal') { add(`a${p}_${i}`, v.n); plus(fed, `a${p}_${i}`, 1); return; }
+        if (v.kind === 'animal') { add(`a${p}_${i}`, v.n); add(`fa${p}_${i}`, 1, true); plus(fed, `a${p}_${i}`, 1);   // all the animals of a kind, or none
+          rows.push({ a: { [`a${p}_${i}`]: 1, [`fa${p}_${i}`]: -v.n }, s: '=', b: 0 }); return; }
         const flex = FLEX.has(v.u), c = extCost(v.k);
         for (const md of ['S', 'X']) { if (!v[md]) continue; const r = `${md.toLowerCase()}${p}_${i}`; add(r);
           if (!flex) { const y = `y${r}`; add(y, machOf(Q, v.u, L), true); rows.push({ a: { [r]: 1, [y]: -cap(v) }, s: '<=', b: 0 }); }
@@ -192,15 +193,16 @@ function makeCalc(G, highs) {
         if (it.t > T) node.every = every(it.t);
         supply += s * it.t; nodes.push(node); });
       for (const n in pr) { const ph0 = n.match(/^[sxhabo](\d)_/); if (ph0 && +ph0[1] === p) profit += prof(n); }
-      // what has to be in stock when the phase starts, and what to buy in the newspaper then
-      const prep = [], buy = [];
-      for (const k of st) { const b = x(`b${p}_${sid(k)}`); let use = 0;
-        V.forEach((v, j) => { for (const [a, qq] of I[v.k].ing) if (a === k) use += qq * (v.kind === 'crop' ? x(`h${p}_${j}`) : v.kind === 'animal' ? x(`a${p}_${j}`) : x(`s${p}_${j}`) + x(`x${p}_${j}`)); });
-        if (use - b > 1e-3) prep.push({ k, n: use - b }); if (b > 1e-3) buy.push({ k, n: b }); }
+      // what to prepare when the phase starts: all it queues (from stock or the newspaper) and items from outside the line
+      // (ores, fish…); fruit is covered by the fruit trees, added below
+      const need = {};
+      V.forEach((v, j) => { const r = v.kind === 'crop' ? x(`h${p}_${j}`) : v.kind === 'animal' ? x(`a${p}_${j}`) : (v.S ? x(`s${p}_${j}`) : 0) + x(`x${p}_${j}`);
+        if (r > 1e-6) for (const [a, qq] of I[v.k].ing) if ((a in I) && I[a].kind !== 'tree' && val(a, L) > 0 || (a in I) && st.has(a)) need[a] = (need[a] || 0) + qq * r; });
+      const prep = Object.entries(need).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
       // buildings (or some of their copies) with nothing to do in the phase; animals not fed
       const usedM = {}; for (const n of nodes) if (n.kind === 'building') usedM[n.u] = (usedM[n.u] || 0) + (FLEX.has(n.u) ? 0 : n.mach);
       const flexOn = new Set(nodes.filter(n => n.kind === 'building' && FLEX.has(n.u)).map(n => n.u));
-      return { nodes, profit, supply, prep, buy, usedM, flexOn };
+      return { nodes, profit, supply, prep, usedM, flexOn };
     });
     // extra production (per return)
     const extra = [];
@@ -211,6 +213,8 @@ function makeCalc(G, highs) {
       if (it.t > T) node.every = every(it.t);
       extra.push(node); });
     const extraProfit = extra.reduce((s, n) => s + n.pv, 0);
+    const xneed = {}; for (const n of extra) for (const [a, qq] of I[n.k].ing) if ((a in I) && I[a].kind !== 'tree') xneed[a] = (xneed[a] || 0) + qq * n.runs;
+    const extraPrep = Object.entries(xneed).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
     const zM = {}; for (const n of extra) if (!FLEX.has(n.u)) zM[n.u] = (zM[n.u] || 0) + n.mach;
     const zFlex = new Set(extra.filter(n => FLEX.has(n.u)).map(n => n.u));
     for (const P of ph) {
@@ -218,8 +222,8 @@ function makeCalc(G, highs) {
         if (FLEX.has(u)) return P.flexOn.has(u) || zFlex.has(u) ? null : { u, free: m, m };
         const free = m - (P.usedM[u] || 0) - (zM[u] || 0); return free > 0 ? { u, free, m } : null; }).filter(Boolean);
       P.notFed = [];
-      V.forEach((v, i) => { if (v.kind !== 'animal') return; const a = P.nodes.find(n => n.k === v.k); const f = a ? a.runs : 0; if (f < v.n - 1e-6) P.notFed.push({ u: v.u, k: v.k, n: v.n - f, of: v.n }); });
-      for (const a of longA) P.notFed.push({ u: a.u, k: a.k, n: a.n, of: a.n, long: true });
+      V.forEach(v => { if (v.kind === 'animal' && !P.nodes.some(n => n.k === v.k)) P.notFed.push({ u: v.u, k: v.k }); });
+      for (const a of longA) P.notFed.push({ u: a.u, k: a.k, long: true });
       delete P.usedM; delete P.flexOn;
     }
     const swap = ph[1].supply > ph[0].supply + 1e-6; if (swap) ph.reverse();
@@ -235,7 +239,7 @@ function makeCalc(G, highs) {
       lim.push({ u, q: slotsOf(Q, u) * Math.max(...byU[u].map(i => I[V[i].k].t)) }); }
     const tMax = lim.length ? Math.min(...lim.map(x => x.q)) : Infinity;
     const short = lim.filter(x => x.q < T - 1e-9).sort((x, y) => x.q - y.q);
-    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, total: ph[0].profit + ph[1].profit + 2 * extraProfit, fields: F, tMax, short, status: R.Status });
+    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, extraPrep, total: ph[0].profit + ph[1].profit + 2 * extraProfit, fields: F, tMax, short, status: R.Status });
   }
 
   // ---------- Per hour: the chain behind a product (the buildings and fields that make its ingredients) ----------
