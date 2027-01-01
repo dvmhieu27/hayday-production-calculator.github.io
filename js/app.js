@@ -97,7 +97,7 @@ const setNews = list => { NEWS = list; calc.setNews(NEWS); try { localStorage.se
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, newsP: k => calc.newsPrice(k, L), itemPrice: k => G.I[k] ? Math.round(G.I[k].price * 100) / 100 : 0, newsLevel: G.newsLevel, news: NEWS, setNews, allItems: () => Object.keys(G.I).filter(k => !G.I[k].nosell && G.I[k].price > 0 && G.I[k].level <= (L || G.maxL)),
-  itemKind: k => G.I[k] ? G.I[k].kind : null, single, flex: calc.flex(),
+  itemKind: k => G.I[k] ? G.I[k].kind : null, tree: k => G.I[k] && G.I[k].kind === 'tree' ? { u: G.I[k].src, t: G.I[k].t, y: G.I[k].y } : null, single, flex: calc.flex(),
   queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },

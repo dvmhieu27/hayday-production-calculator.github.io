@@ -194,10 +194,10 @@ function makeCalc(G, highs) {
         supply += s * it.t; nodes.push(node); });
       for (const n in pr) { const ph0 = n.match(/^[sxhabo](\d)_/); if (ph0 && +ph0[1] === p) profit += prof(n); }
       // what to prepare when the phase starts: all it queues (from stock or the newspaper) and items from outside the line
-      // (ores, fish…); fruit is covered by the fruit trees, added below
+      // (ores, fish, fruit…); the page adds the minimum number of trees to each fruit
       const need = {};
       V.forEach((v, j) => { const r = v.kind === 'crop' ? x(`h${p}_${j}`) : v.kind === 'animal' ? x(`a${p}_${j}`) : (v.S ? x(`s${p}_${j}`) : 0) + x(`x${p}_${j}`);
-        if (r > 1e-6) for (const [a, qq] of I[v.k].ing) if ((a in I) && I[a].kind !== 'tree' && val(a, L) > 0 || (a in I) && st.has(a)) need[a] = (need[a] || 0) + qq * r; });
+        if (r > 1e-6) for (const [a, qq] of I[v.k].ing) if ((a in I) && (val(a, L) > 0 || st.has(a))) need[a] = (need[a] || 0) + qq * r; });
       const prep = Object.entries(need).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
       // buildings (or some of their copies) with nothing to do in the phase; animals not fed
       const usedM = {}; for (const n of nodes) if (n.kind === 'building') usedM[n.u] = (usedM[n.u] || 0) + (FLEX.has(n.u) ? 0 : n.mach);
@@ -213,7 +213,7 @@ function makeCalc(G, highs) {
       if (it.t > T) node.every = every(it.t);
       extra.push(node); });
     const extraProfit = extra.reduce((s, n) => s + n.pv, 0);
-    const xneed = {}; for (const n of extra) for (const [a, qq] of I[n.k].ing) if ((a in I) && I[a].kind !== 'tree') xneed[a] = (xneed[a] || 0) + qq * n.runs;
+    const xneed = {}; for (const n of extra) for (const [a, qq] of I[n.k].ing) if (a in I) xneed[a] = (xneed[a] || 0) + qq * n.runs;
     const extraPrep = Object.entries(xneed).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
     const zM = {}; for (const n of extra) if (!FLEX.has(n.u)) zM[n.u] = (zM[n.u] || 0) + n.mach;
     const zFlex = new Set(extra.filter(n => FLEX.has(n.u)).map(n => n.u));

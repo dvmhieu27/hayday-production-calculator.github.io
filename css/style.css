@@ -296,6 +296,9 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .chip b{font-variant-numeric:tabular-nums}
 .chip[title]{border-style:dashed}
 .pinfo+.ptab{margin-top:16px}
+.grp>.hprep{display:block;width:0;min-width:100%;box-sizing:border-box;margin:0 0 14px}
+.hprep .prow{display:block}.hprep .prow+.prow{margin-top:8px}
+.hprep .pl{display:block;padding:0 0 4px}
 /* newspaper list: one grid, so the rows already added and the new one line up */
 .nset .nhint{margin:8px 0 10px;max-width:760px;font-size:13px;line-height:1.5;color:var(--mute)}
 .ngrid{display:grid;grid-template-columns:minmax(160px,220px) 9.5em 9.5em auto;gap:6px 14px;align-items:center;font-size:13px;width:max-content;max-width:100%}

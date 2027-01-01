@@ -123,12 +123,13 @@ function phaseRows(nodes, rows) {
 // short lists under a section title (stock to have, newspaper to buy, buildings not used, animals not fed) as chips,
 // so a long list wraps into a compact block instead of one long line
 const chipRow = (label, items) => items.length ? `<div class="prow"><span class="pl">${esc(label)}</span><span class="chips">${items.join('')}</span></div>` : '';
-const chip = (name, n, title) => `<span class="chip"${title ? ` title="${esc(title)}"` : ''}>${name}${n != null ? ` <b>${esc(n)}</b>` : ''}</span>`;
+const chip = (name, n, title, more) => `<span class="chip"${title ? ` title="${esc(title)}"` : ''}>${name}${n != null ? ` <b>${esc(n)}</b>` : ''}${more || ''}</span>`;
 const up = n => fmt(Math.ceil(n - 1e-6));
+// fruit: the fruit to have, with the minimum number of its trees, e.g. "Cherry ×12 (at least 5 Cherry Trees)"
 function prepRow(items, trees) {
-  const loc = C.S.loc;
-  return chipRow(C.S.prep, items.slice().sort((a, b) => C.item(a.k).localeCompare(C.item(b.k), loc)).map(x => chip(wl(x.k), '×' + up(x.n)))
-    .concat(trees.map(t => chip(wl(t.u, true), '×' + fmt(t.cnt)))));
+  const loc = C.S.loc, tr = new Map(trees.map(t => [t.k, t]));
+  return chipRow(C.S.prep, items.slice().sort((a, b) => C.item(a.k).localeCompare(C.item(b.k), loc)).map(x => { const t = tr.get(x.k);
+    return chip(wl(x.k), '×' + up(x.n), null, t ? ` <span class="q">(${T(esc(C.S.treeAt), { n: fmt(t.cnt), tree: wl(t.u, true) })})</span>` : ''); }));
 }
 function phaseInfo(p) {
   const S = C.S;
@@ -195,6 +196,16 @@ function bindNews(out) {
 function extraRows(nodes, rows) { const byK = new Map(rows.map(r => [r.k, r]));
   return nodes.slice().sort((a, b) => b.pv - a.pv).map(n => byK.get(n.k)).filter(Boolean); }
 
+// what 1 building needs for 1 hour of its product: its ingredients × 60 ÷ production time; fruit with the minimum
+// number of its trees (a tree gives its fruit every growing time)
+function hourPrep(roots) {
+  const S = C.S, rows = roots.filter(r => r.t > 0 && (r.ing || []).length).map(r => {
+    const chips = r.ing.map(i => { const n = i.q * 60 / r.t, tr = C.tree(i.k);
+      const more = tr ? ` <span class="q">(${T(esc(S.treeAt), { n: fmt(Math.ceil(n * tr.t / (60 * tr.y) - 1e-9)), tree: wl(tr.u, true) })})</span>` : '';
+      return chip(wl(i.k), '×' + up(n), null, more); });
+    return chipRow(roots.length > 1 ? `${S.prepH} · ${C.item(r.k)}` : S.prepH, chips); }).join('');
+  return rows ? `<div class="pinfo hprep">${rows}</div>` : '';
+}
 // ---------- Per hour: each building's best product with the chain of buildings behind it ----------
 function hourCard(x) {
   const S = C.S, unit = S.perh;
@@ -203,9 +214,10 @@ function hourCard(x) {
   for (const r of roots) all.set(r.k, Object.assign({}, all.get(r.k) || {}, r));
   const nodes = [...all.values()];
   const card = (n, fk) => `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.root ? x.c : 0)}<div class="pcs"><div><span class="pc ${n.ndia ? 'sup' : 'pk'}" data-r="__pk">${wl(n.k)}</span>${n.y > 1 ? ` <span class="qq">×${n.y}</span>` : ''}${note(ft(n.t))}${n.root ? coin(n.v, unit) : ''}${n.dia ? note(S.dia) : ''}${n.ndia ? note(S.nodia) : ''}</div></div>${ingUl(n.ing, fk)}</div>`;
-  if (nodes.length === 1) return card(nodes[0]);
+  const info = hourPrep(roots);
+  if (nodes.length === 1) return info ? `<div class="grp">${info}<div class="comps">${card(nodes[0])}</div></div>` : card(nodes[0]);
   const gs = graphs(nodes);
-  return `<div class="grp"><div class="comps">${gs.map(g => Object.keys(g.n).length > 1 ? er(g, card) : card(Object.values(g.n)[0])).join('')}</div></div>`;
+  return `<div class="grp">${info}<div class="comps">${gs.map(g => Object.keys(g.n).length > 1 ? er(g, card) : card(Object.values(g.n)[0])).join('')}</div></div>`;
 }
 
 // ---------- arrows and automatic layout (skyline packing) ----------
