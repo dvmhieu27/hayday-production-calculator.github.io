@@ -226,9 +226,9 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .rmain{display:flex;flex-direction:column;gap:12px;min-width:0}
 .rmain>.legend{margin:0}
 .rmain>.qset,.rmain>.nlow{margin:0}
-.rside{flex:0 1 auto;margin:0 0 0 auto;display:flex;flex-direction:column;gap:8px;max-width:520px}
+.rside{flex:0 0 auto;margin:0 0 0 auto;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:100%}
 .rside>.tmr{margin:0;gap:4px 18px;padding:10px 16px 8px;border-radius:12px}
-.twarn{margin:0;font-size:13px;line-height:1.5;color:var(--ink);padding:8px 12px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0}
+.twarn{contain:inline-size;margin:0;font-size:13px;line-height:1.5;color:var(--ink);padding:8px 12px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0}
 .twarn .pill{min-height:26px;padding:2px 12px;font-size:13px;margin-left:4px}
 /* Recommend: queue slots and number of buildings */
 .qc{display:inline-flex;gap:8px;margin-left:8px;vertical-align:middle;font-size:12px;color:var(--mute);font-weight:500}
@@ -237,8 +237,12 @@ body.rtl .legend,body.rtl .note,body.rtl .idle,body.rtl .idl,body.rtl .total,bod
 .qc input:disabled{opacity:.45}
 .qset{margin:0 0 18px}
 .qset>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);width:max-content}
-.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px 24px;margin-top:12px}
-.qr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* queue panel: name, then its fields right after it; columns as wide as their own content (js: qLayout) */
+.qlist{display:grid;grid-template-columns:max-content max-content;gap:8px 10px;margin-top:12px;align-items:center}
+.qr{display:contents}
+.qr>*{justify-self:start}
+.qr:not(.qc0)>.mch{margin-left:38px}
+.qlist .qc{margin-left:0}
 .qr .mch{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .rhead .tmr .tlab{font-size:11px}
 .rhead .tmr .seg,.rhead .tmr .dg{width:50px}
@@ -266,7 +270,8 @@ h2.phh .tn{font-weight:500}
 h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 
 /* navbar: title (game data beside it) on the left, tabs and language on the right; at the top of the page (not sticky) */
-.nav{background:var(--panel);border-bottom:1px solid var(--line)}
+.nav{position:relative;background:var(--panel);border-bottom:1px solid var(--line)}
+.nav .ver.edge{position:absolute;left:16px;top:50%;transform:translateY(-50%);margin:0}
 .navin{max-width:1760px;margin:0 auto;padding:0 24px;min-height:54px;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 28px}
 .nl{display:flex;flex-wrap:nowrap;align-items:center;gap:2px 12px;align-self:center;padding:8px 0}
 .nav h1{font-size:21px;line-height:1.2;margin:0}
@@ -281,7 +286,7 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .nc input:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .nc .q{font-size:12px;white-space:nowrap}
 /* waiting for the player to finish changing the countdown or the level: the old plan is dimmed */
-#out.stale .rtop .total,#out.stale .chains,#out.stale .pwrap,#out.stale h2.phh,#out.stale .pinfo{opacity:.4;transition:opacity .2s}
+#out.stale .chains,#out.stale .pwrap,#out.stale h2.phh,#out.stale .pinfo{opacity:.4;transition:opacity .2s}
 .nr{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 18px}
 .nav .bar{display:flex;align-items:stretch;gap:2px;margin:0}
 .nav .bar .pill{min-height:0;height:auto;padding:0 14px;font-size:14px;font-weight:600;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mute)}
@@ -300,7 +305,7 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .unused+.ptab{margin-top:16px}
 .unused .wk{color:var(--mute)}
 /* under a section title: stock to have, newspaper to buy, buildings not used, animals not fed (chips wrap into a block) */
-.pinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:13px;align-items:start}
+.pinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 22px;font-size:13px;align-items:start}
 
 .prow{display:contents}
 .prow .pl{color:var(--mute);padding-top:3px;white-space:nowrap}
@@ -312,7 +317,7 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .pinfo+.mf,.pinfo+.seg2+.mf{margin-top:14px}
 /* newspaper list: one grid, so the rows already added and the new one line up */
 .nset .nhint{margin:8px 0 10px;max-width:760px;font-size:13px;line-height:1.5;color:var(--mute)}
-.ngrid{display:grid;grid-template-columns:max-content max-content max-content max-content 28px;gap:6px 10px;align-items:center;font-size:13px;width:max-content;max-width:100%}
+.ngrid{display:grid;grid-template-columns:max-content max-content max-content 28px;gap:6px 10px;align-items:center;font-size:13px;width:max-content;max-width:100%}
 /* text in every column starts where the text inside the fields starts (field border 1px + padding 6px) */
 .ngrid .nh{color:var(--mute);font-size:12px;white-space:nowrap;padding:0 7px}
 .ngrid .nh.nr{text-align:right}
@@ -324,7 +329,6 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .ngrid input[data-f=n],.ngrid .nq{width:3.5em;justify-self:end}
 .ngrid input[data-f=s],.ngrid .np{width:5.5em;justify-self:end}
 .ngrid .nin.bad{border-color:var(--acc)}
-.ngrid .nmax{color:var(--mute);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ngrid input[type=number]{font-variant-numeric:tabular-nums}
 /* add / remove: icon buttons without a frame (the remove one turns red under the pointer) */
 .ngrid .nic{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:50%}
@@ -364,3 +368,8 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .rhead .tmr .ul{font-size:10px;line-height:1.1}
 .rhead .tmr .tst{min-height:14px;font-size:11px;line-height:14px}
 .rhead .tmr .tbt .pill{min-height:28px;padding-top:2px;padding-bottom:2px;font-size:13px;min-width:130px}
+
+/* a field at its limit: small tooltip above it */
+.ltip{position:absolute;z-index:50;transform:translate(-50%,-100%);padding:4px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgb(0 0 0 / .2)}
+.ltip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink)}
+.ltip[hidden]{display:none}

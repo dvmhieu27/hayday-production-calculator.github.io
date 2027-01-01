@@ -18,7 +18,12 @@ const labels = () => {
   document.querySelector('#gd .vl').textContent = S.ver;
   $('msq').placeholder = S.searchPh; $('msq').setAttribute('aria-label', S.search);
 };
-labels(); say(S.loading);
+// version number: at the left edge of the navbar, in the free space beside the title (the title stays where it is);
+// when the window is too narrow for that, it goes back in front of the title
+function placeVer() { const v = $('gd'), h = $('h'); v.classList.add('edge');
+  const fits = v.getBoundingClientRect().right + 12 <= h.getBoundingClientRect().left; v.classList.toggle('edge', fits); }
+addEventListener('resize', placeVer);
+labels(); placeVer(); say(S.loading);
 
 // ---- game data ----
 let fp, RAW;
@@ -79,7 +84,7 @@ async function setLang(code) {
   $('langb').setAttribute('aria-label', S.lang + ': ' + lg.name); $('langm').setAttribute('aria-label', S.lang);
   document.querySelectorAll('#langm li').forEach(o => o.setAttribute('aria-selected', o.dataset.l === code));
   try { localStorage.setItem('hdpc_lang', code); } catch (e) {}
-  labels(); document.querySelector('#gd .vv').textContent = fp.version || '';
+  labels(); document.querySelector('#gd .vv').textContent = fp.version || ''; placeVer();
   HDView.resetFilters(); go();
 }
 { const LB = $('langb'), LM = $('langm'), OP = () => [...LM.querySelectorAll('li')]; let ai = 0;
@@ -164,8 +169,8 @@ function go(wait, quiet) {
   if (wait > 0) { clearTimeout(LT); stop(); LTKEY = key; LT = setTimeout(start, wait); }
   else if (!(LT && LTKEY === key)) { clearTimeout(LT); start(); }
   // the countdown keeps its own state while the player changes it: the page is not redrawn under it, only dimmed
-  if (quiet && $('tmr')) { $('out').classList.add('stale'); const t = document.querySelector('#out .rtop');
-    if (t && !t.querySelector('.busy')) t.insertAdjacentHTML('beforeend', `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`); return; }
+  if (quiet && $('tmr')) { $('out').classList.add('stale'); const t = document.querySelector('#out .rhead');   // the note goes where the page puts it
+    if (t && !document.querySelector('#out .busy')) t.insertAdjacentHTML('afterend', `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`); return; }
   show(LASTR || { pending: true });
 }
 function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); go(WAIT); }

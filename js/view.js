@@ -73,12 +73,25 @@ const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i =
 function qctl(u) {
   const q = C.queue(u); if (!q) return ''; const S = C.S, m = Math.max(1, q.m), id = esc(u);
   return `<span class="qc"><label>${esc(S.qSlot)} <input type="number" class="qi" data-u="${id}" data-f="s" min="${m}" max="${m * C.slotMax}" step="${m}" value="${q.s * m}"${q.m ? '' : ' disabled'}></label>`
-    + `<label>${esc(S.qMach)} <input type="number" class="qi" data-u="${id}" data-f="m" min="0" max="${q.n}" step="1" value="${q.m}"><span class="q">/${q.n}</span></label></span>`;
+    + `<label>${esc(S.qMach)} <input type="number" class="qi" data-u="${id}" data-f="m" min="0" max="${q.n}" step="1" value="${q.m}"></label></span>`;
 }
 function qPanel() {
   const S = C.S; if (!C.buildings.length) return '';
   return `<details class="qset"${C.qOpen ? ' open' : ''}><summary>${esc(S.qSet)}</summary><div class="qlist">${C.buildings.map(({ u }) => { const c = C.color(u);
     return `<div class="qr"><span class="mch" style="background:${c};color:${ink(c)}">${wl(u, true)}</span>${qctl(u)}</div>`; }).join('')}</div></details>`;
+}
+// queue panel: as many columns as fit, each column as wide as the longest name and fields in it (row by row)
+function qLayout(box) {
+  const list = box && box.querySelector('.qlist'); if (!list || !box.open) return;
+  const rows = [...list.children], W = list.clientWidth; if (!rows.length || !W) return;
+  const GAP = 10, COL = 48;   // name to fields, column to column
+  const nw = rows.map(r => r.children[0].getBoundingClientRect().width), fw = rows.map(r => r.children[1] ? r.children[1].getBoundingClientRect().width : 0);
+  let N = 1;
+  for (let n = rows.length; n >= 1; n--) { const a = Array(n).fill(0), b = Array(n).fill(0);
+    rows.forEach((r, i) => { a[i % n] = Math.max(a[i % n], nw[i]); b[i % n] = Math.max(b[i % n], fw[i]); });
+    const tot = a.reduce((s, x, j) => s + x + GAP + b[j], 0) + COL * (n - 1); if (tot <= W + 0.5) { N = n; break; } }
+  list.style.gridTemplateColumns = Array(N).fill('max-content max-content').join(' ');
+  rows.forEach((r, i) => r.classList.toggle('qc0', i % N === 0));
 }
 function recCard(n, fk) {
   const S = C.S;
@@ -119,16 +132,18 @@ function phaseInfo(p) {
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
 const extraInfo = d => { const r = prepRow(d.extraPrep || [], d.extraTrees || []); return r ? `<div class="pinfo">${r}</div>` : ''; };
+const busyNote = S => `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`;
 function renderRec(d) {
   const S = C.S, mode = C.recView;
   // the countdown sits to the right of the description (below it on a narrow screen)
   // the queues run out before the player comes back: warned under the countdown
   const warn = !d.bad && !d.pending && d.short && d.short.length ? `<p class="twarn" role="status">${T(esc(S.warnT), { t: esc(ft(d.tMax)), list: d.short.map(x => `${wl(x.u, true)} (${esc(ft(x.q))})`).join(', ') })} <button type="button" class="pill lite" data-tab="p">${esc(S.tP)}</button></p>` : '';
   let h = `<div class="rhead"><div class="rmain"><p class="legend">${esc(S.legendM)}</p>${qPanel()}${newsPanel()}</div><div class="rside"><div id="tmr" class="tmr" role="group" aria-label="${esc(S.tAway)}"></div>${warn}</div></div>`;
-  if (d.pending) return h + `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`;
+  // "working out the plan": always right under the head, whether an old plan is shown (dimmed) or none yet
+  if (d.pending || C.busy) h += busyNote(S);
+  if (d.pending) return h;
   if (d.bad) return h + `<p class="note">${S.badT}</p>`;
-  h += `<div class="rtop"><div class="total"><span class="tl">${S.cyc}</span> <b>${fmt(d.total)}</b> <small>${S.coins}</small></div>`
-    + `${C.busy ? `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>` : ''}</div>${seg(S.viewD)}`;
+  h += seg(S.viewD);
   const sec = (key, title, nodes, info, draw) => {
     const head = `<h2 class="phh">${title}</h2>`;
     // table: the title sits on the table's left edge, both centred on the screen
@@ -138,33 +153,46 @@ function renderRec(d) {
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
     return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
   d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, p.nodes, phaseInfo(p), chains); });
-  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins} ${esc(S.perRet)}</span>`, d.extra, extraInfo(d),
+  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d),
     nodes => `<div class="chains">${nodes.map(n => recCard(n)).join('')}</div>`);
   return h;
 }
 // newspaper list (from the level the newspaper opens): item, amount per return, price; kept in the browser
 let NOPEN = (() => { try { return localStorage.getItem('hdpc_nopen') === '1'; } catch (e) { return false; } })();
 // the row being added is kept while the page is redrawn (a plan arriving, the wiki list…)
-const ND = { name: '', n: 10, s: '' };
+const ND = { name: '', n: 10, s: '', k: null, auto: true };   // auto: the price follows the stack's highest price until the player changes it
 let NFOCUS = null;   // what to focus once the list is redrawn
 const MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// a number field with a hard upper limit (its max): going above it puts the limit back and a small tooltip says so
+let TIP = null, TIPT = 0;
+function limitTip(el, max) {
+  if (!TIP) { TIP = document.createElement('div'); TIP.className = 'ltip'; TIP.setAttribute('role', 'status'); TIP.setAttribute('aria-live', 'polite'); document.body.appendChild(TIP); }
+  TIP.textContent = T(C.S.atMax, { n: fmt(max) });
+  const r = el.getBoundingClientRect(); TIP.hidden = false;
+  TIP.style.left = Math.round(r.left + r.width / 2 + scrollX) + 'px'; TIP.style.top = Math.round(r.top + scrollY - 6) + 'px';
+  clearTimeout(TIPT); TIPT = setTimeout(() => { TIP.hidden = true; }, 1800);
+}
+function capField(el) {
+  const max = () => el.max === '' ? Infinity : +el.max;
+  el.addEventListener('input', () => { const m = max(); if (el.value !== '' && +el.value > m) { el.value = m; limitTip(el, m); } });
+  el.addEventListener('keydown', e => { const m = max(); if ((e.key === 'ArrowUp' || e.key === 'PageUp') && el.value !== '' && +el.value + (+el.step || 1) > m) { if (+el.value >= m) e.preventDefault(); el.value = m; limitTip(el, m); } });
+}
 const newsFind = v => { const t = norm(v); if (!t) return null; return C.allItems().find(k => norm(C.item(k)) === t || norm(k) === t) || null; };
 function newsPanel() {
   const S = C.S;
   if (C.L == null || C.L < C.newsLevel) return `<p class="qq nlow">${esc(T(S.newsLow, { news: C.newsLevel }))}</p>`;
   const num = (cls, j, f, v, max, lab) => `<input type="number" class="${cls}"${j != null ? ` data-i="${j}" data-f="${f}"` : ''} min="1"${max ? ` max="${max}"` : ''} step="1" value="${v == null ? '' : esc(v)}" aria-label="${esc(lab)}">`;
-  const mx = (k, n) => { const m = k ? C.stackMax(k, n) : 0; return m ? `<span class="nmax" title="${esc(T(S.newsMax, { p: fmt(m) }))}">/ ${fmt(m)}</span>` : '<span class="nmax"></span>'; };
   const rows = C.news.map((e, j) => { const nm = C.item(e.k);
-    return `<span class="nname">${wl(e.k)}</span>${num('ni', j, 'n', e.n, 10, nm + ' · ' + S.newsQty)}${num('ni', j, 's', e.s, C.stackMax(e.k, e.n), nm + ' · ' + S.newsPrice)}${mx(e.k, e.n)}`
+    return `<span class="nname">${wl(e.k)}</span>${num('ni', j, 'n', e.n, 10, nm + ' · ' + S.newsQty)}${num('ni', j, 's', e.s, C.stackMax(e.k, e.n), nm + ' · ' + S.newsPrice)}`
       + `<button type="button" class="nic ndel" data-i="${j}" aria-label="${esc(T(S.delA, { item: nm }))}" title="${esc(T(S.delA, { item: nm }))}">${MINUS}</button>`; }).join('');
   const k0 = newsFind(ND.name);
   return `<details class="qset nset"${NOPEN ? ' open' : ''}><summary>${esc(S.news)}${C.news.length ? ` <span class="q">(${C.news.length})</span>` : ''}</summary>`
     + `<p class="qq nhint">${esc(S.newsHint)}</p>`
-    + `<div class="ngrid"><span class="nh">${esc(S.cI)}</span><span class="nh nr">${esc(S.newsQty)}</span><span class="nh nr">${esc(S.newsPrice)}</span><span></span><span></span>${rows}`
+    + `<div class="ngrid"><span class="nh">${esc(S.cI)}</span><span class="nh nr">${esc(S.newsQty)}</span><span class="nh nr">${esc(S.newsPrice)}</span><span></span>${rows}`
     + `<div class="ncb"><input class="nin" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nlist" autocomplete="off" spellcheck="false" placeholder="${esc(S.find)}" aria-label="${esc(S.cI)}" value="${esc(ND.name)}">`
     + `<ul id="nlist" class="nlist" role="listbox" aria-label="${esc(S.cI)}" hidden></ul></div>`
-    + `${num('nq', null, null, ND.n, 10, S.newsQty)}${num('np', null, null, ND.s, k0 ? C.stackMax(k0, ND.n) : 0, S.newsPrice)}${mx(k0, ND.n)}`
+    + `${num('nq', null, null, ND.n, 10, S.newsQty)}${num('np', null, null, ND.s, k0 ? C.stackMax(k0, ND.n) : 0, S.newsPrice)}`
     + `<button type="button" class="nic nbtn" aria-label="${esc(S.newsAddA)}" title="${esc(S.newsAddA)}">${PLUS}</button></div></details>`;
 }
 function bindNews(out) {
@@ -173,15 +201,19 @@ function bindNews(out) {
   const list = () => C.news.map(e => Object.assign({}, e));
   // a change is saved after the event, so the focus has already moved on and is put back after the redraw
   const save = l => setTimeout(() => C.setNews(l));
-  for (const i of box.querySelectorAll('input.ni')) i.addEventListener('change', () => { const l = list(), e = l[+i.dataset.i]; if (!e || i.value === '') return;
-    e[i.dataset.f] = +i.value; save(l); });   // kept within 1–10 items and the stack's highest price by the page
+  for (const i of box.querySelectorAll('input.ni')) { capField(i);
+    i.addEventListener('change', () => { const l = list(), e = l[+i.dataset.i]; if (!e || i.value === '') return;
+      e[i.dataset.f] = +i.value; save(l); }); }   // kept within 1–10 items and the stack's highest price by the page
   for (const b of box.querySelectorAll('.ndel')) b.addEventListener('click', () => { const l = list(), j = +b.dataset.i; l.splice(j, 1);
     NFOCUS = l.length ? `.ndel[data-i="${Math.min(j, l.length - 1)}"]` : '.nin'; C.setNews(l); });
-  const nin = box.querySelector('.nin'), ul = box.querySelector('.nlist'), nq = box.querySelector('.nq'), npr = box.querySelector('.np'), nmx = box.querySelector('.ncb ~ .nmax');
-  // highest stack price for the row being added
+  const nin = box.querySelector('.nin'), ul = box.querySelector('.nlist'), nq = box.querySelector('.nq'), npr = box.querySelector('.np');
+  capField(nq); capField(npr);
+  // the row being added: the price is the stack's highest price (for that product and amount) until the player changes it,
+  // and never above it
   const upMax = () => { const k = newsFind(nin.value), n = Math.max(1, Math.min(10, Math.round(+nq.value) || 1)), m = k ? C.stackMax(k, n) : 0;
-    if (m) { npr.max = m; nmx.textContent = '/ ' + fmt(m); nmx.title = T(C.S.newsMax, { p: fmt(m) }); } else { npr.removeAttribute('max'); nmx.textContent = ''; nmx.title = ''; }
-    if (m && npr.value !== '' && +npr.value > m) { npr.value = m; ND.s = m; } };
+    if (k !== ND.k) { ND.k = k; ND.auto = true; }
+    if (m) npr.max = m; else npr.removeAttribute('max');
+    if (m && (ND.auto || npr.value === '' || +npr.value > m)) { npr.value = ND.s = m; } };
   // the product list under the field: names in the page's language (or English), those starting with the text first
   let opts = [], act = -1;
   const show = () => { const t = norm(nin.value), all = C.allItems().map(k => ({ k, n: C.item(k) }));
@@ -205,13 +237,14 @@ function bindNews(out) {
   ul.addEventListener('mousedown', e => e.preventDefault());   // the field keeps the focus
   ul.addEventListener('click', e => { const li = e.target.closest('[data-j]'); if (li) pick(+li.dataset.j); });
   nq.addEventListener('input', () => { ND.n = nq.value; upMax(); });
+  npr.addEventListener('keydown', e => { if (/^[0-9]$|^Backspace$|^Delete$|^Arrow(Up|Down)$/.test(e.key)) ND.auto = false; });
   nq.addEventListener('change', () => { if (nq.value !== '') { nq.value = ND.n = Math.max(1, Math.min(10, Math.round(+nq.value) || 1)); upMax(); } });
-  npr.addEventListener('input', () => { ND.s = npr.value; });
+  npr.addEventListener('input', () => { ND.s = npr.value; ND.auto = false; });
   npr.addEventListener('change', () => { if (npr.value !== '') { const m = +npr.max || Infinity; npr.value = ND.s = Math.max(1, Math.min(m, Math.round(+npr.value) || 1)); } });
   const add = () => { const k = newsFind(nin.value); if (!k) { nin.classList.add('bad'); nin.focus(); return; }
     if (npr.value === '' || !(+npr.value >= 1)) { npr.focus(); return; }
     const l = list().filter(e => e.k !== k); l.push({ k, n: +nq.value || 1, s: +npr.value });
-    ND.name = ''; ND.s = ''; NFOCUS = '.nin'; C.setNews(l); };
+    ND.name = ''; ND.s = ''; ND.k = null; ND.auto = true; NFOCUS = '.nin'; C.setNews(l); };
   box.querySelector('.nbtn').addEventListener('click', add);
   for (const i of [nq, npr]) i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i.dispatchEvent(new Event('change')); add(); } });
   if (NFOCUS) { const f = box.querySelector(NFOCUS); NFOCUS = null; if (f) f.focus({ preventScroll: true }); }
@@ -456,9 +489,12 @@ function draw(ctx, data) {
     out.innerHTML = renderRec(data);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
     for (const b of out.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { const t = document.querySelector(`.pill[data-v="${b.dataset.tab}"]`); if (t) t.click(); });
+    for (const i of out.querySelectorAll('input.qi')) capField(i);
+    const qb = out.querySelector('.qset:not(.nset)'); if (qb) { qLayout(qb); qb.addEventListener('toggle', () => qLayout(qb)); }
     for (const i of out.querySelectorAll('input.qi')) i.addEventListener('change', () => { const q = ctx.queue(i.dataset.u); if (!q || i.value === '') return;
-      ctx.setQueue(i.dataset.u, i.dataset.f, i.dataset.f === 's' ? +i.value / Math.max(1, q.m) : +i.value); });
-    const qs = out.querySelector('.qset'); if (qs) qs.addEventListener('toggle', () => ctx.setQOpen(qs.open));
+      const v = i.dataset.f === 's' ? +i.value / Math.max(1, q.m) : +i.value;
+      setTimeout(() => ctx.setQueue(i.dataset.u, i.dataset.f, v)); });   // saved once the focus has moved on (it is put back after the redraw)
+    const qs = out.querySelector('.qset:not(.nset)'); if (qs) qs.addEventListener('toggle', () => ctx.setQOpen(qs.open));
     if (ctx.after) ctx.after();
     bindNews(out);
     if (ctx.recView === 't' && !data.bad && !data.pending) { const rows = ctx.lookup();
