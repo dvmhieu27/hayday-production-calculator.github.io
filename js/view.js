@@ -110,7 +110,7 @@ function phaseNodes(d, i) {
 }
 function recCard(n, fk) {
   const S = C.S;
-  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
+  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.occ != null ? n.occ : n.runs) }) : '×' + fmtR(n.runs);   // a crop: the fields it takes
   const info = [n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
@@ -141,7 +141,7 @@ function phaseInfo(p) {
   const S = C.S;
   const rows = prepRow(p.prep, p.trees)
     + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 && x.free < x.m ? '×' + x.free : null))
-      .concat(p.notFed.map(a => chip(wl(a.u, true), null, a.long ? S.longT : null))));
+      .concat(p.notFed.map(a => chip(wl(a.u, true)))));
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
 const extraInfo = d => { const r = prepRow(d.extraPrep || [], d.extraTrees || []); return r ? `<div class="pinfo">${r}</div>` : ''; };
