@@ -150,8 +150,7 @@ function renderRec(d) {
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
     return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
   d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, p.nodes, phaseInfo(p), chains); });
-  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d),
-    nodes => `<div class="chains">${nodes.map(n => recCard(n)).join('')}</div>`);
+  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);
   return h;
 }
 // newspaper list (from the level the newspaper opens): item, amount per return, price; kept in the browser

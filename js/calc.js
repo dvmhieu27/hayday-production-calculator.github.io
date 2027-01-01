@@ -24,10 +24,9 @@ function makeCalc(G, highs) {
   const newsFix = e => { const n = Math.max(1, Math.min(10, Math.round(+e.n) || 1)), mx = stackMax(e.k, n);
     return { k: e.k, n, s: Math.max(1, Math.min(mx, Math.round(+e.s) || 1)) }; };
   const setNews = list => { NEWS = new Map((list || []).filter(e => e && (e.k in I) && stackMax(e.k, 1) > 0 && Number.isFinite(+e.s))
-    .map(newsFix).map(e => [e.k, { p: e.s / e.n, q: Infinity }])); };
+    .map(newsFix).map(e => [e.k, { p: e.s / e.n }])); };
   const newsOn = L => L != null && L >= G.newsLevel;
   const newsPrice = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).p : null;
-  const newsQty = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).q : 0;
   const val = (k, L) => { if (!(k in I)) return 0; const n = newsPrice(k, L); return n != null ? n : I[k].nosell ? 0 : I[k].price; };   // value of 1 item (chain tabs)
   const cost = (k, L) => I[k].ing.reduce((s, [a, q]) => s + q * val(a, L), 0);        // value of the ingredients of 1 run
   const perRunProfit = (k, L) => I[k].y * val(k, L) - cost(k, L);                      // coins per run
@@ -70,9 +69,10 @@ function makeCalc(G, highs) {
   //   feed they need comes first, and only the rest of the Feed Mill's and the fields' capacity is left for the rest.
   // - A building makes a product either for the line (exactly what the line uses: leftovers serve later cycles) or
   //   to sell (all of it). Crops and animal goods the line does not use are sold.
-  // - Extra production: buildings that make something to sell only from things outside the line (fruit, mine,
-  //   newspaper…), the same every time the player comes back; they are not part of the 2 phases.
-  // - Newspaper: up to the amount per return the player set, at their price.
+  // - Extra production: buildings that use only steady things (outside the line, the newspaper, the animals' goods,
+  //   other extra production), the same every time the player comes back; their products are sold or used by the line.
+  // - Feeding the animals (the feed they eat and the fields behind it) takes capacity but is not shown.
+  // - Newspaper: the items the player listed, without limit, at the price they set (stack price ÷ items).
   // Mixed-integer programme (HiGHS): the animals fed first, then the highest profit, then with that profit the least
   // building time (time is a resource too). The phase that makes more ingredients for the line is the main phase.
   function milpText(names, ints, ub, rows, obj, sense) {
@@ -98,7 +98,7 @@ function makeCalc(G, highs) {
   function phases(L, T, Q = {}) {
     const F = G.fields(L), out = { T };
     if (!(T > 0)) return Object.assign(out, { bad: true });
-    const inNews = k => newsPrice(k, L) != null, nq = k => newsQty(k, L), np = k => newsPrice(k, L) || 0;
+    const inNews = k => newsPrice(k, L) != null, np = k => newsPrice(k, L) || 0;
     const ext = a => !(a in I) || I[a].kind === 'tree' || I[a].kind === 'other';   // collected outside the line, valued at its price
     const every = t => Math.max(1, Math.ceil(t / T - 1e-9));
     const w = k => I[k].t <= T ? I[k].t : every(I[k].t) * T;                        // minutes of a phase 1 run takes up
@@ -112,38 +112,42 @@ function makeCalc(G, highs) {
     for (;;) { const mk = new Set(V.map(v => v.k));
       const ok = V.filter(v => I[v.k].ing.every(([a]) => lv(a) && (ext(a) || inNews(a) || mk.has(a))));
       if (ok.length === V.length) break; V = ok; }
-    const mk = new Set(V.map(v => v.k));
     const usedBy = new Set(); for (const v of V) for (const [a] of I[v.k].ing) usedBy.add(a);
-    // extra production: made only from things outside the line
-    const alone = k => I[k].ing.every(([a]) => ext(a) || inNews(a));
-    V.forEach(v => { v.S = v.kind === 'building' && usedBy.has(v.k); v.X = v.kind === 'building'; v.Z = v.kind === 'building' && alone(v.k); });
-    const st = new Set([...V.filter(v => v.kind !== 'building' || v.S).map(v => v.k), ...[...usedBy].filter(a => inNews(a))]);   // kept in stock
-    const SID = new Map([...st].map((k, j) => [k, j])), sid = k => SID.has(k) ? SID.get(k) : 'n';
+    // steady: the same every time the player comes back — things from outside the line, the newspaper, the animals'
+    // goods (the animals are always fed) and what buildings make only from steady things. Those buildings are the
+    // extra production (Z): the same every return, their products kept for the line or sold.
+    const steady = new Set(V.filter(v => v.kind === 'animal').map(v => v.k));
+    const isSteady = a => ext(a) || inNews(a) || steady.has(a);
+    for (let more = true; more;) { more = false;
+      for (const v of V) if (v.kind === 'building' && !v.Z && I[v.k].ing.every(([a]) => isSteady(a))) { v.Z = true; steady.add(v.k); more = true; } }
+    // the line (2 phases): a product for the line (S: exactly what is used) or to sell (X)
+    V.forEach(v => { if (v.kind === 'building' && !v.Z) { v.S = usedBy.has(v.k); v.X = true; } });
+    // kept in stock: crops, animal goods, products for the line, extra production, newspaper items that are used
+    const st = new Set([...V.filter(v => v.kind !== 'building' || v.S || v.Z).map(v => v.k), ...[...usedBy].filter(inNews)]);
+    const SID = new Map([...st].map((k, j) => [k, j])), sid = k => SID.get(k);
     const names = [], ints = [], ub = {}, rows = [], obj = {}, pr = {}, tm = {}, fed = {};
     const add = (n, u, int) => { names.push(n); if (u != null) ub[n] = u; if (int) ints.push(n); };
     const plus = (o, n, q) => { if (q) o[n] = (o[n] || 0) + q; };
     const cap = v => Math.min(slotsOf(Q, v.u), T / w(v.k));
     const extCost = k => I[k].ing.reduce((s, [a, q]) => s + (ext(a) ? q * val(a, L) : 0), 0);
-    const newsCostZ = k => I[k].ing.reduce((s, [a, q]) => s + (!ext(a) ? q * np(a) : 0), 0);
     const byU = {}; V.forEach((v, i) => (byU[v.u] = byU[v.u] || []).push(i));
-    // extra production: the same every phase (per return)
-    V.forEach((v, i) => { if (!v.Z) return; add(`z${i}`); const flex = FLEX.has(v.u);
-      if (!flex) { add(`yz${i}`, machOf(Q, v.u, L), true); rows.push({ a: { [`z${i}`]: 1, [`yz${i}`]: -cap(v) }, s: '<=', b: 0 }); }
-      const g = I[v.k].y * val(v.k, L) - extCost(v.k) - newsCostZ(v.k);
-      plus(pr, `z${i}`, 2 * g); plus(tm, `z${i}`, 2 * w(v.k)); plus(obj, `z${i}`, Z_EPS); });
+    // extra production: one run count for both phases
+    V.forEach((v, i) => { if (!v.Z) return; add(`z${i}`);
+      if (!FLEX.has(v.u)) { add(`yz${i}`, machOf(Q, v.u, L), true); rows.push({ a: { [`z${i}`]: 1, [`yz${i}`]: -cap(v) }, s: '<=', b: 0 }); }
+      plus(pr, `z${i}`, -2 * extCost(v.k)); plus(tm, `z${i}`, 2 * w(v.k)); plus(obj, `z${i}`, Z_EPS); });
     for (let p = 0; p < 2; p++) {
       V.forEach((v, i) => {
         if (v.kind === 'crop') { add(`h${p}_${i}`); return; }
         if (v.kind === 'animal') { add(`a${p}_${i}`, v.n); add(`fa${p}_${i}`, 1, true); plus(fed, `a${p}_${i}`, 1);   // all the animals of a kind, or none
           rows.push({ a: { [`a${p}_${i}`]: 1, [`fa${p}_${i}`]: -v.n }, s: '=', b: 0 }); return; }
-        const flex = FLEX.has(v.u), c = extCost(v.k);
+        if (v.Z) return;
         for (const md of ['S', 'X']) { if (!v[md]) continue; const r = `${md.toLowerCase()}${p}_${i}`; add(r);
-          if (!flex) { const y = `y${r}`; add(y, machOf(Q, v.u, L), true); rows.push({ a: { [r]: 1, [y]: -cap(v) }, s: '<=', b: 0 }); }
-          plus(pr, r, (md === 'X' ? I[v.k].y * val(v.k, L) : 0) - c); plus(tm, r, w(v.k)); } });
-      // buildings: one product per building (Feed Mill / Smelter: slots and time shared)
+          if (!FLEX.has(v.u)) { const y = `y${r}`; add(y, machOf(Q, v.u, L), true); rows.push({ a: { [r]: 1, [y]: -cap(v) }, s: '<=', b: 0 }); }
+          plus(pr, r, (md === 'X' ? I[v.k].y * val(v.k, L) : 0) - extCost(v.k)); plus(tm, r, w(v.k)); } });
+      // buildings: one product per building (Feed Mill / Smelter: slots and time shared), extra production included
       for (const u in byU) { const ids = byU[u], kind = V[ids[0]].kind;
-        if (kind === 'building') { const m = machOf(Q, u, L), rs = [];   // [run variable, product] of this phase, extra production included
-          for (const i of ids) for (const r of [`s${p}_${i}`, `x${p}_${i}`, `z${i}`]) if (ub[r] !== undefined || names.includes(r)) rs.push([r, i]);
+        if (kind === 'building') { const m = machOf(Q, u, L), rs = [];
+          for (const i of ids) for (const r of [`s${p}_${i}`, `x${p}_${i}`, `z${i}`]) if (names.includes(r)) rs.push([r, i]);
           if (FLEX.has(u)) { rows.push({ a: Object.fromEntries(rs.map(([r]) => [r, 1])), s: '<=', b: m * slotsOf(Q, u) });          // queue slots
             rows.push({ a: Object.fromEntries(rs.map(([r, i]) => [r, w(V[i].k)])), s: '<=', b: m * T });                            // time
             for (const [r, i] of rs) rows.push({ a: { [r]: 1 }, s: '<=', b: m * cap(V[i]) }); }                                    // long products
@@ -151,25 +155,20 @@ function makeCalc(G, highs) {
         else if (kind === 'crop') rows.push({ a: Object.fromEntries(ids.map(i => [`h${p}_${i}`, 1])), s: '<=', b: F }); }
       // stock: what a phase queues must be in stock when it starts; what it makes is there for the next phase
       const q = 1 - p;
-      for (const k of st) { const use = {}, made = {}, i0 = V.findIndex(v => v.k === k);
+      for (const k of st) { const use = {}, made = {}, i0 = V.findIndex(v => v.k === k), v0 = V[i0];
         V.forEach((v, j) => { for (const [a, qq] of I[v.k].ing) if (a === k) {
           if (v.kind === 'crop') plus(use, `h${p}_${j}`, qq); else if (v.kind === 'animal') plus(use, `a${p}_${j}`, qq);
-          else { if (v.S) plus(use, `s${p}_${j}`, qq); plus(use, `x${p}_${j}`, qq); } } });
-        if (i0 >= 0) { const v = V[i0]; if (v.kind === 'crop') plus(made, `h${p}_${i0}`, I[k].y); else if (v.kind === 'animal') plus(made, `a${p}_${i0}`, 1); else if (v.S) plus(made, `s${p}_${i0}`, I[k].y); }
+          else if (v.Z) plus(use, `z${j}`, qq); else { if (v.S) plus(use, `s${p}_${j}`, qq); plus(use, `x${p}_${j}`, qq); } } });
+        if (v0) { if (v0.kind === 'crop') plus(made, `h${p}_${i0}`, I[k].y); else if (v0.kind === 'animal') plus(made, `a${p}_${i0}`, 1);
+          else if (v0.Z) plus(made, `z${i0}`, I[k].y); else if (v0.S) plus(made, `s${p}_${i0}`, I[k].y); }
         const K = `k${p}_${sid(k)}`, Kq = `k${q}_${sid(k)}`, B = `b${p}_${sid(k)}`, O = `o${p}_${sid(k)}`;
-        add(K); const hasB = inNews(k), hasO = i0 >= 0 && V[i0].kind !== 'building';
-        if (hasB) { add(B); plus(pr, B, -np(k)); }
-        if (hasO) { add(O); plus(pr, O, val(k, L)); }
+        const hasB = inNews(k), hasO = !!v0 && (v0.kind !== 'building' || v0.Z);   // bought in the newspaper / sold from stock
+        add(K); if (hasB) { add(B); plus(pr, B, -np(k)); } if (hasO) { add(O); plus(pr, O, val(k, L)); }
         rows.push({ a: Object.assign({}, use, { [Kq]: -1 }, hasB ? { [B]: -1 } : {}), s: '<=', b: 0 });                 // queued ≤ in stock at the start
         const bal = Object.assign({ [K]: 1, [Kq]: -1 }, hasB ? { [B]: -1 } : {}, hasO ? { [O]: 1 } : {});
         for (const n in use) plus(bal, n, use[n]); for (const n in made) plus(bal, n, -made[n]);
-        rows.push({ a: bal, s: '=', b: 0 });
-        if (hasB && nq(k) < Infinity) { const lim = { [B]: 1 }; V.forEach((v, j) => { if (v.Z) for (const [a, qq] of I[v.k].ing) if (a === k) plus(lim, `z${j}`, qq); });
-          rows.push({ a: lim, s: '<=', b: nq(k) }); } }
+        rows.push({ a: bal, s: '=', b: 0 }); }
     }
-    // newspaper items only extra production uses (no stock): the amount per return
-    const zOnly = new Set(); V.forEach(v => { if (v.Z) for (const [a] of I[v.k].ing) if (!ext(a) && !st.has(a)) zOnly.add(a); });
-    for (const a of zOnly) if (nq(a) < Infinity) { const lim = {}; V.forEach((v, j) => { if (v.Z) for (const [b, qq] of I[v.k].ing) if (b === a) plus(lim, `z${j}`, qq); }); rows.push({ a: lim, s: '<=', b: nq(a) }); }
     const opt = { presolve: 'on', mip_rel_gap: 1e-7, time_limit: 60 };
     const o1 = {}; for (const n in pr) plus(o1, n, pr[n]); for (const n in fed) plus(o1, n, FEED_W * fed[n]); for (const n in obj) plus(o1, n, obj[n]);
     const r1 = highs.solve(milpText(names, ints, ub, rows, o1), opt);
@@ -182,57 +181,64 @@ function makeCalc(G, highs) {
     const res = highs.solve(milpText(names, ints, ub, rows, o2, 'Minimize'), opt);
     const R = /Optimal|Time limit/.test(res.Status) ? res : r1;
     const x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
+
     // ---------- results ----------
-    // news: bought in the newspaper in this phase (extra production: always from outside the line)
+    const runsOf = (v, i, p) => v.kind === 'crop' ? x(`h${p}_${i}`) : v.kind === 'animal' ? x(`a${p}_${i}`) : v.Z ? x(`z${i}`) : x(`s${p}_${i}`) + x(`x${p}_${i}`);
+    // feeding the animals is not shown: the feed the animals eat, and the fields behind it, are taken out of what is
+    // shown (their buildings' capacity is still used). Feed made to be sold is shown.
+    const feedOf = {}; V.forEach((v, i) => { if (v.kind === 'animal') for (const [a, qq] of I[v.k].ing) (feedOf[a] = feedOf[a] || []).push([i, qq]); });
+    const cyc = f => f(0) + f(1);
+    const eaten = k => cyc(p => (feedOf[k] || []).reduce((s, [i, qq]) => s + qq * x(`a${p}_${i}`), 0));            // per cycle
+    const shown = {}, hidUse = {};                                                                                   // share of the runs shown
+    V.forEach((v, i) => { if (v.kind !== 'building' || !feedOf[v.k]) return;
+      const madeLine = v.Z ? 2 * x(`z${i}`) * I[v.k].y : cyc(p => x(`s${p}_${i}`)) * I[v.k].y; if (!(madeLine > 1e-9)) return;
+      const f = Math.min(1, eaten(v.k) / madeLine);                                                                   // part of the feed eaten
+      shown[i] = p => v.Z ? x(`z${i}`) * (1 - f) : x(`s${p}_${i}`) * (1 - f) + x(`x${p}_${i}`);
+      for (const [a, qq] of I[v.k].ing) hidUse[a] = (hidUse[a] || 0) + qq * f * (v.Z ? 2 * x(`z${i}`) : cyc(p => x(`s${p}_${i}`))); });
+    V.forEach((v, i) => { if (v.kind !== 'crop' || !hidUse[v.k]) return; const net = (I[v.k].y - 1) * cyc(p => x(`h${p}_${i}`)); if (!(net > 1e-9)) return;
+      const f = Math.min(1, hidUse[v.k] / net); shown[i] = p => x(`h${p}_${i}`) * (1 - f); });
+    const shownRuns = (v, i, p) => shown[i] ? shown[i](p) : runsOf(v, i, p);
     const ingOf = (k, p) => I[k].ing.filter(([a]) => !(I[k].kind === 'crop' && a === k)).map(([a, q]) => ({ k: a, q, kind: (a in I) ? I[a].kind : null,
       news: inNews(a) && (p == null ? !ext(a) : x(`b${p}_${sid(a)}`) > 1e-6) }));
-    const prof = n => (pr[n] || 0) * x(n);
+    const node = (v, i, r, p) => { const it = I[v.k], flex = FLEX.has(v.u), real = runsOf(v, i, p);
+      if (v.kind === 'crop') return { k: v.k, u: 'Field', kind: 'crop', runs: r, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [] };
+      const m = flex ? machOf(Q, v.u, L) : Math.round(v.Z ? x(`yz${i}`) : (v.S ? x(`ys${p}_${i}`) : 0) + x(`yx${p}_${i}`)), sl = slotsOf(Q, v.u);
+      const n = { k: v.k, u: v.u, kind: 'building', runs: r, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, v.Z ? null : p) };
+      if (v.Z) n.extra = true;
+      if (!flex && it.t <= T && sl * it.t < T - 1e-9 && real >= m * sl - 1e-6) n.qEnd = sl * it.t;   // too few slots: the queue ends before the player is back
+      if (it.t > T) n.every = every(it.t);
+      return n; };
+    // profit of a section: the value each step adds (its products at their price − its ingredients at theirs), so the
+    // phases and the extra production add up to the plan's profit
     const ph = [0, 1].map(p => {
       const nodes = []; let profit = 0, supply = 0;
-      V.forEach((v, i) => { const it = I[v.k];
-        if (v.kind === 'crop') { const h = x(`h${p}_${i}`); if (h > 5e-3) nodes.push({ k: v.k, u: 'Field', kind: 'crop', runs: h, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [] }); return; }
-        if (v.kind === 'animal') { const a = x(`a${p}_${i}`); if (a > 5e-3) nodes.push({ k: v.k, u: v.u, kind: 'animal', runs: a, cnt: v.n, v: perRunProfit(v.k, L), t: it.t, y: 1, ing: ingOf(v.k, p) }); return; }
-        const s = v.S ? x(`s${p}_${i}`) : 0, xx = x(`x${p}_${i}`), r = s + xx; if (r < 0.02) return;   // less than 1 run in 50 phases: not worth showing
-        const flex = FLEX.has(v.u), m = flex ? machOf(Q, v.u, L) : Math.round((v.S ? x(`ys${p}_${i}`) : 0) + x(`yx${p}_${i}`)), sl = slotsOf(Q, v.u);
-        const node = { k: v.k, u: v.u, kind: 'building', runs: r, line: s, sell: xx, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, p) };
-        if (!flex && it.t <= T && sl * it.t < T - 1e-9 && r >= m * sl - 1e-6) node.qEnd = sl * it.t;   // too few slots: the queue ends before the player is back
-        if (it.t > T) node.every = every(it.t);
-        supply += s * it.t; nodes.push(node); });
-      for (const n in pr) { const ph0 = n.match(/^[sxhabo](\d)_/); if (ph0 && +ph0[1] === p) profit += prof(n); }
-      // what to prepare when the phase starts: all it queues (from stock or the newspaper) and items from outside the line
-      // (ores, fish, fruit…); the page adds the minimum number of trees to each fruit
-      const need = {};
-      V.forEach((v, j) => { const r = v.kind === 'crop' ? x(`h${p}_${j}`) : v.kind === 'animal' ? x(`a${p}_${j}`) : (v.S ? x(`s${p}_${j}`) : 0) + x(`x${p}_${j}`);
-        if (r > 1e-6) for (const [a, qq] of I[v.k].ing) if ((a in I) && (val(a, L) > 0 || st.has(a))) need[a] = (need[a] || 0) + qq * r; });
+      V.forEach((v, i) => { if (v.Z) return; const real = runsOf(v, i, p); profit += real * perRunProfit(v.k, L);
+        if (v.S) supply += x(`s${p}_${i}`) * I[v.k].t;
+        if (v.kind === 'animal') return; const r = shownRuns(v, i, p); if (r >= 0.02) nodes.push(node(v, i, r, p)); });   // less than 1 run in 50 phases: not shown
+      // what to prepare when the phase starts: the ingredients of what is shown (from stock, the newspaper or outside the line)
+      const need = {}; for (const n of nodes) for (const [a, qq] of I[n.k].ing) if ((a in I) && (val(a, L) > 0 || st.has(a))) need[a] = (need[a] || 0) + qq * n.runs;
       const prep = Object.entries(need).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
       // buildings (or some of their copies) with nothing to do in the phase; animals not fed
-      const usedM = {}; for (const n of nodes) if (n.kind === 'building') usedM[n.u] = (usedM[n.u] || 0) + (FLEX.has(n.u) ? 0 : n.mach);
-      const flexOn = new Set(nodes.filter(n => n.kind === 'building' && FLEX.has(n.u)).map(n => n.u));
-      return { nodes, profit, supply, prep, usedM, flexOn };
+      const usedM = {}, flexOn = new Set();
+      V.forEach((v, i) => { if (v.kind !== 'building' || v.Z || runsOf(v, i, p) < 1e-6) return;
+        if (FLEX.has(v.u)) flexOn.add(v.u); else usedM[v.u] = (usedM[v.u] || 0) + Math.round((v.S ? x(`ys${p}_${i}`) : 0) + x(`yx${p}_${i}`)); });
+      const notFed = V.filter((v, i) => v.kind === 'animal' && x(`a${p}_${i}`) < 1e-6).map(v => ({ u: v.u, k: v.k })).concat(longA.map(a => ({ u: a.u, k: a.k, long: true })));
+      return { nodes, profit, supply, prep, usedM, flexOn, notFed };
     });
     // extra production (per return)
-    const extra = [];
-    V.forEach((v, i) => { if (!v.Z) return; const r = x(`z${i}`); if (r < 0.02) return; const it = I[v.k], flex = FLEX.has(v.u), m = flex ? machOf(Q, v.u, L) : Math.round(x(`yz${i}`));
-      const node = { k: v.k, u: v.u, kind: 'building', runs: r, sell: r, cnt: machOf(Q, v.u, L), mach: m, slots: slotsOf(Q, v.u), v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, null),
-        extra: true, pv: r * (I[v.k].y * val(v.k, L) - extCost(v.k) - newsCostZ(v.k)) };
-      if (!flex && it.t <= T && node.slots * it.t < T - 1e-9 && r >= m * node.slots - 1e-6) node.qEnd = node.slots * it.t;
-      if (it.t > T) node.every = every(it.t);
-      extra.push(node); });
-    const extraProfit = extra.reduce((s, n) => s + n.pv, 0);
+    const extra = []; let extraProfit = 0; const zM = {}, zFlex = new Set();
+    V.forEach((v, i) => { if (!v.Z) return; const real = x(`z${i}`); if (real < 1e-6) return; extraProfit += real * perRunProfit(v.k, L);
+      if (FLEX.has(v.u)) zFlex.add(v.u); else zM[v.u] = (zM[v.u] || 0) + Math.round(x(`yz${i}`));
+      const r = shownRuns(v, i, 0); if (r >= 0.02) extra.push(node(v, i, r, null)); });
     const xneed = {}; for (const n of extra) for (const [a, qq] of I[n.k].ing) if (a in I) xneed[a] = (xneed[a] || 0) + qq * n.runs;
     const extraPrep = Object.entries(xneed).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n }));
-    const zM = {}; for (const n of extra) if (!FLEX.has(n.u)) zM[n.u] = (zM[n.u] || 0) + n.mach;
-    const zFlex = new Set(extra.filter(n => FLEX.has(n.u)).map(n => n.u));
     for (const P of ph) {
       P.unused = buildings(L).map(({ u }) => { const m = machOf(Q, u, L); if (m <= 0) return null;
         if (FLEX.has(u)) return P.flexOn.has(u) || zFlex.has(u) ? null : { u, free: m, m };
         const free = m - (P.usedM[u] || 0) - (zM[u] || 0); return free > 0 ? { u, free, m } : null; }).filter(Boolean);
-      P.notFed = [];
-      V.forEach(v => { if (v.kind === 'animal' && !P.nodes.some(n => n.k === v.k)) P.notFed.push({ u: v.u, k: v.k }); });
-      for (const a of longA) P.notFed.push({ u: a.u, k: a.k, long: true });
       delete P.usedM; delete P.flexOn;
     }
-    const swap = ph[1].supply > ph[0].supply + 1e-6; if (swap) ph.reverse();
+    const swap = ph[1].supply > ph[0].supply + 1e-6; if (swap) ph.reverse();   // the phase that makes more for the line is the main phase
     // fruit trees (not limited): the minimum number, per section that uses their fruit
     const fruitUse = nodes => { const u = {}; for (const n of nodes) for (const i of n.ing) if (i.kind === 'tree') u[i.k] = (u[i.k] || 0) + n.runs * i.q; return u; };
     const treesOf = u => Object.entries(u).filter(([, n]) => n > 1e-6).map(([k, n]) => ({ k, u: I[k].src, cnt: Math.ceil(n * every(I[k].t) / I[k].y - 1e-9) }))
@@ -245,7 +251,12 @@ function makeCalc(G, highs) {
       lim.push({ u, q: slotsOf(Q, u) * Math.max(...byU[u].map(i => I[V[i].k].t)) }); }
     const tMax = lim.length ? Math.min(...lim.map(x => x.q)) : Infinity;
     const short = lim.filter(x => x.q < T - 1e-9).sort((x, y) => x.q - y.q);
-    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, extraPrep, fields: F, tMax, short, status: R.Status });
+    // everything the plan does, hidden parts included (animals, their feed): for checking, not shown
+    const work = [0, 1].map(p => V.map((v, i) => v.Z ? null : { k: v.k, u: v.u, kind: v.kind, runs: runsOf(v, i, p), mach: v.kind === 'building' && !FLEX.has(v.u) ? Math.round((v.S ? x(`ys${p}_${i}`) : 0) + x(`yx${p}_${i}`)) : null, line: v.S ? x(`s${p}_${i}`) : 0 }).filter(w => w && w.runs > 1e-9));
+    const zwork = V.map((v, i) => v.Z && x(`z${i}`) > 1e-9 ? { k: v.k, u: v.u, runs: x(`z${i}`), mach: FLEX.has(v.u) ? null : Math.round(x(`yz${i}`)) } : null).filter(Boolean);
+    if (swap) work.reverse();
+    const profit = Object.keys(pr).reduce((s, n) => s + pr[n] * x(n), 0);
+    return Object.assign(out, { phases: ph, extra, extraProfit, extraTrees, extraPrep, fields: F, tMax, short, status: R.Status, profit, work, zwork });
   }
 
   // ---------- Per hour: the chain behind a product (the buildings and fields that make its ingredients) ----------
@@ -270,7 +281,7 @@ function makeCalc(G, highs) {
     return rows;
   }
   const flex = () => [...FLEX].sort((a, b) => (a === 'Smelter') - (b === 'Smelter'));
-  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, newsQty, setNews, stackMax, newsFix, flex, buildings, SLOTS, SLOTMAX };
+  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, setNews, stackMax, newsFix, flex, buildings, SLOTS, SLOTMAX };
 }
 const API = { makeCalc, DIAMOND };
 if (typeof module !== 'undefined') module.exports = API; else root.HDCalc = API;
