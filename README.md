@@ -8,7 +8,7 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 | Tab | What it shows |
 |---|---|
 | **Recommend** | What to queue every time you come back (the countdown): a main phase and a secondary phase (what one makes is used in the next), and extra production (buildings outside the chains, the same every time). Diagram or table. |
-| **Per hour** | For each production building on its own, the product with the highest profit per hour, with the buildings and fields behind it, and what 1 building needs for 1 hour (fruit with the minimum number of its trees). Diagram or table. |
+| **Per hour** | For each production building on its own, the product with the highest profit per hour, with the buildings and fields behind it, and one list of what the farm needs per hour with every building running its best product at the same time, all its copies (fields left out: the seed comes from the harvest; fruit with the minimum number of its trees). Diagram or table. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. Cards or table. |
 | **Lookup table** | Exact lookup table, with sorting and filters. |
 

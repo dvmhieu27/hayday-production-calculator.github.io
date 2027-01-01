@@ -196,15 +196,19 @@ function bindNews(out) {
 function extraRows(nodes, rows) { const byK = new Map(rows.map(r => [r.k, r]));
   return nodes.slice().sort((a, b) => b.pv - a.pv).map(n => byK.get(n.k)).filter(Boolean); }
 
-// what 1 building needs for 1 hour of its product: its ingredients × 60 ÷ production time; fruit with the minimum
-// number of its trees (a tree gives its fruit every growing time)
-function hourPrep(roots) {
-  const S = C.S, rows = roots.filter(r => r.t > 0 && (r.ing || []).length).map(r => {
-    const chips = r.ing.map(i => { const n = i.q * 60 / r.t, tr = C.tree(i.k);
-      const more = tr ? ` <span class="q">(${T(esc(S.treeAt), { n: fmt(Math.ceil(n * tr.t / (60 * tr.y) - 1e-9)), tree: wl(tr.u, true) })})</span>` : '';
-      return chip(wl(i.k), '×' + up(n), null, more); });
-    return chipRow(roots.length > 1 ? `${S.prepH} · ${C.item(r.k)}` : S.prepH, chips); }).join('');
-  return rows ? `<div class="pinfo hprep">${rows}</div>` : '';
+// Per hour: one list for the whole farm, every building running its best product at the same time (all its copies):
+// ingredients × 60 ÷ production time; a product that needs diamonds gives way to the one without them, if any.
+// Fields are left out (the seed comes from the harvest). Fruit with the minimum number of its trees.
+function hourPrepAll(data) {
+  const S = C.S, need = {};
+  for (const x of data) { if (x.u === 'Field') continue;
+    const q = x.ps[0].dia && x.nd && x.nd.length ? x.nd[0] : x.ps[0]; if (!(q.t > 0)) continue;
+    for (const i of q.ing || []) if (i.k !== q.k) need[i.k] = (need[i.k] || 0) + i.q * 60 / q.t * (x.c || 1); }
+  const chips = Object.entries(need).filter(([, n]) => n > 1e-6).sort((a, b) => C.item(a[0]).localeCompare(C.item(b[0]), S.loc)).map(([k, n]) => { const tr = C.tree(k);
+    const more = tr ? ` <span class="q">(${T(esc(S.treeAt), { n: fmt(Math.ceil(n * tr.t / (60 * tr.y) - 1e-9)), tree: wl(tr.u, true) })})</span>` : '';
+    return chip(wl(k), '×' + up(n), null, more); });
+  const row = chipRow(S.prepH, chips);
+  return row ? `<div class="pinfo">${row}</div>` : '';
 }
 // ---------- Per hour: each building's best product with the chain of buildings behind it ----------
 function hourCard(x) {
@@ -214,10 +218,9 @@ function hourCard(x) {
   for (const r of roots) all.set(r.k, Object.assign({}, all.get(r.k) || {}, r));
   const nodes = [...all.values()];
   const card = (n, fk) => `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.root ? x.c : 0)}<div class="pcs"><div><span class="pc ${n.ndia ? 'sup' : 'pk'}" data-r="__pk">${wl(n.k)}</span>${n.y > 1 ? ` <span class="qq">×${n.y}</span>` : ''}${note(ft(n.t))}${n.root ? coin(n.v, unit) : ''}${n.dia ? note(S.dia) : ''}${n.ndia ? note(S.nodia) : ''}</div></div>${ingUl(n.ing, fk)}</div>`;
-  const info = hourPrep(roots);
-  if (nodes.length === 1) return info ? `<div class="grp">${info}<div class="comps">${card(nodes[0])}</div></div>` : card(nodes[0]);
+  if (nodes.length === 1) return card(nodes[0]);
   const gs = graphs(nodes);
-  return `<div class="grp">${info}<div class="comps">${gs.map(g => Object.keys(g.n).length > 1 ? er(g, card) : card(Object.values(g.n)[0])).join('')}</div></div>`;
+  return `<div class="grp"><div class="comps">${gs.map(g => Object.keys(g.n).length > 1 ? er(g, card) : card(Object.values(g.n)[0])).join('')}</div></div>`;
 }
 
 // ---------- arrows and automatic layout (skyline packing) ----------
@@ -307,7 +310,8 @@ function search() {
   const out = $('out');
   const units = [...new Set(out.querySelectorAll('.chains>*,.low>*,.tbls>*,.idl>li'))];
   let bar = out.querySelector('.mf');
-  if (!bar) { bar = document.createElement('div'); bar.className = 'mf'; const lg = out.querySelector('.rtop') || out.querySelector('.total') || out.querySelector('.legend'); lg ? lg.after(bar) : out.prepend(bar); }
+  if (!bar) { bar = document.createElement('div'); bar.className = 'mf'; const top = [...out.querySelectorAll(':scope>.legend,:scope>.nset,:scope>.nlow,:scope>.pinfo')].pop();   // after the description, the newspaper and the list to prepare
+    const lg = out.querySelector('.rtop') || out.querySelector('.total') || top; lg ? lg.after(bar) : out.prepend(bar); }
   bar.innerHTML = `<label class="q" for="msq">${C.S.search}</label><input id="msq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(C.S.searchPh)}" value="${esc(MQ)}"><span class="q" id="mfn"></span>`;
   const nameEls = u => u.querySelectorAll('.mch,.pc,.in,.fkc,b');
   const apply = () => {
@@ -403,7 +407,7 @@ function render(ctx, data) {
         mountTable(host, k === 'x' ? extraRows(data.extra, rows) : phaseRows(data.phases[+k].nodes, rows), { key: 'ph' + k }); }
       return; }
   } else {
-    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
+    if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + hourPrepAll(data) + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
     else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
     bindNews(out);
