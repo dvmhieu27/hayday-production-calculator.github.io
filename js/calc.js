@@ -137,17 +137,21 @@ function makeCalc(G, highs) {
       for (let more = true; more;) { more = false;
         for (const v of V) if (v.kind === 'building' && !v.Z && !lineOnly.has(v.k) && I[v.k].ing.every(([a]) => steady(a))) { v.Z = true; zk.add(v.k); more = true; } }
       V.forEach(v => { if (v.kind === 'building') { v.S = !v.Z; v.X = false; } }); };   // the line: made into stock, used by the line or sold
-    let st, sid, names, ints, ub, rows, obj, pr, tm, fed, yOf, R, x;
+    let st, sid, names, ints, ub, rows, obj, pr, tm, fed, yOf, bal, R, x;
     const solve = () => {
       // kept in stock: crops, animal goods, products for the line, extra production, newspaper items that are used
       st = new Set([...V.filter(v => v.kind !== 'building' || v.S || v.Z).map(v => v.k), ...[...usedBy].filter(inNews)]);
       const SID = new Map([...st].map((k, j) => [k, j])); sid = k => SID.get(k);
       names = []; ints = []; ub = {}; rows = []; obj = {}; pr = {}; tm = {}; fed = {}; yOf = {};
       const has = new Set(), add = (n, u, int) => { names.push(n); has.add(n); if (u != null) ub[n] = u; if (int) ints.push(n); };
+      // a machine (not the Feed Mill or Smelter) gets one product each return: at most its slots of it, and no more than keeps
+      // it busy until the next return plus one product running past it (what runs past is taken from the next phase, and
+      // over the cycle a machine works at most 2T: a product longer than T simply runs on, no machine waits for the player)
+      const machRows = (r, y, v) => { const t = w(v.k); rows.push({ a: { [r]: 1, [y]: -slotsOf(Q, v.u) }, s: '<=', b: 0 }, { a: { [r]: t, [y]: -(T + t) }, s: '<=', b: 0 }); };
       const plus = (o, n, q) => { if (q) o[n] = (o[n] || 0) + q; };
       // extra production: one run count for both phases
       V.forEach((v, i) => { if (!v.Z) return; add(`z${i}`);
-        if (!FLEX.has(v.u)) { add(`yz${i}`, machOf(Q, v.u, L), true); yOf[`z${i}`] = `yz${i}`; rows.push({ a: { [`z${i}`]: 1, [`yz${i}`]: -cap(v) }, s: '<=', b: 0 }); }
+        if (!FLEX.has(v.u)) { add(`yz${i}`, machOf(Q, v.u, L), true); yOf[`z${i}`] = `yz${i}`; machRows(`z${i}`, `yz${i}`, v); }
         plus(pr, `z${i}`, -2 * extCost(v.k)); plus(tm, `z${i}`, 2 * w(v.k)); plus(obj, `z${i}`, Z_EPS); });
       for (let p = 0; p < 2; p++) {
         V.forEach((v, i) => {
@@ -157,9 +161,7 @@ function makeCalc(G, highs) {
             rows.push({ a: { [`a${p}_${i}`]: 1, [fa]: -v.n / every(I[v.k].t) }, s: '=', b: 0 }); return; }
           if (v.Z) return;
           for (const md of ['s', 'x']) { if (!v[md.toUpperCase()]) continue; const r = `${md}${p}_${i}`; add(r);
-            // machines: a product up to T takes them for one phase (y…), a longer one for the whole cycle (yl…)
-            if (!FLEX.has(v.u)) { const y = long(v) ? `yl${md}${i}` : `y${r}`; if (!has.has(y)) add(y, machOf(Q, v.u, L), true); yOf[r] = y;
-              rows.push({ a: { [r]: 1, [y]: -cap(v) }, s: '<=', b: 0 }); }
+            if (!FLEX.has(v.u)) { const y = `y${r}`; add(y, machOf(Q, v.u, L), true); yOf[r] = y; machRows(r, y, v); }
             plus(pr, r, (md === 'x' ? I[v.k].y * val(v.k, L) : 0) - extCost(v.k)); plus(tm, r, w(v.k)); } });
         // buildings: one product per building (Feed Mill / Smelter: slots and time shared), extra production included
         for (const u in byU) { const ids = byU[u], kind = V[ids[0]].kind;
@@ -168,9 +170,10 @@ function makeCalc(G, highs) {
             if (FLEX.has(u)) { rows.push({ a: Object.fromEntries(rs.map(([r]) => [r, 1])), s: '<=', b: m * slotsOf(Q, u) });          // queue slots
               rows.push({ a: Object.fromEntries(rs.map(([r, i]) => [r, w(V[i].k)])), s: '<=', b: m * T });                            // time
               for (const [r, i] of rs) rows.push({ a: { [r]: 1 }, s: '<=', b: m * cap(V[i]) }); }                                    // long products
-            else { const ys = new Set(rs.map(([r]) => yOf[r]));
-              for (const i of ids) for (const md of ['s', 'x']) if (has.has(`yl${md}${i}`)) ys.add(`yl${md}${i}`);                  // busy in both phases
-              rows.push({ a: Object.fromEntries([...ys].map(y => [y, 1])), s: '<=', b: m }); } }                                   // one product per building
+            else { rows.push({ a: Object.fromEntries(rs.map(([r]) => [yOf[r], 1])), s: '<=', b: m });                              // one product per machine and phase
+              if (p === 1) { const a = {}; for (const i of ids) { for (const q0 of [0, 1]) if (has.has(`s${q0}_${i}`)) plus(a, `s${q0}_${i}`, w(V[i].k));
+                  if (has.has(`z${i}`)) plus(a, `z${i}`, 2 * w(V[i].k)); }
+                rows.push({ a, s: '<=', b: 2 * m * T }); } } }                                                                     // its time over the cycle
           else if (kind === 'crop') { const a = {}; for (const i of ids) for (let q0 = 0; q0 < 2; q0++) plus(a, `h${q0}_${i}`, busy(V[i].ev, (p - q0 + 2) % 2));
             rows.push({ a, s: '<=', b: F }); } }   // fields taken in this phase: sown now or at an earlier return, not harvested yet
         // stock: what a phase queues must be in stock when it starts; what it makes is there for the next phase
@@ -193,23 +196,31 @@ function makeCalc(G, highs) {
       }
       // the fields of each crop are split evenly between the 2 phases where the profit allows it (d…: how far apart the
       // phases are), so every phase sows for the line and for the animals instead of one phase doing all of one
-      const bal = {}; V.forEach((v, i) => { if (v.kind !== 'crop') return; const d = `d${i}`; add(d); bal[d] = 1;
-        rows.push({ a: { [d]: 1, [`h0_${i}`]: -1, [`h1_${i}`]: 1 }, s: '>=', b: 0 }, { a: { [d]: 1, [`h0_${i}`]: 1, [`h1_${i}`]: -1 }, s: '>=', b: 0 }); });
+      // (the runs of a building's product too, with less weight: a queue spread over both returns rather than piled on one)
+      bal = {}; V.forEach((v, i) => { const r = v.kind === 'crop' ? 'h' : v.kind === 'building' && !v.Z ? 's' : null; if (!r) return;
+        const d = `d${i}`; add(d); bal[d] = r === 'h' ? BAL_W : BAL_W / 10;
+        rows.push({ a: { [d]: 1, [`${r}0_${i}`]: -1, [`${r}1_${i}`]: 1 }, s: '>=', b: 0 }, { a: { [d]: 1, [`${r}0_${i}`]: 1, [`${r}1_${i}`]: -1 }, s: '>=', b: 0 }); });
       // step 1: the most animals fed, then the highest profit; step 2: with that, fields split evenly first, then the least building time
       const opt = { presolve: 'on', mip_rel_gap: 1e-7, time_limit: 60 };
       const o1 = {}; for (const n in pr) plus(o1, n, pr[n]); for (const n in fed) plus(o1, n, FEED_W * fed[n]); for (const n in obj) plus(o1, n, obj[n]);
       const r1 = highs.solve(milpText(names, ints, ub, rows, o1), opt);
       if (!/Optimal|Time limit/.test(r1.Status)) throw new Error('MILP ' + r1.Status);
+      R = r1; x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
+    };
+    // step 2 (once the extra production is settled): with the animals fed and the profit of step 1 kept, fields and runs
+    // split evenly, then the least building time; a step 2 stopped by its time limit without a plan keeps step 1's
+    const refine = () => {
+      const plus = (o, n, q) => { if (q) o[n] = (o[n] || 0) + q; }, r1 = R;
       const v1 = n => { const c = r1.Columns[n]; return c ? c.Primal : 0; };
       const fedN = Object.keys(fed).reduce((s, n) => s + v1(n), 0), prof1 = Object.keys(pr).reduce((s, n) => s + pr[n] * v1(n), 0);
       rows.push({ a: fed, s: '>=', b: fedN - 1e-6 });
       rows.push({ a: pr, s: '>=', b: prof1 - Math.abs(prof1) * 1e-7 - 1e-4 });
       // (a machine count is only bounded from below by its runs: without a cost the solver may keep idle machines; each one
       //  kept costs a little, so machines with nothing to do stay free)
-      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]); for (const n of ints) if (/^y/.test(n)) plus(o2, n, Y_EPS); for (const n in bal) plus(o2, n, BAL_W);
-      const res = highs.solve(milpText(names, ints, ub, rows, o2, 'Minimize'), opt);
-      R = /Optimal|Time limit/.test(res.Status) ? res : r1;
-      x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
+      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]); for (const n of ints) if (/^y/.test(n)) plus(o2, n, Y_EPS); for (const n in bal) plus(o2, n, bal[n]);
+      const res = highs.solve(milpText(names, ints, ub, rows, o2, 'Minimize'), { presolve: 'on', mip_rel_gap: 1e-4, time_limit: 20 });
+      const ok = /Optimal|Time limit/.test(res.Status) && names.every(n => res.Columns[n] && Number.isFinite(res.Columns[n].Primal));
+      if (ok) R = res;
     };
     const lineRuns = (v, i) => [0, 1].reduce((s, p) => s + x(`s${p}_${i}`) + x(`x${p}_${i}`), 0);
     for (let round = 0; ; round++) {
@@ -218,12 +229,12 @@ function makeCalc(G, highs) {
       if (!feeds.length || round >= 8) break;
       for (const v of feeds) lineOnly.add(v.k);
     }
+    refine();
 
     // ---------- results ----------
     // machines a product takes in phase p (a product longer than T: the machines kept for it, busy in both phases); only
     // products with runs count
-    const machRun = (v, i, p) => ['s', 'x'].reduce((n, md) => { const r = `${md}${p}_${i}`, y = yOf[r]; if (!y) return n;
-      const runs = y.startsWith('yl') ? x(`${md}0_${i}`) + x(`${md}1_${i}`) : x(r); return n + (runs > 1e-6 ? Math.round(x(y)) : 0); }, 0);
+    const machRun = (v, i, p) => ['s', 'x'].reduce((n, md) => { const r = `${md}${p}_${i}`, y = yOf[r]; return n + (y && x(r) > 1e-6 ? Math.round(x(y)) : 0); }, 0);
     const runsOf = (v, i, p) => v.kind === 'crop' ? x(`h${p}_${i}`) : v.kind === 'animal' ? x(`a${p}_${i}`) : v.Z ? x(`z${i}`) : x(`s${p}_${i}`) + x(`x${p}_${i}`);
     const cyc = f => f(0) + f(1);
     // feeding the animals is not shown: the feed the animals eat, and the fields behind it, are taken out of what is
@@ -264,12 +275,16 @@ function makeCalc(G, highs) {
       const usedM = {}, flexOn = new Set();
       V.forEach((v, i) => { if (v.kind !== 'building' || v.Z) return;
         if (FLEX.has(v.u)) { if (runsOf(v, i, p) > 1e-6) flexOn.add(v.u); return; }
-        if (long(v)) return;   // counted below, in both phases
         usedM[v.u] = (usedM[v.u] || 0) + machRun(v, i, p); });
       const notFed = V.filter((v, i) => v.kind === 'animal' && x(`a${p}_${i}`) < 1e-6).map(v => ({ u: v.u, k: v.k }));
       return { nodes, profit, supply, usedM, flexOn, notFed };
     });
-    V.forEach((v, i) => { if (long(v) && !v.Z) for (const P of ph) P.usedM[v.u] = (P.usedM[v.u] || 0) + machRun(v, i, 0); });   // long products: busy in both phases
+    // a machine running a product longer than T is still busy with it in the other phase
+    // (and one whose queue from the other phase runs past the return: more than T of work for its machines)
+    const longM = {}; V.forEach((v, i) => { if (long(v) && !v.Z) longM[v.u] = (longM[v.u] || 0) + Math.max(machRun(v, i, 0), machRun(v, i, 1)); });
+    for (const P of ph) for (const u in longM) P.usedM[u] = Math.max(P.usedM[u] || 0, longM[u]);
+    V.forEach((v, i) => { if (v.kind !== 'building' || v.Z || FLEX.has(v.u)) return;
+      for (const p of [0, 1]) { const m = machRun(v, i, p); if (m && x(`s${p}_${i}`) * w(v.k) > m * T + 1e-6) ph[1 - p].usedM[v.u] = Math.max(ph[1 - p].usedM[v.u] || 0, m); } });
     // extra production (per return)
     const extra = []; let extraProfit = 0; const zM = {}, zFlex = new Set();
     V.forEach((v, i) => { if (!v.Z) return; const real = x(`z${i}`); if (real < 1e-6) return; extraProfit += real * perRunProfit(v.k, L);
