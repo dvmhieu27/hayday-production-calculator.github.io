@@ -237,9 +237,16 @@ function arrows() {
       const x1 = p.r + 5, xm = p.cr + 18 + (ln % 6) * 9, x2 = q.l - 5;
       // one group per arrow: a wide invisible stroke catches the mouse, the arrow lights up on hover
       const d0 = `M${x1} ${p.y}H${xm}V${q.y}H${x2 - 6}`;
-      return `<g class="ar"><path class="hit" d="${d0}"/><circle cx="${x1}" cy="${p.y}" r="2.5"/><path class="ln" d="${d0}"/><path class="hd" d="M${x2 - 7} ${q.y - 4.5}L${x2} ${q.y}L${x2 - 7} ${q.y + 4.5}Z"/></g>`; }).join('');
-    // the arrow under the mouse is drawn last, so it stays on top of the others
-    for (const g of sv.querySelectorAll('.ar')) g.addEventListener('mouseenter', () => sv.appendChild(g));
+      return `<g class="ar" data-a="${esc(a)}" data-b="${esc(b)}" data-n="${esc(n)}"><path class="hit" d="${d0}"/><circle cx="${x1}" cy="${p.y}" r="2.5"/><path class="ln" d="${d0}"/><path class="hd" d="M${x2 - 7} ${q.y - 4.5}L${x2} ${q.y}L${x2 - 7} ${q.y + 4.5}Z"/></g>`; }).join('');
+    // hover: an arrow lights up with the product it starts from and the ingredient it goes to; a card lights up every
+    // arrow that starts or ends at it. Lit arrows are drawn last, so they stay on top of the others.
+    const end = (id, r) => d.querySelector(`[data-id="${CSS.escape(id)}"] [data-r="${CSS.escape(r)}"]`);
+    const lit = gs => { for (const g of gs) { g.classList.add('lit'); sv.appendChild(g); for (const e of [end(g.dataset.a, '__pk'), end(g.dataset.b, g.dataset.n)]) if (e) e.classList.add('lit'); } };
+    const off = () => { for (const e of d.querySelectorAll('.lit')) e.classList.remove('lit'); };
+    for (const g of sv.querySelectorAll('.ar')) { g.addEventListener('mouseenter', () => { off(); lit([g]); }); g.addEventListener('mouseleave', off); }
+    for (const t of d.querySelectorAll('.tb[data-id]')) { const id = t.dataset.id;
+      t.addEventListener('mouseenter', () => { off(); lit([...sv.querySelectorAll('.ar')].filter(g => g.dataset.a === id || g.dataset.b === id)); });
+      t.addEventListener('mouseleave', off); }
   }
 }
 const GX = 80, GY = 44;

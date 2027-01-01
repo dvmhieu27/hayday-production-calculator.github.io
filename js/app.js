@@ -72,7 +72,7 @@ async function setLang(code) {
 // ---- Recommend: time until the player comes back, T minutes (kept in the browser) ----
 let RV = (() => { try { return localStorage.getItem('hdpc_rview') === 't' ? 't' : 'd'; } catch (e) { return 'd'; } })();   // Recommend / Per hour / Per run: diagram (cards) or table
 let PH = { T: 240 };
-try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && v.T > RESERVE) PH = { T: +v.T }; } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem('hdpc_phase') || 'null'); if (v && +v.T > 0) PH = { T: +v.T }; } catch (e) {}
 const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(PH)); } catch (e) {} };
 // Recommend: queue slots of 1 building (s) and number of buildings used (m) per production building; only changed values are kept
 let QS = (() => { try { const v = JSON.parse(localStorage.getItem('hdpc_queue') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();

@@ -140,8 +140,9 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .er svg .ar circle,.er svg .ar .hd{fill:currentColor}
 .er svg .ar .ln{fill:none;stroke:currentColor;stroke-width:1.5}
 .er svg .ar .hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:default}
-.er svg .ar:hover{color:var(--acc)}
-.er svg .ar:hover .ln{stroke-width:2.6}
+.er svg .ar:hover,.er svg .ar.lit{color:var(--acc)}
+.er svg .ar:hover .ln,.er svg .ar.lit .ln{stroke-width:2.6}
+.er [data-r].lit{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
 .tbls{display:flex;flex-wrap:wrap;gap:30px 56px;align-items:flex-start}
 .tb{font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
 .th{font-weight:700;font-size:15px}
