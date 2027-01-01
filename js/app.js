@@ -111,11 +111,11 @@ const savePH = () => { try { localStorage.setItem('hdpc_phase', JSON.stringify(P
 let QS = (() => { try { const v = JSON.parse(localStorage.getItem('hdpc_queue') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
 let QOPEN = (() => { try { return localStorage.getItem('hdpc_qopen') === '1'; } catch (e) { return false; } })();
 const queueOf = u => { const n = G.count(u, L); if (!(n > 0)) return null; const q = QS[u] || {};
-  const s = Number.isFinite(+q.s) && q.s != null ? Math.max(1, Math.min(calc.SLOTMAX, Math.round(+q.s))) : calc.SLOTS;
+  const s = Number.isFinite(+q.s) && q.s != null ? Math.max(1, Math.min(calc.slotMax(u), Math.round(+q.s))) : calc.SLOTS;
   const m = Number.isFinite(+q.m) && q.m != null ? Math.max(0, Math.min(n, Math.round(+q.m))) : n;
   return { s, m, n }; };
 const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(u, L);
-  if (f === 's') { v = Math.max(1, Math.min(calc.SLOTMAX, Math.round(v))); if (v === calc.SLOTS) delete q.s; else q.s = v; }
+  if (f === 's') { v = Math.max(1, Math.min(calc.slotMax(u), Math.round(v))); if (v === calc.SLOTS) delete q.s; else q.s = v; }
   else { v = Math.max(0, Math.min(n, Math.round(v))); if (v >= n) delete q.m; else q.m = v; }   // the default is all buildings of the level
   if (Object.keys(q).length) QS[u] = q; else delete QS[u];
   try { localStorage.setItem('hdpc_queue', JSON.stringify(QS)); } catch (e) {}
@@ -133,7 +133,7 @@ $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
 const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, newsP: k => calc.newsPrice(k, L), itemPrice: k => G.I[k] ? Math.round(G.I[k].price * 100) / 100 : 0, newsLevel: G.newsLevel, news: NEWS, setNews, stackMax: calc.stackMax, allItems: () => Object.keys(G.I).filter(k => !G.I[k].nosell && G.I[k].price > 0 && G.I[k].level <= (L || G.maxL)),
   itemKind: k => G.I[k] ? G.I[k].kind : null, tree: k => G.I[k] && G.I[k].kind === 'tree' ? { u: G.I[k].src, t: G.I[k].t, y: G.I[k].y } : null, single, flex: calc.flex(),
-  queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
+  queue: queueOf, setQueue, slotMax: calc.slotMax, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
   lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(WAIT, true); }) : null,

@@ -71,7 +71,7 @@ const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i =
 // queue slots (for all buildings of a kind: slots of 1 building × buildings) and number of buildings, kept in the browser
 function qctl(u) {
   const q = C.queue(u); if (!q) return ''; const S = C.S, m = Math.max(1, q.m), id = esc(u);
-  return `<span class="qc"><label>${esc(S.qSlot)} <input type="number" class="qi" data-u="${id}" data-f="s" min="${m}" max="${m * C.slotMax}" step="${m}" value="${q.s * m}"${q.m ? '' : ' disabled'}></label>`
+  return `<span class="qc"><label>${esc(S.qSlot)} <input type="number" class="qi" data-u="${id}" data-f="s" min="${m}" max="${m * C.slotMax(u)}" step="${m}" value="${q.s * m}"${q.m ? '' : ' disabled'}></label>`
     + `<label>${esc(S.qMach)} <input type="number" class="qi" data-u="${id}" data-f="m" min="0" max="${q.n}" step="1" value="${q.m}"></label></span>`;
 }
 function qPanel() {

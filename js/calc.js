@@ -87,9 +87,12 @@ function makeCalc(G, highs) {
   // Feed Mills (they make the animals' feed) and the Smelter (very long products): they may queue several products
   const FLEX = new Set(['Smelter']);
   for (const k in I) if (I[k].kind === 'animal') for (const [a] of I[k].ing) if ((a in I) && I[a].kind === 'building') FLEX.add(I[a].src);
-  // Q: { building: { s: queue slots of 1 building (1–11), m: number of buildings used } }, kept by the page
-  const SLOTS = 9, SLOTMAX = 11;
-  const slotsOf = (Q, u) => { const v = Q && Q[u] && Q[u].s; return Number.isFinite(+v) && v != null ? Math.max(1, Math.min(SLOTMAX, Math.round(+v))) : SLOTS; };
+  // Q: { building: { s: queue slots of 1 building (1 to slotMax), m: number of buildings used } }, kept by the page
+  // queue slots of 1 building: at most 9 bought with diamonds (Supercell support; the game data has no such number), plus the
+  // Farm Pass perk for the buildings it lists (farm_pass_perks.csv: +2), which players can take twice for the same building (13)
+  const SLOTS = 9, PERK_TIMES = 2;
+  const slotMax = u => SLOTS + PERK_TIMES * ((G.PERKSLOT || {})[u] || 0);
+  const slotsOf = (Q, u) => { const v = Q && Q[u] && Q[u].s; return Number.isFinite(+v) && v != null ? Math.max(1, Math.min(slotMax(u), Math.round(+v))) : SLOTS; };
   const machOf = (Q, u, L) => { const n = G.count(u, L), v = Q && Q[u] && Q[u].m; return v == null || !Number.isFinite(+v) ? n : Math.max(0, Math.min(n, Math.round(+v))); };
   // production buildings the player can set (queue slots, number of buildings)
   const buildings = L => Object.keys(G.PB).filter(u => G.PB[u] <= L && G.count(u, L) > 0 && !(G.SRC[u] && G.SRC[u].nosell))
@@ -313,7 +316,7 @@ function makeCalc(G, highs) {
     return rows;
   }
   const flex = () => [...FLEX].sort((a, b) => (a === 'Smelter') - (b === 'Smelter'));
-  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, setNews, stackMax, newsFix, flex, buildings, SLOTS, SLOTMAX };
+  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, setNews, stackMax, newsFix, flex, buildings, SLOTS, slotMax };
 }
 const API = { makeCalc, DIAMOND };
 if (typeof module !== 'undefined') module.exports = API; else root.HDCalc = API;

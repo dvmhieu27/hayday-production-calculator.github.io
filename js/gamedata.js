@@ -34,7 +34,7 @@ const strip = s => String(s).replace(/\u00ad/g, '').replace(/\\n/g, ' ');
 // the game files this calculator reads; goods of every production building are found through fingerprint.json
 const FIXED = ['game_config', 'exp_levels', 'languages', 'processing_buildings', 'fields', 'fruit_trees', 'fruits', 'animals', 'animal_habitats',
   'animal_goods', 'animal_feed', 'mine_goods', 'fishing_goods', 'gatherer_nest_goods', 'squirrel_nest_goods', 'mollusc_goods', 'lobsters', 'ducks',
-  'baits', 'nets', 'features'];
+  'baits', 'nets', 'features', 'farm_pass_perks'];
 
 async function listFiles(get) {
   const fp = JSON.parse(await get('fingerprint.json'));
@@ -147,7 +147,11 @@ function readGame(D) {
   // level where the newspaper opens (wheat and corn are free from it): the feature whose level-up text is the newspaper
   const news = T('features').find(r => r.LevelUpFeatureTID === 'TID_FEATURE_RSS_NEWSPAPER');
   const newsLevel = news && num(news.UnlockLevel) > 0 ? num(news.UnlockLevel) : 1;
-  return { I, PB, SRC, NONITEM, ANIMAL, TREE, FEED_MILL, maxL, maxUnlock, newsLevel, pct,
+  // Farm Pass perk "extra production slots": the buildings it can be chosen for, and the slots it adds (Param1)
+  const PERKSLOT = {};
+  for (const r of T('farm_pass_perks')) { if (r.Type !== 'ExtraProductionSlot' || (r.Enabled && !yes(r.Enabled))) continue; const n = num(r.Param1);
+    for (const x of [r, ...r._more]) if (x.Param1String && n > 0) PERKSLOT[x.Param1String] = Math.max(PERKSLOT[x.Param1String] || 0, n); }
+  return { I, PB, SRC, NONITEM, ANIMAL, TREE, FEED_MILL, maxL, maxUnlock, newsLevel, pct, PERKSLOT,
     fields: L => lvCol('MaxFields', L),
     count: (b, L) => PB[b] === undefined || PB[b] > L ? 0 : COUNTCOL[b] ? lvCol(COUNTCOL[b], L) : 1,
     animals: (a, L) => (ANIMAL[a] && ANIMAL[a].level <= L && ANIMAL[a].col) ? lvCol(ANIMAL[a].col, L) * ANIMAL[a].cap : 0 };
