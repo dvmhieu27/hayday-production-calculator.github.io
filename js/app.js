@@ -5,7 +5,6 @@ const $ = id => document.getElementById(id);
 const esc = HDView.esc;
 const HIGHS_CDN = 'https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
 const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
-const RESERVE = 5;   // minutes the calculation keeps free before the bell (time to get back into the game)
 let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
 let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
 const cache = {}, texts = {};
@@ -88,10 +87,14 @@ const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(
   if (Object.keys(q).length) QS[u] = q; else delete QS[u];
   try { localStorage.setItem('hdpc_queue', JSON.stringify(QS)); } catch (e) {}
   go(); };
+// newspaper (from the level it opens): [{ k: item, q: amount per return (null = no limit), p: price }], kept in the browser
+let NEWS = (() => { try { const v = JSON.parse(localStorage.getItem('hdpc_news') || '[]'); return Array.isArray(v) ? v.filter(e => e && G.I[e.k]) : []; } catch (e) { return []; } })();
+calc.setNews(NEWS);
+const setNews = list => { NEWS = list; calc.setNews(NEWS); try { localStorage.setItem('hdpc_news', JSON.stringify(NEWS)); } catch (e) {} go(); };
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
-const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => calc.isFree(k, L), newsLevel: G.newsLevel,
+const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, newsP: k => calc.newsPrice(k, L), itemPrice: k => G.I[k] ? Math.round(G.I[k].price * 100) / 100 : 0, newsLevel: G.newsLevel, news: NEWS, setNews, allItems: () => Object.keys(G.I).filter(k => !G.I[k].nosell && G.I[k].price > 0 && G.I[k].level <= (L || G.maxL)),
   itemKind: k => G.I[k] ? G.I[k].kind : null, single, flex: calc.flex(),
   queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
@@ -106,7 +109,8 @@ function go() {
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
   if (L != null) try { localStorage.setItem('hdpc_level', String(L)); } catch (e) {}   // remembered for the next visit
   const qkey = () => JSON.stringify(calc.buildings(L).map(({ u }) => { const q = queueOf(u); return [u, q.s, q.m]; }));
-  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}` : V + L;
+  const nkey = L >= G.newsLevel ? JSON.stringify(NEWS) : '';   // the newspaper list changes prices and supply
+  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}|${nkey}` : V + L + '|' + nkey;
   if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T, Object.fromEntries(calc.buildings(L).map(({ u }) => [u, queueOf(u)]))) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);

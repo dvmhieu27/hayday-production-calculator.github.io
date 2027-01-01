@@ -136,6 +136,12 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .er{position:relative;display:flex;gap:96px;align-items:flex-start;width:max-content}
 .col{display:flex;flex-direction:column;gap:30px;align-items:flex-start}
 .er svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
+.er svg .ar{color:var(--mute)}
+.er svg .ar circle,.er svg .ar .hd{fill:currentColor}
+.er svg .ar .ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.er svg .ar .hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:default}
+.er svg .ar:hover{color:var(--acc)}
+.er svg .ar:hover .ln{stroke-width:2.6}
 .tbls{display:flex;flex-wrap:wrap;gap:30px 56px;align-items:flex-start}
 .tb{font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
 .th{font-weight:700;font-size:15px}
@@ -277,6 +283,29 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .unused{margin:10px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
 .unused+.ptab{margin-top:16px}
 .unused .wk{color:var(--mute)}
+/* under a section title: stock to have, newspaper to buy, buildings not used, animals not fed (chips wrap into a block) */
+.pinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:13px;align-items:start}
+.pwrap>.pinfo{width:0;min-width:100%;box-sizing:border-box}
+.prow{display:contents}
+.prow .pl{color:var(--mute);padding-top:3px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px}
+.chip{display:inline-flex;align-items:baseline;gap:5px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap;line-height:1.5}
+.chip b{font-variant-numeric:tabular-nums}
+.chip[title]{border-style:dashed}
+.pinfo+.ptab{margin-top:16px}
+/* newspaper list */
+.nset .nhint{margin:8px 0 10px;max-width:760px}
+.nlist{display:flex;flex-direction:column;gap:6px}
+.nrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--mute)}
+.nrow .nname{min-width:160px;font-weight:600;color:var(--ink)}
+.nrow label{display:inline-flex;align-items:center;gap:5px}
+.nrow input{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.nrow input[type=number]{width:5.5em;text-align:right}
+.nrow .nin{width:200px}
+.nrow .nin.bad{border-color:var(--acc)}
+.nrow .pill{min-height:26px;padding:2px 10px;font-size:13px}
+.nadd{margin-top:10px;padding-top:10px}
+.nlow{margin:0 0 14px}
 /* diagram / table switch: small icons in the bottom-right corner of the screen */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}
 .fab .pill{min-height:38px;width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-width:1.5px}

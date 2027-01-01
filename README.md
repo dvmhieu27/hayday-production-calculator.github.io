@@ -7,7 +7,7 @@ Everything is calculated in the browser, from the files in `database/`. Nothing 
 
 | Tab | What it shows |
 |---|---|
-| **Recommend** | A plan in 2 phases with the same countdown (the time until you come back). In each phase every production building makes **one product** (nobody can change a queue while you are away), except the Feed Mill and the Smelter. **Main phase**: the phase that makes more ingredients for other buildings; **supplementary phase**: the other. Diagram or table. |
+| **Recommend** | What to queue every time you come back (the countdown): a main phase and a secondary phase (what one makes is used in the next), and extra production (buildings outside the chains, the same every time). Diagram or table. |
 | **Per hour** | For each production building on its own, the product with the highest profit per hour, with the buildings and fields behind it. Diagram or table. |
 | **Per run** | For each production building on its own, the product with the highest profit per run. Cards or table. |
 | **Lookup table** | Exact lookup table, with sorting and filters. |
@@ -18,45 +18,18 @@ The legend at the top of each tab states its exact formula.
 
 ## Recommend: the calculation (`js/calc.js`, `phases`)
 
-The player comes back after T minutes (the countdown). A cycle has 2 phases of T each. P = T − 5 (5 minutes to get back into the game).
+T = the time until the player comes back (the countdown). A cycle has 2 phases of T each. What a phase makes is collected when the player comes back and used in the next phase, so everything a phase queues must be in stock when it starts: the page lists it under each phase title (with what to buy in the newspaper, the buildings not used and the animals not fed).
 
-**One product per building and phase.** Nobody can change a queue while the player is away, so in each phase every production building (each copy, e.g. each of 2 Sugar Mills) makes one product. The Feed Mill(s) and the Smelter may queue several products.
+- **One product per building and phase.** Nobody can change a queue while the player is away. The Feed Mill(s) and the Smelter may queue several products.
+- **Queue:** set on the page (slots 1–11 per building, number of buildings; kept in the browser). A building finishes at most its slots of products per phase, and its queue runs past the player's return by at most one product: a product up to T, at most T ÷ time of them; a product longer than T is queued alone and the building then waits (1 every ceil(time ÷ T) returns).
+- **Animals are always fed** (products up to T; the others are listed as not fed). Their feed comes first; only the rest of the Feed Mill's and the fields' capacity is left for other products.
+- **Fields:** each field gives 1 harvest per phase, so only crops up to T.
+- **For the line or for sale:** a building makes a product either for the line (exactly what the line uses) or to sell (all of it). Crops and animal goods the line does not use are sold.
+- **Extra production:** buildings that make something to sell only from things outside the line (fruit, mine, newspaper…), the same every time the player comes back; counted twice per cycle.
+- **Newspaper** (from the level it opens, read from `features.csv`, level 7 today): the items the player is willing to buy, with the amount per return (empty = no limit) and the price, kept in the browser. Such an item also sells for that price, in every tab but the lookup table. There is no default list: wheat and corn are grown like any crop unless the player adds them.
+- Fruit trees are not limited; the minimum number is noted next to each title.
 
-**Queue slots and number of buildings** (set on the page, kept in the browser; default 9 slots per building and all buildings of the level):
-
-- A building finishes at most as many products per phase as it has queue slots (finished products wait in the slots).
-- Its queue may run past the bell by at most 1 product. A product up to T: the queue never empties before the player is back, so a building finishes at most T ÷ production time of them per phase. A product longer than T: only that 1 product is queued, and the building then waits for the player, so it finishes 1 every ceil(time ÷ P) phases.
-- If the longest product a building can make × its slots is shorter than T, its queue runs out before the player comes back: the page warns under the countdown and suggests the Per run tab.
-
-**Fields and animals:**
-
-- Each field gives 1 harvest per phase; a crop longer than P keeps its field for ceil(time ÷ P) phases.
-- Any number of animals may be fed (0 to all), by opportunity cost; an animal whose product takes longer than P gives it every ceil(time ÷ P) returns.
-- Wheat and corn come from the newspaper (free, not limited) from the level the newspaper opens (read from `features.csv`: the feature whose level-up text is `TID_FEATURE_RSS_NEWSPAPER`, level 7 today). Below that level they are grown on fields and cost their price, in every tab except the lookup table (which always uses the real price).
-- Fruit trees are not limited; the page shows the minimum number needed.
-
-Ingredients are in stock from the start of phase 1 (the line is already running; nothing is made from the start of the line).
-
-The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle of 2 phases:
-
-- **Limits:**
-  - buildings, queue slots, fields and animals (counts from `exp_levels.csv` for the level);
-  - one product per building and phase (an integer number of buildings per product);
-  - for everything made in the line, made in the 2 phases ≥ used in the 2 phases (the rest is sold).
-- **Step 1:** the highest profit per cycle = Σ runs × profit per run. Ingredients cost their max price.
-- **Step 2:** keeping that profit, the buildings as busy as possible.
-
-The phase that makes more ingredients for other buildings is the main phase. Runs can be fractional (average over many cycles).
-
-Sources that make only one thing (fruit trees, animals, bee hives…) are left out of the diagram and the table, and their ingredients carry no source note; the minimum number of each fruit tree is noted next to the phase title. Shown for each phase, as a diagram (arrows from what makes an ingredient to what uses it; fields are shown like a building) or as a table (building, product, then the lookup table's other columns without the level). Table rows are grouped by chain: a product that is sold with everything the line makes for it, ingredients first; the chain that earns the most in the phase comes first. Under each phase title: the production buildings (or copies of them) that make nothing in that phase.
-
-The page remembers the level in the browser; someone who never used it starts at the level that unlocks everything (the highest level in the game data's goods).
-
-Fixed rules:
-
-- Price = max price of a stack of 10 ÷ 10.
-- Wheat and corn count 0 coins in the chain tabs from the level the newspaper opens (they come from the newspaper for free); below that level they count their full price.
-- Diamonds, lobsters, ducks and vouchers count 0.
+The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net): step 1 the most animals fed, then the highest profit per cycle (sales − newspaper purchases − fruit, ores and other items from outside the line at their price); step 2, keeping that, the least building time. Runs are averages over many cycles, so they can be fractional. The phase that makes more for the line is the main phase.
 
 ## Updating the page files
 
