@@ -238,15 +238,16 @@ function arrows() {
       // one group per arrow: a wide invisible stroke catches the mouse, the arrow lights up on hover
       const d0 = `M${x1} ${p.y}H${xm}V${q.y}H${x2 - 6}`;
       return `<g class="ar" data-a="${esc(a)}" data-b="${esc(b)}" data-n="${esc(n)}"><path class="hit" d="${d0}"/><circle cx="${x1}" cy="${p.y}" r="2.5"/><path class="ln" d="${d0}"/><path class="hd" d="M${x2 - 7} ${q.y - 4.5}L${x2} ${q.y}L${x2 - 7} ${q.y + 4.5}Z"/></g>`; }).join('');
-    // hover: an arrow lights up with the product it starts from and the ingredient it goes to; a card lights up every
-    // arrow that starts or ends at it. Lit arrows are drawn last, so they stay on top of the others.
-    const end = (id, r) => d.querySelector(`[data-id="${CSS.escape(id)}"] [data-r="${CSS.escape(r)}"]`);
-    const lit = gs => { for (const g of gs) { g.classList.add('lit'); sv.appendChild(g); for (const e of [end(g.dataset.a, '__pk'), end(g.dataset.b, g.dataset.n)]) if (e) e.classList.add('lit'); } };
-    const off = () => { for (const e of d.querySelectorAll('.lit')) e.classList.remove('lit'); };
-    for (const g of sv.querySelectorAll('.ar')) { g.addEventListener('mouseenter', () => { off(); lit([g]); }); g.addEventListener('mouseleave', off); }
-    for (const t of d.querySelectorAll('.tb[data-id]')) { const id = t.dataset.id;
-      t.addEventListener('mouseenter', () => { off(); lit([...sv.querySelectorAll('.ar')].filter(g => g.dataset.a === id || g.dataset.b === id)); });
-      t.addEventListener('mouseleave', off); }
+    // hover an arrow, the product it starts from or an ingredient it goes to: every branch from that product lights up
+    const key = el => { if (!el || !el.closest) return null; const g = el.closest('.ar'); if (g) return g.dataset.a;
+      const r = el.closest('[data-r]'), t = r && r.closest('.tb[data-id]'); if (!t) return null;
+      if (r.dataset.r === '__pk') return t.dataset.id;
+      const g2 = [...sv.querySelectorAll('.ar')].find(x => x.dataset.b === t.dataset.id && x.dataset.n === r.dataset.r); return g2 ? g2.dataset.a : null; };
+    if (d.dataset.hov) continue; d.dataset.hov = '1';   // arrows are redrawn on every layout; the listeners are added once
+    let cur = null;
+    const show = k => { cur = k; for (const g of sv.querySelectorAll('.ar')) g.classList.toggle('lit', k != null && g.dataset.a === k); };
+    d.addEventListener('mouseover', e => { const k = key(e.target); if (k != null) show(k); });
+    d.addEventListener('mouseout', e => { if (key(e.relatedTarget) !== cur) show(null); });
   }
 }
 const GX = 80, GY = 44;
