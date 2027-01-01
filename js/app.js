@@ -8,11 +8,14 @@ const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
 let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
 let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
 const cache = {}, texts = {};
+let LT = null;   // pending recalculation (see later())
 const get = async p => { const r = await fetch('database/' + p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
 const say = t => { $('out').innerHTML = `<p class="note">${esc(t)}</p>`; };
 const labels = () => {
   document.querySelectorAll('.pill[data-v]').forEach(b => b.textContent = S[{ r: 'tR', h: 'tH', p: 'tP', b: 'tB' }[b.dataset.v]]);
   $('lvw').textContent = S.lv;
+  document.querySelector('#gd .vl').textContent = S.ver;
+  $('msq').placeholder = S.searchPh; $('msq').setAttribute('aria-label', S.search);
 };
 labels(); say(S.loading);
 
@@ -51,7 +54,7 @@ async function setLang(code) {
   $('langb').setAttribute('aria-label', S.lang + ': ' + lg.name); $('langm').setAttribute('aria-label', S.lang);
   document.querySelectorAll('#langm li').forEach(o => o.setAttribute('aria-selected', o.dataset.l === code));
   try { localStorage.setItem('hdpc_lang', code); } catch (e) {}
-  labels(); $('gd').textContent = `${S.gd}: Hay Day ${fp.version || ''}`.trim();
+  labels(); document.querySelector('#gd .vv').textContent = fp.version || '';
   HDView.resetFilters(); go();
 }
 { const LB = $('langb'), LM = $('langm'), OP = () => [...LM.querySelectorAll('li')]; let ai = 0;
@@ -101,9 +104,10 @@ const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), co
   queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
-  lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(); }) : null,
+  lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); later(go, 2000); }) : null,
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k)) });   // always the English wiki
 function go() {
+  if (LT) { clearTimeout(LT); LT = null; $('out').classList.remove('stale'); }   // a pending recalculation is done now
   for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
   if (L == null && V !== 'b') { document.title = 'Hay Day Production Calculator'; HDTimer.title(); say(S.enter); return; }
   if (document.activeElement !== $('num')) $('num').value = L;
@@ -117,7 +121,10 @@ function go() {
     catch (e) { console.error(e); say(String(e.message || e)); return; } }
   HDView.render(ctx(), cache[key]);
 }
-function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); go(); }
+// the plan takes seconds to work out: while the player is still changing the countdown (or the level, on Recommend),
+// wait until they stop before working it out again; the old plan is dimmed meanwhile
+function later(f, ms) { clearTimeout(LT); $('out').classList.add('stale'); LT = setTimeout(() => { LT = null; $('out').classList.remove('stale'); f(); }, ms); }
+function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); if (V === 'r') later(go, 800); else go(); }
 function fromHash() { const m = location.hash.match(/^#l(\d+)-(\w+)/); if (m) { L = clamp(m[1]); const v = Object.keys(VIEWS).find(k => VIEWS[k] === m[2]); if (v) V = v; } }
 $('num').addEventListener('input', e => setL(e.target.value));
 $('up').addEventListener('click', () => { setL(L == null ? 1 : L + 1); $('num').value = L; });

@@ -317,31 +317,30 @@ function layout() {
 
 // ---------- search (tabs other than the table) ----------
 let MQ = '';
+// the search box sits in the navbar and stays there: it filters the diagrams and cards (what does not match is hidden)
+// and the rows of every table (building, product or ingredient); several names, separated by commas, match any of them
+const TBODIES = [];   // the tables on the page: their redraw functions
+const terms = () => MQ.split(',').map(norm).filter(Boolean);
 function search() {
-  const out = $('out');
+  const out = $('out'), box = $('msq'); if (!box) return;
+  if (!box.dataset.on) { box.dataset.on = '1'; box.value = MQ; box.addEventListener('input', e => { MQ = e.target.value; search(); }); }
   const units = [...new Set(out.querySelectorAll('.chains>*,.low>*,.tbls>*,.idl>li'))];
-  let bar = out.querySelector('.mf');
-  if (!bar) { bar = document.createElement('div'); bar.className = 'mf'; const top = [...out.querySelectorAll(':scope>.legend,:scope>.nset,:scope>.nlow,:scope>.pinfo')].pop();   // after the description, the newspaper and the list to prepare
-    const lg = out.querySelector('.rtop') || out.querySelector('.total') || top; lg ? lg.after(bar) : out.prepend(bar); }
-  bar.innerHTML = `<label class="q" for="msq">${C.S.search}</label><input id="msq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(C.S.searchPh)}" value="${esc(MQ)}"><span class="q" id="mfn"></span>`;
   const nameEls = u => u.querySelectorAll('.mch,.pc,.in,.fkc,b');
-  const apply = () => {
-    const terms = MQ.split(',').map(norm).filter(Boolean); const hit = el => terms.some(t => norm(el.textContent).includes(t));
-    for (const u of units) { u.hidden = false; for (const t of [u, ...u.querySelectorAll('.tb')]) t.classList.remove('dim', 'hit'); for (const e of u.querySelectorAll('.hl')) e.classList.remove('hl'); }
-    $('mfn').textContent = '';
-    if (terms.length) { let n = 0;
-      for (const u of units) {
-        if (u.matches('.idl>li')) { u.hidden = !hit(u); continue; }
-        let any = false;
-        for (const t of [...(u.matches('.tb') ? [u] : []), ...u.querySelectorAll('.tb')]) { const els = [...nameEls(t)].filter(hit); els.forEach(e => e.classList.add('hl'));
-          const ok = els.length > 0; t.classList.toggle('hit', ok); t.classList.toggle('dim', !ok); any = any || ok; n += ok; }
-        u.hidden = !any; }
-      for (const p of out.querySelectorAll('p.idle')) { const ul = p.nextElementSibling; if (ul && ul.matches('.idl')) p.hidden = ![...ul.children].some(li => !li.hidden); }
-      if (!n && !units.some(u => !u.hidden)) $('mfn').textContent = C.S.mnone; }
-    layout(); };
-  $('msq').addEventListener('input', e => { MQ = e.target.value; apply(); });
-  apply();
+  const T = terms(), hit = el => T.some(t => norm(el.textContent).includes(t));
+  for (const u of units) { u.hidden = false; for (const t of [u, ...u.querySelectorAll('.tb')]) t.classList.remove('dim', 'hit'); for (const e of u.querySelectorAll('.hl')) e.classList.remove('hl'); }
+  let n = 0;
+  if (T.length) for (const u of units) {
+    if (u.matches('.idl>li')) { u.hidden = !hit(u); n += !u.hidden; continue; }
+    let any = false;
+    for (const t of [...(u.matches('.tb') ? [u] : []), ...u.querySelectorAll('.tb')]) { const els = [...nameEls(t)].filter(hit); els.forEach(e => e.classList.add('hl'));
+      const ok = els.length > 0; t.classList.toggle('hit', ok); t.classList.toggle('dim', !ok); any = any || ok; n += ok; }
+    u.hidden = !any; }
+  for (const f of TBODIES) n += f();
+  $('mfn').textContent = T.length && !n ? C.S.mnone : '';
+  if (units.length) layout();
 }
+const rowHit = r => { const T = terms(); if (!T.length) return true;
+  const names = [r.i, r.m, ...r.ingN.map(([n]) => n)].map(norm); return T.some(t => names.some(n => n.includes(t))); };
 
 // ---------- the lookup table ----------
 const TST = {};      // sort and filters of each table, kept while the page is open
@@ -368,7 +367,7 @@ function mountTable(host, rows0, opt) {
   const opts = {}; for (const [c, , t, f] of cols) { if (f !== 'sel') continue; opts[c] = [...new Set(T0.map(r => r[c]).filter(v => v != null))].sort((a, b) => String(a).localeCompare(String(b), S.loc)); }
   for (const c in st.fil) if (st.fil[c] && opts[c]) for (const v of [...st.fil[c]]) if (!opts[c].includes(v)) st.fil[c].delete(v);
   const active = c => c === 'ing' ? !!st.ing.split(',').map(norm).filter(Boolean).length : !!(st.fil[c] && st.fil[c].size);
-  const keep = r => { const toks = st.ing.split(',').map(norm).filter(Boolean);
+  const keep = r => { if (!rowHit(r)) return false; const toks = st.ing.split(',').map(norm).filter(Boolean);
     if (toks.length) { const names = r.ingN.map(([n]) => norm(n)); if (!toks.every(k => ALLING.has(k) ? names.includes(k) : names.some(n => n.includes(k)))) return false; }
     for (const [c, , , f] of cols) { if (f !== 'sel') continue; const s_ = st.fil[c]; if (s_ && s_.size && !s_.has(r[c])) return false; }
     return true; };
@@ -378,7 +377,8 @@ function mountTable(host, rows0, opt) {
     host.querySelector('tbody').innerHTML = rows.map(r => `<tr>${cols.map(([c, , t]) => `<td class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ig' : ''}">${cell(r, c)}</td>`).join('')}</tr>`).join('');
     const cnt = host.querySelector('.cnt'); if (cnt) cnt.textContent = `${rows.length} / ${T0.length} ${S.items}`;
     for (const th of host.querySelectorAll('th[data-c]')) { const c = th.dataset.c, on = !!so && c === so[0]; th.classList.toggle('on', on); const i = th.querySelector('i'); if (i) i.textContent = on ? (so[1] < 0 ? ' ▼' : ' ▲') : ''; }
-    for (const b of host.querySelectorAll('.fb')) b.classList.toggle('act', active(b.dataset.f)); };
+    for (const b of host.querySelectorAll('.fb')) b.classList.toggle('act', active(b.dataset.f)); return rows.length; };
+  if (!opt.measure) TBODIES.push(() => host.isConnected ? body() : 0);
   for (const th of host.querySelectorAll('th[data-c]')) th.addEventListener('click', () => { const c = th.dataset.c;
     st.sort = st.sort && st.sort[0] === c ? (opt.lookup || st.sort[1] < 0 ? [c, -st.sort[1]] : null) : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
   const P = popup();
@@ -419,8 +419,8 @@ function syncCols(host) {
 
 // ---------- entry ----------
 function render(ctx, data) {
-  C = ctx; LAST = [ctx, data]; const out = $('out');
-  if (ctx.view === 'b') { out.innerHTML = `<p class="legend">${ctx.S.legendT}</p><div id="lt"></div>`; mountTable($('lt'), data, { key: 'lookup', level: true, lookup: true }); return; }
+  C = ctx; LAST = [ctx, data]; const out = $('out'); TBODIES.length = 0;
+  if (ctx.view === 'b') { out.innerHTML = `<p class="legend">${ctx.S.legendT}</p><div id="lt"></div>`; mountTable($('lt'), data, { key: 'lookup', level: true, lookup: true }); search(); return; }
   if (ctx.view === 'r') {
     out.innerHTML = renderRec(data);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
@@ -433,18 +433,18 @@ function render(ctx, data) {
     if (ctx.recView === 't' && !data.bad) { const rows = ctx.lookup();
       for (const host of out.querySelectorAll('.ptab')) { const k = host.dataset.ph;
         mountTable(host, k === 'x' ? extraRows(data.extra, rows) : phaseRows(data.phases[+k].nodes, rows), { key: 'ph' + k }); }
-      return; }
+      search(); return; }
   } else {
     if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + hourPrepAll(data) + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
     else out.innerHTML = renderBest(data, ctx.S.legendP, ctx.S.perrun);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));
     bindNews(out);
     const host = out.querySelector('.ptab');
-    if (host) { mountTable(host, bestRows(data, ctx.lookup(), ctx.view === 'h' ? 'xh' : 'xl'), { key: 'best' + ctx.view }); return; }
+    if (host) { mountTable(host, bestRows(data, ctx.lookup(), ctx.view === 'h' ? 'xh' : 'xl'), { key: 'best' + ctx.view }); search(); return; }
   }
   search(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
 }
-function resetFilters() { MQ = ''; for (const k in TST) delete TST[k]; }
+function resetFilters() { MQ = ''; const b = $('msq'); if (b) b.value = ''; for (const k in TST) delete TST[k]; }
 let LT, LAST = null, LW = innerWidth; addEventListener('resize', () => { clearTimeout(LT); LT = setTimeout(() => { if (!LAST || LAST[0].view === 'b' || innerWidth === LW) return; LW = innerWidth; render(LAST[0], LAST[1]); }, 150); });
 root.HDView = { render, resetFilters, esc };
 })(window);

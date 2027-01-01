@@ -83,7 +83,7 @@ function draw() {
   const read = () => { const v = id => Math.max(0, Math.min(+$('dg_' + id).dataset.max, parseInt($('dg_' + id).value, 10) || 0)); return v('h') * 60 + v('m') + v('s') / 60; };
   const commit = (mins, later) => { mins = Math.max(0, Math.min(99 * 60 + 59 + 59 / 60, mins));
     const [a, b, c] = parts(mins * 60000); $('dg_h').value = pad(a); $('dg_m').value = pad(b); $('dg_s').value = pad(c);
-    clearTimeout(pend); pend = setTimeout(() => { if (Math.abs(mins - PH.T) > 1e-9) onSet({ T: mins }); }, later ? 700 : 0); };
+    if (Math.abs(mins - PH.T) > 1e-9) onSet({ T: mins }); };   // the page waits until the player stops changing it
   const unit = { h: 60, m: 1, s: 1 / 60 };
   for (const b of el.querySelectorAll('.sb')) b.addEventListener('click', () => commit(read() + unit[b.dataset.s] * +b.dataset.d, true));
   for (const sg of el.querySelectorAll('.seg')) sg.addEventListener('wheel', e => { e.preventDefault(); const id = sg.querySelector('.dg').id.slice(3); commit(read() + unit[id] * (e.deltaY < 0 ? 1 : -1), true); }, { passive: false });

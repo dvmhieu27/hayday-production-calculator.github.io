@@ -268,11 +268,20 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 /* navbar: title (game data beside it) on the left, tabs and language on the right; at the top of the page (not sticky) */
 .nav{background:var(--panel);border-bottom:1px solid var(--line)}
 .navin{max-width:1760px;margin:0 auto;padding:0 24px;min-height:54px;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 28px}
-.nl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;align-self:center;padding:8px 0}
+.nl{display:flex;flex-wrap:nowrap;align-items:center;gap:2px 12px;align-self:center;padding:8px 0}
 .nav h1{font-size:21px;line-height:1.2;margin:0}
 .nav h1 .numf input{border-bottom-width:2px}
 .nav h1 .stp button{font-size:.42em}
-.nav #gd{font-size:12px;color:var(--mute);white-space:nowrap}
+.nav .ver{display:flex;flex-direction:column;justify-content:center;align-self:center;line-height:1.15;white-space:nowrap;margin-right:6px}
+.nav .ver .vl{font-size:10px;color:var(--mute);text-transform:lowercase}
+.nav .ver .vv{font-size:12px;font-weight:600;color:var(--ink)}
+/* search, in the middle of the navbar */
+.nc{flex:1 1 220px;max-width:440px;align-self:center;display:flex;align-items:center;gap:8px;margin:0 auto}
+.nc input{flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.nc input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.nc .q{font-size:12px;white-space:nowrap}
+/* waiting for the player to finish changing the countdown or the level: the old plan is dimmed */
+#out.stale .rtop,#out.stale .chains,#out.stale .pwrap,#out.stale h2.phh,#out.stale .pinfo{opacity:.4;transition:opacity .2s}
 .nr{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 18px}
 .nav .bar{display:flex;align-items:stretch;gap:2px;margin:0}
 .nav .bar .pill{min-height:0;height:auto;padding:0 14px;font-size:14px;font-weight:600;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mute)}
@@ -321,3 +330,14 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .rhead .tmr .clock{grid-column:1;grid-row:2}
 .rhead .tmr .tside{grid-column:2;grid-row:2/span 2;align-self:center}
 .rhead .tmr .tst{grid-column:1;grid-row:3;min-height:17px;font-size:12px;line-height:17px;text-align:center}
+
+/* smaller countdown */
+.rhead .tmr{padding:6px 14px 6px;gap:2px 16px}
+.rhead .tmr .tlab{font-size:10px;margin:0}
+.rhead .tmr .seg,.rhead .tmr .dg{width:42px}
+.rhead .tmr .dg{font-size:26px;line-height:1.1}
+.rhead .tmr .colon{font-size:22px;margin-top:-8px}
+.rhead .tmr .sb{width:30px;height:14px;font-size:9px;line-height:14px}
+.rhead .tmr .ul{font-size:10px;line-height:1.1}
+.rhead .tmr .tst{min-height:14px;font-size:11px;line-height:14px}
+.rhead .tmr .tbt .pill{min-height:28px;padding-top:2px;padding-bottom:2px;font-size:13px;min-width:130px}
