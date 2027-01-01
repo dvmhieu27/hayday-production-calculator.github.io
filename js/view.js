@@ -245,7 +245,10 @@ function arrows() {
       const g2 = [...sv.querySelectorAll('.ar')].find(x => x.dataset.b === t.dataset.id && x.dataset.n === r.dataset.r); return g2 ? g2.dataset.a : null; };
     if (d.dataset.hov) continue; d.dataset.hov = '1';   // arrows are redrawn on every layout; the listeners are added once
     let cur = null;
-    const show = k => { cur = k; for (const g of sv.querySelectorAll('.ar')) g.classList.toggle('lit', k != null && g.dataset.a === k); };
+    const end = (id, r) => d.querySelector(`.tb[data-id="${CSS.escape(id)}"] [data-r="${CSS.escape(r)}"]`);
+    const show = k => { cur = k; for (const e of d.querySelectorAll('[data-r].lit')) e.classList.remove('lit');
+      for (const g of sv.querySelectorAll('.ar')) { const on = k != null && g.dataset.a === k; g.classList.toggle('lit', on);
+        if (on) for (const e of [end(g.dataset.a, '__pk'), end(g.dataset.b, g.dataset.n)]) if (e) e.classList.add('lit'); } };
     d.addEventListener('mouseover', e => { const k = key(e.target); if (k != null) show(k); });
     d.addEventListener('mouseout', e => { if (key(e.relatedTarget) !== cur) show(null); });
   }
@@ -355,9 +358,9 @@ function popup() {
 }
 // host: element; rows0: calc table rows; opt: { key, level (show level column and keep rows ≤ L), order (default row order) }
 function mountTable(host, rows0, opt) {
-  const S = C.S, L = C.L, st = TST[opt.key] || (TST[opt.key] = { sort: opt.level ? ['lv', 1] : null, fil: {}, ing: '' });
-  const T0 = rows0.filter(r => !opt.level || L == null || r.lv <= L).map((r, i) => Object.assign({}, r, { i: C.item(r.k), m: C.src(r.u), ingN: r.ing.map(x => [C.item(x.k), x.q, x.k]), _o: i }));
-  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]].filter(c => opt.level || c[0] !== 'lv');
+  const S = C.S, L = C.L, st = TST[opt.key] || (TST[opt.key] = { sort: opt.lookup ? ['lv', 1] : null, fil: {}, ing: '' });
+  const T0 = rows0.filter(r => L == null || r.lv <= L).map((r, i) => Object.assign({}, r, { i: C.item(r.k), m: C.src(r.u), ingN: r.ing.map(x => [C.item(x.k), x.q, x.k]), _o: i }));
+  const cols = [['lv', S.cL, 'n', null], ['i', S.cI, 's', 'sel'], ['m', S.cM, 's', 'sel'], ['t', S.cT, 'n', null], ['p', S.cP, 'n', null], ['ing', S.cIng, 'x', 'txt'], ['iv', S.cIV, 'n', null], ['xh', S.cXH, 'n', null], ['xl', S.cXL, 'n', null]];
   { const a = cols.findIndex(c => c[0] === 'i'), b = cols.findIndex(c => c[0] === 'm'); [cols[a], cols[b]] = [cols[b], cols[a]]; }   // building before product, in every table
   const ALLING = new Set(T0.flatMap(r => r.ingN.map(([n]) => norm(n))));
   const show = (c, v) => v == null ? '—' : c === 't' ? ft(v) : ['p', 'iv', 'xl', 'xh'].includes(c) ? fmt(v) : v;
@@ -369,7 +372,7 @@ function mountTable(host, rows0, opt) {
     if (toks.length) { const names = r.ingN.map(([n]) => norm(n)); if (!toks.every(k => ALLING.has(k) ? names.includes(k) : names.some(n => n.includes(k)))) return false; }
     for (const [c, , , f] of cols) { if (f !== 'sel') continue; const s_ = st.fil[c]; if (s_ && s_.size && !s_.has(r[c])) return false; }
     return true; };
-  host.innerHTML = `${opt.level ? `<p class="legend cnt"></p>` : ''}<div class="tw"><table class="pt"><thead><tr>${cols.map(([c, n, t, f]) => `<th${c !== 'ing' ? ` data-c="${c}"` : ''} class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ns' : ''}"><span class="hc">${n}${c !== 'ing' ? '<i></i>' : ''}${f ? `<button type="button" class="fb" data-f="${c}" aria-label="${esc(S.filterBy)} ${esc(n)}" title="${esc(S.filterBy)} ${esc(n)}">${FUN}</button>` : ''}</span></th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
+  host.innerHTML = `${opt.lookup ? `<p class="legend cnt"></p>` : ''}<div class="tw"><table class="pt"><thead><tr>${cols.map(([c, n, t, f]) => `<th${c !== 'ing' ? ` data-c="${c}"` : ''} class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ns' : ''}"><span class="hc">${n}${c !== 'ing' ? '<i></i>' : ''}${f ? `<button type="button" class="fb" data-f="${c}" aria-label="${esc(S.filterBy)} ${esc(n)}" title="${esc(S.filterBy)} ${esc(n)}">${FUN}</button>` : ''}</span></th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
   const body = () => { const so = st.sort;
     const rows = T0.filter(keep).sort((a, b) => { if (!so) return a._o - b._o; const [k, dir] = so; const x = a[k], y = b[k]; if (x == null && y == null) return a._o - b._o; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, S.loc) : x - y) * dir || a._o - b._o; });
     host.querySelector('tbody').innerHTML = rows.map(r => `<tr>${cols.map(([c, , t]) => `<td class="${t === 'n' ? 'n' : ''}${c === 'ing' ? ' ig' : ''}">${cell(r, c)}</td>`).join('')}</tr>`).join('');
@@ -377,7 +380,7 @@ function mountTable(host, rows0, opt) {
     for (const th of host.querySelectorAll('th[data-c]')) { const c = th.dataset.c, on = !!so && c === so[0]; th.classList.toggle('on', on); const i = th.querySelector('i'); if (i) i.textContent = on ? (so[1] < 0 ? ' ▼' : ' ▲') : ''; }
     for (const b of host.querySelectorAll('.fb')) b.classList.toggle('act', active(b.dataset.f)); };
   for (const th of host.querySelectorAll('th[data-c]')) th.addEventListener('click', () => { const c = th.dataset.c;
-    st.sort = st.sort && st.sort[0] === c ? (opt.level || st.sort[1] < 0 ? [c, -st.sort[1]] : null) : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
+    st.sort = st.sort && st.sort[0] === c ? (opt.lookup || st.sort[1] < 0 ? [c, -st.sort[1]] : null) : [c, ['i', 'm'].includes(c) ? 1 : -1]; body(); });
   const P = popup();
   const fill = (c, q) => { const f = st.fil[c] || (st.fil[c] = new Set()); const list = opts[c].filter(v => !q || norm(show(c, v)).includes(norm(q)));
     P.querySelector('.ol').innerHTML = list.map(v => `<label><input type="checkbox" data-j="${opts[c].indexOf(v)}"${f.has(v) ? ' checked' : ''}> ${esc(show(c, v))}</label>`).join('') || `<p class="legend">—</p>`; };
@@ -395,12 +398,29 @@ function mountTable(host, rows0, opt) {
     }
     const r = bt.getBoundingClientRect(); P.style.left = Math.max(8, Math.min(r.left - 8, innerWidth - 270)) + 'px'; P.style.top = (r.bottom + 6) + 'px'; P.hidden = false; P.querySelector('.q').focus(); });
   body();
+  if (!opt.lookup) syncCols(host);
+}
+// the other tables take the lookup table's column widths: the lookup table of this level is laid out once, out of
+// sight, at the same width, and its widths are copied (the lookup table itself keeps its own layout)
+let COLW = null;
+function syncCols(host) {
+  const table = host.querySelector('table.pt'); if (!table) return; const W = host.clientWidth; if (!W) return;
+  const id = `${W}|${C.L}|${C.S.loc}`;
+  if (!COLW || COLW.id !== id) {
+    const box = document.createElement('div'); box.className = 'ptab'; box.style.cssText = `position:absolute;left:0;top:0;width:${W}px;visibility:hidden;pointer-events:none`;
+    $('out').appendChild(box);
+    const keep = TST.__m; mountTable(box, C.lookup(), { key: '__m', level: true, lookup: true, measure: true }); delete TST.__m; if (keep) TST.__m = keep;
+    const ths = [...box.querySelectorAll('thead th')], tw = box.querySelector('table').getBoundingClientRect().width;
+    COLW = { id, w: ths.map(th => th.getBoundingClientRect().width / tw * 100) }; box.remove();
+  }
+  table.classList.add('fixw');
+  table.insertAdjacentHTML('afterbegin', `<colgroup>${COLW.w.map(w => `<col style="width:${w.toFixed(3)}%">`).join('')}</colgroup>`);
 }
 
 // ---------- entry ----------
 function render(ctx, data) {
   C = ctx; LAST = [ctx, data]; const out = $('out');
-  if (ctx.view === 'b') { out.innerHTML = `<p class="legend">${ctx.S.legendT}</p><div id="lt"></div>`; mountTable($('lt'), data, { key: 'lookup', level: true }); return; }
+  if (ctx.view === 'b') { out.innerHTML = `<p class="legend">${ctx.S.legendT}</p><div id="lt"></div>`; mountTable($('lt'), data, { key: 'lookup', level: true, lookup: true }); return; }
   if (ctx.view === 'r') {
     out.innerHTML = renderRec(data);
     for (const b of out.querySelectorAll('[data-rv]')) b.addEventListener('click', () => ctx.setRecView(b.dataset.rv));

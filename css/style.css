@@ -89,7 +89,9 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .xu{color:var(--ink);font-weight:600;font-size:14px;margin-left:4px;white-space:nowrap}
 .legend{color:var(--mute);font-size:13px;margin:0 0 14px;line-height:1.5}
 .tw{overflow-x:auto}
-.pt{border-collapse:collapse;font-size:14px;min-width:760px}
+.pt{border-collapse:collapse;font-size:14px;min-width:760px;width:100%}
+.pt.fixw{table-layout:fixed}
+.pt.fixw td,.pt.fixw th{overflow-wrap:anywhere}
 .pt th,.pt td{padding:6px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .pt .fr th{cursor:default;padding:4px 6px;top:34px}
 .pt .fr input,.pt .dd{width:100%;min-width:72px;box-sizing:border-box;font:inherit;font-size:13px;font-weight:400;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--mute);text-align:left;cursor:pointer}
@@ -142,6 +144,7 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 .er svg .ar .hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:default}
 .er svg .ar.lit{color:var(--acc)}
 .er svg .ar.lit .ln{stroke-width:2.6}
+.er [data-r].lit{outline:2px solid var(--acc);outline-offset:1px;border-radius:3px}
 .er .pc[data-r],.er .fkc[data-r]{cursor:default}
 .tbls{display:flex;flex-wrap:wrap;gap:30px 56px;align-items:flex-start}
 .tb{font-size:14px;line-height:1.4;position:relative;white-space:nowrap}
@@ -281,15 +284,15 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .nav #langb:hover,.nav #langb[aria-expanded=true]{background:var(--bg);border-color:var(--line)}
 @media (max-width:900px){.nr{width:100%;justify-content:space-between}.nav .bar .pill{padding:10px 10px}}
 /* tables in the middle of the screen; a phase title sits on its table's left edge */
-.ptab,#lt{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
-.pwrap{width:fit-content;max-width:100%;margin:0 auto}
-.pwrap>h2.phh,.pwrap>.unused{width:0;min-width:100%;box-sizing:border-box}
+.ptab,#lt{width:100%}
+.pwrap{width:100%}
+
 .unused{margin:10px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
 .unused+.ptab{margin-top:16px}
 .unused .wk{color:var(--mute)}
 /* under a section title: stock to have, newspaper to buy, buildings not used, animals not fed (chips wrap into a block) */
 .pinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 4px;font-size:13px;align-items:start}
-.pwrap>.pinfo{width:0;min-width:100%;box-sizing:border-box}
+
 .prow{display:contents}
 .prow .pl{color:var(--mute);padding-top:3px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:4px 6px}
