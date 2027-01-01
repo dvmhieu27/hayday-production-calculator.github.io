@@ -273,7 +273,10 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 /* tables in the middle of the screen; a phase title sits on its table's left edge */
 .ptab,#lt{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 .pwrap{width:fit-content;max-width:100%;margin:0 auto}
-.pwrap>h2.phh{width:0;min-width:100%;box-sizing:border-box}
+.pwrap>h2.phh,.pwrap>.unused{width:0;min-width:100%;box-sizing:border-box}
+.unused{margin:10px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+.unused+.ptab{margin-top:16px}
+.unused .wk{color:var(--mute)}
 /* diagram / table switch: small icons in the bottom-right corner of the screen */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}
 .fab .pill{min-height:38px;width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-width:1.5px}

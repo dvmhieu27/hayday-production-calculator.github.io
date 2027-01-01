@@ -15,16 +15,19 @@ const R1 = v => Math.round(v * 10 + (v >= 0 ? 1e-9 : -1e-9)) / 10;
 
 function makeCalc(G, highs) {
   const I = G.I;
-  const val = k => (k in I) && !FREE.has(k) && !I[k].nosell ? I[k].price : 0;        // value of 1 item (chain tabs)
-  const cost = k => I[k].ing.reduce((s, [a, q]) => s + q * val(a), 0);                // value of the ingredients of 1 run
-  const perRunProfit = k => I[k].y * val(k) - cost(k);                                 // coins per run
-  const perHourProfit = k => I[k].t > 0 ? perRunProfit(k) * 60 / I[k].t : null;       // coins per hour, 1 building
+  // wheat and corn are free (from the newspaper) only from the level the newspaper opens; below it they cost their price
+  const isFree = (k, L) => FREE.has(k) && (L == null || L >= G.newsLevel);
+  const val = (k, L) => (k in I) && !isFree(k, L) && !I[k].nosell ? I[k].price : 0;   // value of 1 item (chain tabs)
+  const cost = (k, L) => I[k].ing.reduce((s, [a, q]) => s + q * val(a, L), 0);        // value of the ingredients of 1 run
+  const perRunProfit = (k, L) => I[k].y * val(k, L) - cost(k, L);                      // coins per run
+  const perHourProfit = (k, L) => I[k].t > 0 ? perRunProfit(k, L) * 60 / I[k].t : null;   // coins per hour, 1 building
   const hasDia = k => I[k].ing.some(([a]) => a === DIAMOND);
   const okAt = (k, L) => I[k].level <= L && I[k].ing.every(([a]) => !(a in I) || I[a].level <= L);
   const ingl = k => I[k].ing.map(([a, q]) => ({ k: a, q }));
 
   // ---------- Per hour / Per run ----------
-  function best(L, f) {
+  function best(L, f0) {
+    const f = k => f0(k, L);
     const units = Object.keys(G.PB).filter(b => G.PB[b] <= L && !(G.SRC[b] && G.SRC[b].nosell) && G.count(b, L) > 0);
     const cards = [];
     const pick = (unit, cands, count) => {
@@ -129,8 +132,9 @@ function makeCalc(G, highs) {
   // e.g. each of 2 Sugar Mills) makes ONE product; the Feed Mill(s) and the Smelter may queue several products.
   // Queue: a building finishes at most (its queue slots) products per phase (finished products wait in the slots),
   // and its queue keeps running past the bell, so it finishes at most T ÷ production time products per phase.
-  // Products that need something made with the real capacity of a building, a field or an animal take at most T themselves
-  // (ingredients are in stock from the start of phase 1: the line is not rebuilt from scratch).
+  // A queue may run past the player's return by at most one product: a product longer than T is queued alone and, once
+  // done, the building waits for the player (1 run every ceil(time ÷ P) returns). Ingredients are in stock from the start
+  // of phase 1 (the line is not rebuilt from scratch). Before the newspaper unlocks, wheat and corn are grown and paid for.
   // Fields: 1 harvest per field per phase; a crop longer than P keeps its field for ceil(time ÷ P) phases.
   // Animals: any number of them may be fed (0 to all); an animal whose product takes longer than P gives it every ceil(time ÷ P) returns.
   // Steady state over the cycle: for every product of the line, made in the 2 phases ≥ used in the 2 phases (the rest is sold).
@@ -158,22 +162,26 @@ function makeCalc(G, highs) {
   function phases(L, T, Q = {}) {
     const b = BUFFER, P = T - b, F = G.fields(L), out = { T, b, P };
     if (P <= 0) return Object.assign(out, { bad: true });
-    const rawFree = a => !(a in I) || FREE.has(a) || I[a].kind === 'tree' || I[a].kind === 'other';
+    const rawFree = a => !(a in I) || isFree(a, L) || I[a].kind === 'tree' || I[a].kind === 'other';
     const chain = k => I[k].ing.some(([a]) => a !== k && !rawFree(a));
     const every = t => Math.max(1, Math.ceil(t / P - 1e-9));
     let V = [];
     for (const k in I) { const it = I[k]; if (!okAt(k, L) || it.t <= 0) continue;
-      if (it.kind === 'crop') { if (!FREE.has(k) && F > 0) V.push({ k, u: 'Field', kind: 'crop', e: every(it.t) }); }
+      if (it.kind === 'crop') { if (!isFree(k, L) && F > 0) V.push({ k, u: 'Field', kind: 'crop', e: every(it.t) }); }
       else if (it.kind === 'animal') { if (G.animals(it.src, L) > 0) V.push({ k, u: it.src, kind: 'animal', e: every(it.t) }); }
       // only the product's own time counts (its ingredients are in stock): at most T
-      else if (it.kind === 'building' && !it.nosell && machOf(Q, it.src, L) > 0 && (!chain(k) || it.t <= T)) V.push({ k, u: it.src, kind: 'building' }); }
+      else if (it.kind === 'building' && !it.nosell && machOf(Q, it.src, L) > 0) V.push({ k, u: it.src, kind: 'building' }); }
     for (;;) { const made = new Set(V.map(v => v.k));
       const ok = V.filter(v => I[v.k].ing.every(([a]) => (!(a in I) || I[a].level <= L) && (rawFree(a) || made.has(a))));
       if (ok.length === V.length) break; V = ok; }
     const made = new Set(V.map(v => v.k));
     const names = [], ints = [], ub = {}, rows = [], R = (p, i) => `r${p}_${i}`, Y = (p, i) => `y${p}_${i}`;
     const byU = {}; V.forEach((v, i) => (byU[v.u] = byU[v.u] || []).push(i));
-    const cap = v => Math.min(slotsOf(Q, v.u), T / I[v.k].t);      // products 1 building finishes per phase
+    // The queue may run past the bell by at most 1 product. A product up to T: the queue never empties before the
+    // player is back, so 1 building finishes T ÷ time of them per phase (at most its slots). A product longer than T:
+    // only that 1 product is queued; the building then waits for the player, so it finishes 1 every ceil(time ÷ P) phases.
+    const w = v => I[v.k].t <= T ? I[v.k].t : every(I[v.k].t) * T;   // minutes of a phase 1 run takes up
+    const cap = v => Math.min(slotsOf(Q, v.u), T / w(v));           // products 1 building finishes per phase
     for (let p = 0; p < 2; p++) {
       V.forEach((v, i) => { names.push(R(p, i));
         if (v.kind === 'building' && !FLEX.has(v.u)) { names.push(Y(p, i)); ints.push(Y(p, i)); ub[Y(p, i)] = machOf(Q, v.u, L);
@@ -181,7 +189,8 @@ function makeCalc(G, highs) {
       for (const u in byU) { const ids = byU[u], kind = V[ids[0]].kind;
         if (kind === 'building' && FLEX.has(u)) { const m = machOf(Q, u, L);
           rows.push({ a: Object.fromEntries(ids.map(i => [R(p, i), 1])), s: '<=', b: m * slotsOf(Q, u) });          // queue slots
-          rows.push({ a: Object.fromEntries(ids.map(i => [R(p, i), I[V[i].k].t])), s: '<=', b: m * T }); }          // time
+          rows.push({ a: Object.fromEntries(ids.map(i => [R(p, i), w(V[i])])), s: '<=', b: m * T });                   // time
+          for (const i of ids) rows.push({ a: { [R(p, i)]: 1 }, s: '<=', b: m * cap(V[i]) }); }                         // long products
         else if (kind === 'building') rows.push({ a: Object.fromEntries(ids.map(i => [Y(p, i), 1])), s: '<=', b: machOf(Q, u, L) });   // one product per building
         else if (kind === 'crop') rows.push({ a: Object.fromEntries(ids.map(i => [R(p, i), V[i].e])), s: '<=', b: F });   // fields (a long crop keeps its field)
         else for (const i of ids) rows.push({ a: { [R(p, i)]: 1 }, s: '<=', b: G.animals(u, L) / V[i].e }); }      // animals fed (0 to all)
@@ -191,7 +200,7 @@ function makeCalc(G, highs) {
       for (const [a, q] of it.ing) if (bal[a]) bal[a][R(p, i)] = (bal[a][R(p, i)] || 0) - q; });
     for (const k in bal) rows.push({ a: bal[k], s: '>=', b: 0 });
     const busy = {}, prof = {};
-    for (let p = 0; p < 2; p++) V.forEach((v, i) => { if (v.kind === 'building') busy[R(p, i)] = I[v.k].t; prof[R(p, i)] = perRunProfit(v.k); });
+    for (let p = 0; p < 2; p++) V.forEach((v, i) => { if (v.kind === 'building') busy[R(p, i)] = I[v.k].t; prof[R(p, i)] = perRunProfit(v.k, L); });
     const opt = { presolve: 'on', mip_rel_gap: 1e-6, time_limit: 60 };
     const r1 = highs.solve(milpText(names, ints, ub, rows, prof), opt);
     if (!/Optimal|Time limit/.test(r1.Status)) throw new Error('MILP ' + r1.Status);
@@ -210,10 +219,10 @@ function makeCalc(G, highs) {
         const flex = FLEX.has(v.u), bld = v.kind === 'building', sl = bld ? slotsOf(Q, v.u) : null;
         const n = bld ? machOf(Q, v.u, L) : v.kind === 'crop' ? F : G.animals(v.u, L);
         const m = bld ? (flex ? n : Math.round(val(Y(p, i)))) : null;
-        const node = { k: v.k, u: v.u, kind: v.kind, runs: r, cnt: n, mach: m, slots: sl, v: perRunProfit(v.k), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k), every: v.e || 1,
-          share: bld ? r * it.t / (m * T) : v.kind === 'crop' ? r * v.e / F : r * v.e / n, made: prodC[v.k] || 0, used: useC[v.k] || 0 };
+        const node = { k: v.k, u: v.u, kind: v.kind, runs: r, cnt: n, mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k), every: v.e || 1,
+          share: bld ? r * w(v) / (m * T) : v.kind === 'crop' ? r * v.e / F : r * v.e / n, made: prodC[v.k] || 0, used: useC[v.k] || 0 };
         // the queue of a building runs out before the player comes back (too few slots for this product)
-        if (bld && !flex && sl * it.t < T - 1e-9 && r >= m * sl - 1e-6) node.qEnd = sl * it.t;
+        if (bld && !flex && it.t <= T && sl * it.t < T - 1e-9 && r >= m * sl - 1e-6) node.qEnd = sl * it.t;
         node.sold = node.made > 0 ? Math.max(0, 1 - node.used / node.made) : 0; if (node.sold < 0.005) node.sold = 0;
         nodes.push(node); });
       // Feed Mill / Smelter: all slots used and the queue ends before the bell
@@ -229,7 +238,7 @@ function makeCalc(G, highs) {
     for (const a in useC) { if (!(a in I) || I[a].kind !== 'tree') continue; const ev = Math.max(1, Math.ceil(I[a].t / T - 1e-9));
       trees[a] = Math.ceil(useC[a] / 2 * ev / I[a].y - 1e-9); }
     for (const p of ph) { const used = new Set(); for (const n of p.nodes) for (const i of n.ing) if (i.kind === 'tree') used.add(i.k);
-      for (const k of used) p.nodes.push({ k, u: I[k].src, kind: 'tree', runs: trees[k], cnt: trees[k], v: perRunProfit(k), t: I[k].t, y: I[k].y, ing: [], share: 1, sold: 0, made: 1, used: 1 }); }
+      for (const k of used) p.nodes.push({ k, u: I[k].src, kind: 'tree', runs: trees[k], cnt: trees[k], v: perRunProfit(k, L), t: I[k].t, y: I[k].y, ing: [], share: 1, sold: 0, made: 1, used: 1 }); }
     // the longest time the queues can last: the longest product a building can make here × its queue slots
     const lim = [];
     for (const { u } of buildings(L)) { if (machOf(Q, u, L) <= 0 || !byU[u]) continue;
@@ -245,7 +254,7 @@ function makeCalc(G, highs) {
     while (st.length) { const x = st.pop(); if (seen.has(x)) continue;
       seen.set(x, { k: x, u: I[x].src, kind: I[x].kind, t: I[x].t, y: I[x].y, dia: hasDia(x), ing: I[x].kind === 'crop' ? [] : ingl(x) });
       if (I[x].kind === 'crop') continue;   // a field: its seed is the crop itself
-      for (const [a] of I[x].ing) if (a !== x && (a in I) && (I[a].kind === 'building' || I[a].kind === 'crop') && !FREE.has(a) && I[a].level <= L) st.push(a); }
+      for (const [a] of I[x].ing) if (a !== x && (a in I) && (I[a].kind === 'building' || I[a].kind === 'crop') && !isFree(a, L) && I[a].level <= L) st.push(a); }
     return [...seen.values()];
   }
 
@@ -260,7 +269,7 @@ function makeCalc(G, highs) {
     return rows;
   }
   const flex = () => [...FLEX].sort((a, b) => (a === 'Smelter') - (b === 'Smelter'));
-  return { perHour, perRun, plan, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, flex, buildings, SLOTS, SLOTMAX };
+  return { perHour, perRun, plan, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, isFree, flex, buildings, SLOTS, SLOTMAX };
 }
 const API = { makeCalc, FREE, DIAMOND, BUFFER };
 if (typeof module !== 'undefined') module.exports = API; else root.HDCalc = API;

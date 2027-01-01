@@ -91,7 +91,7 @@ const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
-const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => HDCalc.FREE.has(k),
+const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, free: k => calc.isFree(k, L), newsLevel: G.newsLevel,
   itemKind: k => G.I[k] ? G.I[k].kind : null, single, flex: calc.flex(),
   queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
@@ -104,6 +104,7 @@ function go() {
   if (document.activeElement !== $('num')) $('num').value = L;
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`; HDTimer.title();   // the countdown is shown in the tab title
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
+  if (L != null) try { localStorage.setItem('hdpc_level', String(L)); } catch (e) {}   // remembered for the next visit
   const qkey = () => JSON.stringify(calc.buildings(L).map(({ u }) => { const q = queueOf(u); return [u, q.s, q.m]; }));
   const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}` : V + L;
   if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T, Object.fromEntries(calc.buildings(L).map(({ u }) => [u, queueOf(u)]))) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
@@ -118,7 +119,9 @@ $('dn').addEventListener('click', () => { setL(L == null ? 1 : L - 1); $('num').
 $('num').addEventListener('change', e => { if (L != null) e.target.value = L; });
 for (const b of document.querySelectorAll('.pill')) b.addEventListener('click', () => { V = b.dataset.v; go(); });
 addEventListener('hashchange', () => { fromHash(); go(); });
-L = G.maxUnlock; fromHash();
+// level: the address (#l…) first, then the one remembered in this browser, else the level that unlocks everything
+L = (() => { try { const v = localStorage.getItem('hdpc_level'); return v != null && v !== '' && !isNaN(+v) ? clamp(v) : G.maxUnlock; } catch (e) { return G.maxUnlock; } })();
+fromHash();
 await setLang(pickLang());
 // wiki page lists (live); links are redrawn once they arrive
 HDWiki.loadTitles().then(() => go(), () => {});

@@ -144,7 +144,10 @@ function readGame(D) {
   NONITEM.Diamonds = 'TID_DIAMONDS'; for (let v = 1; v <= 4; v++) NONITEM['Voucher' + v] = 'TID_VOUCHER' + v;
   for (const k of Object.keys(I)) if (I[k].ing.some(([a]) => !(a in I) && !(a in NONITEM))) delete I[k];   // recipes with unknown ingredients (events)
   let maxUnlock = 1; for (const k in I) maxUnlock = Math.max(maxUnlock, I[k].level);
-  return { I, PB, SRC, NONITEM, ANIMAL, TREE, FEED_MILL, maxL, maxUnlock, pct,
+  // level where the newspaper opens (wheat and corn are free from it): the feature whose level-up text is the newspaper
+  const news = T('features').find(r => r.LevelUpFeatureTID === 'TID_FEATURE_RSS_NEWSPAPER');
+  const newsLevel = news && num(news.UnlockLevel) > 0 ? num(news.UnlockLevel) : 1;
+  return { I, PB, SRC, NONITEM, ANIMAL, TREE, FEED_MILL, maxL, maxUnlock, newsLevel, pct,
     fields: L => lvCol('MaxFields', L),
     count: (b, L) => PB[b] === undefined || PB[b] > L ? 0 : COUNTCOL[b] ? lvCol(COUNTCOL[b], L) : 1,
     animals: (a, L) => (ANIMAL[a] && ANIMAL[a].level <= L && ANIMAL[a].col) ? lvCol(ANIMAL[a].col, L) * ANIMAL[a].cap : 0 };
