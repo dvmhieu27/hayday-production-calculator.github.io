@@ -35,7 +35,8 @@ function renderBest(d, legend, unit) {
 function stableSort(arr, key) { return arr.map((v, i) => [key(v), i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }
 function graphs(nodes) {      // nodes: [{k, ing:[{k}] , ...}] -> connected chains laid out in columns
   const S = new Map(); nodes.forEach(n => S.set(n.k, n));
-  const E = []; for (const n of nodes) for (const i of n.ing) if (S.has(i.k) && i.k !== n.k) E.push([i.k, n.k]);
+  // an arrow: the producer makes the ingredient for the line (a Recommend card that only makes something to sell has none)
+  const E = []; for (const n of nodes) for (const i of n.ing) if (S.has(i.k) && i.k !== n.k && S.get(i.k).sale !== true) E.push([i.k, n.k]);
   const comp = {}; for (const k of S.keys()) comp[k] = k; const f = x => { while (comp[x] !== x) x = comp[x]; return x; };
   for (const [a, b] of E) comp[f(a)] = f(b);
   const G = new Map(); for (const k of S.keys()) { const r = f(k); if (!G.has(r)) G.set(r, []); G.get(r).push(k); }
@@ -102,9 +103,10 @@ function phaseNodes(d, i) {
   if (i === 1) { const sup = new Set(list.filter(n => n.kind === 'crop' ? !n.sale : n.line > 1e-6).map(n => n.k)), here = new Set(list.map(n => n.k));
     list = list.concat(other.filter(c => !here.has(c.k) && c.ing.some(g => sup.has(g.k)))
       .map(c => ({ ghost: true, k: 'g:' + c.k, item: c.k, u: c.u, kind: c.kind, ing: c.ing.filter(g => sup.has(g.k)) }))); }
-  const ks = new Set(list.map(n => n.k));
+  // a card that only sells has no arrow out, so it is linked when an arrow reaches it (an ingredient made here for the line)
+  const lineHere = new Set(list.filter(m => !m.sale).map(m => m.k));
   for (const n of list) { if (n.ghost || !n.sale) continue;
-    const linked = n.ing.some(g => ks.has(g.k)) || list.some(m => m.ing.some(g => g.k === n.k));
+    const linked = n.ing.some(g => lineHere.has(g.k));
     if (!linked || (n.kind === 'building' && other.some(m => m.u === n.u && m.line > 1e-6))) n.onlySell = true; }
   return list;
 }

@@ -100,7 +100,7 @@ function makeCalc(G, highs) {
   // production buildings the player can set (queue slots, number of buildings)
   const buildings = L => Object.keys(G.PB).filter(u => G.PB[u] <= L && G.count(u, L) > 0 && !(G.SRC[u] && G.SRC[u].nosell))
     .sort((a, b) => G.PB[a] - G.PB[b] || (a < b ? -1 : 1)).map(u => ({ u, n: G.count(u, L) }));
-  const FEED_W = 1e4, Z_EPS = 1e-3;   // weight of an animal fed (before any profit); tiny preference for extra production
+  const FEED_W = 1e4, Z_EPS = 1e-3, Y_EPS = 1e-3;   // weight of an animal fed (before any profit); tiny preference for extra production
   function phases(L, T, Q = {}) {
     const F = G.fields(L), out = { T };
     if (!(T > 0)) return Object.assign(out, { bad: true });
@@ -196,7 +196,9 @@ function makeCalc(G, highs) {
       const fedN = Object.keys(fed).reduce((s, n) => s + v1(n), 0), prof1 = Object.keys(pr).reduce((s, n) => s + pr[n] * v1(n), 0);
       rows.push({ a: fed, s: '>=', b: fedN - 1e-6 });
       rows.push({ a: pr, s: '>=', b: prof1 - Math.abs(prof1) * 1e-7 - 1e-4 });
-      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]);
+      // (a machine count is only bounded from below by its runs: without a cost the solver may keep idle machines; each one
+      //  kept costs a little, so machines with nothing to do stay free)
+      const o2 = {}; for (const n in tm) plus(o2, n, tm[n]); for (const n in obj) plus(o2, n, -obj[n]); for (const n of ints) if (/^y/.test(n)) plus(o2, n, Y_EPS);
       const res = highs.solve(milpText(names, ints, ub, rows, o2, 'Minimize'), opt);
       R = /Optimal|Time limit/.test(res.Status) ? res : r1;
       x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
@@ -210,7 +212,10 @@ function makeCalc(G, highs) {
     }
 
     // ---------- results ----------
-    const machRun = (v, i, p) => ['s', 'x'].reduce((n, md) => { const y = yOf[`${md}${p}_${i}`]; return n + (y ? Math.round(x(y)) : 0); }, 0);   // machines a product takes in phase p
+    // machines a product takes in phase p (a product longer than T: the machines kept for it, busy in both phases); only
+    // products with runs count
+    const machRun = (v, i, p) => ['s', 'x'].reduce((n, md) => { const r = `${md}${p}_${i}`, y = yOf[r]; if (!y) return n;
+      const runs = y.startsWith('yl') ? x(`${md}0_${i}`) + x(`${md}1_${i}`) : x(r); return n + (runs > 1e-6 ? Math.round(x(y)) : 0); }, 0);
     const runsOf = (v, i, p) => v.kind === 'crop' ? (v.long ? (p === 0 ? x(`hl${i}`) / v.m : 0) : x(`h${p}_${i}`)) : v.kind === 'animal' ? x(`a${p}_${i}`) : v.Z ? x(`z${i}`) : x(`s${p}_${i}`) + x(`x${p}_${i}`);
     const cyc = f => f(0) + f(1);
     // feeding the animals is not shown: the feed the animals eat, and the fields behind it, are taken out of what is
