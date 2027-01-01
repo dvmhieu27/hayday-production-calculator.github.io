@@ -129,7 +129,8 @@ function makeCalc(G, highs) {
   // e.g. each of 2 Sugar Mills) makes ONE product; the Feed Mill(s) and the Smelter may queue several products.
   // Queue: a building finishes at most (its queue slots) products per phase (finished products wait in the slots),
   // and its queue keeps running past the bell, so it finishes at most T ÷ production time products per phase.
-  // Products that need something made with the real capacity of a building, a field or an animal take at most P = T − 5 min.
+  // Products that need something made with the real capacity of a building, a field or an animal take at most T themselves
+  // (ingredients are in stock from the start of phase 1: the line is not rebuilt from scratch).
   // Fields: 1 harvest per field per phase; a crop longer than P keeps its field for ceil(time ÷ P) phases.
   // Animals: any number of them may be fed (0 to all); an animal whose product takes longer than P gives it every ceil(time ÷ P) returns.
   // Steady state over the cycle: for every product of the line, made in the 2 phases ≥ used in the 2 phases (the rest is sold).
@@ -164,7 +165,8 @@ function makeCalc(G, highs) {
     for (const k in I) { const it = I[k]; if (!okAt(k, L) || it.t <= 0) continue;
       if (it.kind === 'crop') { if (!FREE.has(k) && F > 0) V.push({ k, u: 'Field', kind: 'crop', e: every(it.t) }); }
       else if (it.kind === 'animal') { if (G.animals(it.src, L) > 0) V.push({ k, u: it.src, kind: 'animal', e: every(it.t) }); }
-      else if (it.kind === 'building' && !it.nosell && machOf(Q, it.src, L) > 0 && (!chain(k) || it.t <= P)) V.push({ k, u: it.src, kind: 'building' }); }
+      // only the product's own time counts (its ingredients are in stock): at most T
+      else if (it.kind === 'building' && !it.nosell && machOf(Q, it.src, L) > 0 && (!chain(k) || it.t <= T)) V.push({ k, u: it.src, kind: 'building' }); }
     for (;;) { const made = new Set(V.map(v => v.k));
       const ok = V.filter(v => I[v.k].ing.every(([a]) => (!(a in I) || I[a].level <= L) && (rawFree(a) || made.has(a))));
       if (ok.length === V.length) break; V = ok; }

@@ -34,7 +34,7 @@ The player comes back after T minutes (the countdown). A cycle has 2 phases of T
 - Any number of animals may be fed (0 to all), by opportunity cost; an animal whose product takes longer than P gives it every ceil(time ÷ P) returns.
 - Wheat and corn come from the newspaper (free, not limited). Fruit trees are not limited; the page shows the minimum number needed.
 
-Products that need something made with the real capacity of a production building, a field or an animal take at most P.
+Products that need something made with the real capacity of a production building, a field or an animal take at most T themselves: their ingredients are in stock from the start of phase 1 (the line is not rebuilt from scratch). Products on their own can be any length.
 
 The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net) works per cycle of 2 phases:
 
