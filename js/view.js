@@ -92,10 +92,26 @@ function qLayout(box) {
   list.style.gridTemplateColumns = Array(N).fill('max-content max-content').join(' ');
   rows.forEach((r, i) => r.classList.toggle('qc0', i % N === 0));
 }
+// secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), shown faded
+const ghostCard = (n, fk) => `<div class="tb ghost" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.item)}</span>${note(esc(C.S.phMain))}</div></div>${planIng(n.ing, fk)}</div>`;
+// what a phase shows: in the secondary phase, what it makes for the main phase goes to the main-phase products that use it
+// (those products alone, not their whole chain); a building that only makes something to sell in this phase says so when
+// it works for the line in the other phase or nothing here links to it
+function phaseNodes(d, i) {
+  let list = d.phases[i].nodes.map(n => Object.assign({}, n)); const other = d.phases[1 - i].nodes;
+  if (i === 1) { const sup = new Set(list.filter(n => n.kind === 'crop' ? !n.sale : n.line > 1e-6).map(n => n.k)), here = new Set(list.map(n => n.k));
+    list = list.concat(other.filter(c => !here.has(c.k) && c.ing.some(g => sup.has(g.k)))
+      .map(c => ({ ghost: true, k: 'g:' + c.k, item: c.k, u: c.u, kind: c.kind, ing: c.ing.filter(g => sup.has(g.k)) }))); }
+  const ks = new Set(list.map(n => n.k));
+  for (const n of list) { if (n.ghost || !n.sale) continue;
+    const linked = n.ing.some(g => ks.has(g.k)) || list.some(m => m.ing.some(g => g.k === n.k));
+    if (!linked || (n.kind === 'building' && other.some(m => m.u === n.u && m.line > 1e-6))) n.onlySell = true; }
+  return list;
+}
 function recCard(n, fk) {
   const S = C.S;
   const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
-  const info = [n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
+  const info = [n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
 }
@@ -148,8 +164,8 @@ function renderRec(d) {
     return head + info + draw(nodes);
   };
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
-    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, recCard)}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
-  d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, p.nodes, phaseInfo(p), chains); });
+    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : recCard(n, fk))}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
+  d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, phaseNodes(d, i), phaseInfo(p), chains); });
   if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);
   return h;
 }

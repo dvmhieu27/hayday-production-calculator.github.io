@@ -102,6 +102,7 @@ EN: {
   newsAddA: "Add to the newspaper list",
   delA: "Remove {item}",
   atMax: "Highest allowed: {n}",
+  onlySell: "only made to sell in this phase",
 },
 DE: {
   loc: "de-DE",
@@ -202,6 +203,7 @@ DE: {
   newsAddA: "Zur Zeitungsliste hinzufügen",
   delA: "{item} entfernen",
   atMax: "Höchstwert erreicht: {n}",
+  onlySell: "in dieser Phase nur zum Verkauf",
 },
 ES: {
   loc: "es-ES",
@@ -302,6 +304,7 @@ ES: {
   newsAddA: "Añadir a la lista del periódico",
   delA: "Quitar {item}",
   atMax: "Máximo permitido: {n}",
+  onlySell: "solo para vender en esta fase",
 },
 FR: {
   loc: "fr-FR",
@@ -402,6 +405,7 @@ FR: {
   newsAddA: "Ajouter à la liste du journal",
   delA: "Retirer {item}",
   atMax: "Maximum atteint : {n}",
+  onlySell: "seulement pour la vente dans cette phase",
 },
 IT: {
   loc: "it-IT",
@@ -502,6 +506,7 @@ IT: {
   newsAddA: "Aggiungi alla lista del giornale",
   delA: "Rimuovi {item}",
   atMax: "Massimo consentito: {n}",
+  onlySell: "solo da vendere in questa fase",
 },
 NL: {
   loc: "nl-NL",
@@ -602,6 +607,7 @@ NL: {
   newsAddA: "Toevoegen aan de krantenlijst",
   delA: "{item} verwijderen",
   atMax: "Maximum bereikt: {n}",
+  onlySell: "in deze fase alleen om te verkopen",
 },
 NO: {
   loc: "nb-NO",
@@ -702,6 +708,7 @@ NO: {
   newsAddA: "Legg til i avislisten",
   delA: "Fjern {item}",
   atMax: "Maksimum nådd: {n}",
+  onlySell: "bare for salg i denne fasen",
 },
 PT: {
   loc: "pt-PT",
@@ -802,6 +809,7 @@ PT: {
   newsAddA: "Adicionar à lista do jornal",
   delA: "Remover {item}",
   atMax: "Máximo permitido: {n}",
+  onlySell: "só para vender nesta fase",
 },
 TR: {
   loc: "tr-TR",
@@ -902,6 +910,7 @@ TR: {
   newsAddA: "Gazete listesine ekle",
   delA: "Kaldır: {item}",
   atMax: "En fazla: {n}",
+  onlySell: "bu aşamada yalnızca satış için",
 },
 DA: {
   loc: "da-DK",
@@ -1002,6 +1011,7 @@ DA: {
   newsAddA: "Føj til avislisten",
   delA: "Fjern {item}",
   atMax: "Maksimum nået: {n}",
+  onlySell: "kun til salg i denne fase",
 },
 SV: {
   loc: "sv-SE",
@@ -1102,6 +1112,7 @@ SV: {
   newsAddA: "Lägg till i tidningslistan",
   delA: "Ta bort {item}",
   atMax: "Högsta tillåtna: {n}",
+  onlySell: "bara för försäljning i denna fas",
 },
 ID: {
   loc: "id-ID",
@@ -1202,6 +1213,7 @@ ID: {
   newsAddA: "Tambahkan ke daftar koran",
   delA: "Hapus {item}",
   atMax: "Batas maksimal: {n}",
+  onlySell: "hanya untuk dijual di fase ini",
 },
 RU: {
   loc: "ru-RU",
@@ -1302,6 +1314,7 @@ RU: {
   newsAddA: "Добавить в список газеты",
   delA: "Убрать: {item}",
   atMax: "Достигнут максимум: {n}",
+  onlySell: "в этой фазе только на продажу",
 },
 CH: {
   loc: "zh-CN",
@@ -1402,6 +1415,7 @@ CH: {
   newsAddA: "添加到报纸列表",
   delA: "移除{item}",
   atMax: "已达上限：{n}",
+  onlySell: "本阶段只生产用于出售",
 },
 CHT: {
   loc: "zh-TW",
@@ -1502,6 +1516,7 @@ CHT: {
   newsAddA: "加入報紙清單",
   delA: "移除{item}",
   atMax: "已達上限：{n}",
+  onlySell: "本階段只生產用於出售",
 },
 JP: {
   loc: "ja-JP",
@@ -1602,6 +1617,7 @@ JP: {
   newsAddA: "新聞リストに追加",
   delA: "{item}を削除",
   atMax: "上限に達しました：{n}",
+  onlySell: "このフェーズでは販売用のみ",
 },
 FI: {
   loc: "fi-FI",
@@ -1702,6 +1718,7 @@ FI: {
   newsAddA: "Lisää lehtilistaan",
   delA: "Poista {item}",
   atMax: "Enimmäisarvo: {n}",
+  onlySell: "tässä vaiheessa vain myyntiin",
 },
 KR: {
   loc: "ko-KR",
@@ -1802,6 +1819,7 @@ KR: {
   newsAddA: "신문 목록에 추가",
   delA: "{item} 삭제",
   atMax: "최대치 도달: {n}",
+  onlySell: "이 단계에서는 판매용만 생산",
 },
 AR: {
   loc: "ar-u-nu-latn",
@@ -1902,6 +1920,7 @@ AR: {
   newsAddA: "أضف إلى قائمة الجريدة",
   delA: "إزالة {item}",
   atMax: "الحد الأقصى: {n}",
+  onlySell: "للبيع فقط في هذه المرحلة",
 },
 MS: {
   loc: "ms-MY",
@@ -2002,6 +2021,7 @@ MS: {
   newsAddA: "Tambah ke senarai surat khabar",
   delA: "Buang {item}",
   atMax: "Had maksimum: {n}",
+  onlySell: "hanya untuk dijual dalam fasa ini",
 },
 VI: {
   loc: "vi-VN",
@@ -2102,6 +2122,7 @@ VI: {
   newsAddA: "Thêm vào danh sách báo",
   delA: "Xóa {item}",
   atMax: "Đã đạt giới hạn tối đa: {n}",
+  onlySell: "chỉ sản xuất để bán ở phase này",
 },
 TH: {
   loc: "th-TH",
@@ -2202,6 +2223,7 @@ TH: {
   newsAddA: "เพิ่มในรายการหนังสือพิมพ์",
   delA: "ลบ {item}",
   atMax: "ถึงค่าสูงสุดแล้ว: {n}",
+  onlySell: "เฟสนี้ผลิตเพื่อขายเท่านั้น",
 },
 };
 // flag picture for the language button (flagcdn.com); a language the game adds later is shown without a flag

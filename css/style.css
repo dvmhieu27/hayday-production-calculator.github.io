@@ -115,6 +115,9 @@ h1 .stp button:first-child,h1 .stp button:last-child{border:0;border-radius:4px}
 #mfp label{display:flex;gap:6px;align-items:center;padding:3px 2px;cursor:pointer;white-space:nowrap}
 #mfp .clr{font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
 .tb.dim{opacity:.3}
+/* secondary phase: the main-phase product an ingredient is made for (faded) */
+.tb.ghost{opacity:.55}
+.tb.ghost .mch{outline:1px dashed currentColor;outline-offset:1px}
 .tb.hit .mch{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 #ddp{position:fixed;z-index:50;width:260px;max-height:360px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.15);font-size:13px}
