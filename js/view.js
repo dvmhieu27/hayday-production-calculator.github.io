@@ -8,14 +8,13 @@ const ink = c => { const m = String(c).match(/^#([0-9a-f]{6})$/i); if (!m) retur
 let C = null;            // context: { S, item(k), src(k), link(k, isSrc), color(k), L, view }
 const fmt = n => (+n).toLocaleString(C.S.loc, { maximumFractionDigits: 1 });
 const fmtR = n => (+n).toLocaleString(C.S.loc, { maximumFractionDigits: Math.abs(n) < 1 ? 2 : 1 });
-const pct = x => (x * 100).toLocaleString(C.S.loc, { maximumFractionDigits: 0 }) + '%';
 const ft = m => { if (m == null || !m) return '—'; m = Math.round(m * 100) / 100; const h = Math.floor(m / 60), r = Math.round((m - h * 60) * 100) / 100;
   return h ? (r ? `${h} ${C.S.h} ${r} ${C.S.min}` : `${h} ${C.S.h}`) : `${r} ${C.S.min}`; };
 const T = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const wl = (k, isSrc) => { const n = isSrc ? C.src(k) : C.item(k); return `<a class="wk" href="${esc(C.link(k, isSrc))}" target="_blank" rel="noopener">${esc(n)}</a>`; };
 const note = t => ` <span class="qq">· ${t}</span>`;
 const coin = (v, unit) => v != null ? ` <span class="xu">${fmt(v)} ${unit}</span>` : '';
-const ingDesc = k => { const p = C.newsP(k); return p != null ? T(C.S.newsAt, { p: fmt(p) }) : ''; };   // a newspaper item counts the player's price
+const ingDesc = k => C.newsP(k) != null ? esc(C.S.newsSrc) : '';   // only a note for the items in the newspaper list (no price, no source)
 const ingLi = (i, fk) => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${ingDesc(i.k) ? note(ingDesc(i.k)) : ''}</li>`; };
 const ingUl = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => ingLi(i, fk)).join('')}</ul>` : '';
@@ -65,7 +64,7 @@ const er = (g, card) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] 
 
 // ---------- Recommend: the line for each countdown ----------
 // sources that make only one thing (a fruit tree, an animal, a bee hive…) are not drawn and not named: nobody forgets where they come from
-const srcNote = i => { if (i.news) return '← ' + esc(C.S.newsSrc); if (!i.from || C.single(i.k)) return ''; return '← ' + esc(i.kind === 'crop' ? C.src('Field') : C.src(i.from)); };
+const srcNote = i => i.news ? esc(C.S.newsSrc) : '';   // only a note for what is bought in the newspaper (from the list)
 const ONE = n => C.single(n.k);
 const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
@@ -97,8 +96,7 @@ function recCard(n, fk) {
   const S = C.S;
   if (n.kind === 'tree') return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="xu">${T(S.treesN, { n: fmt(n.cnt) })}</span>${note(ft(n.t))}</div></div></div>`;
   const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);
-  const info = [n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null,
-    n.kind !== 'crop' && n.share < 0.9995 ? T(S.time, { p: pct(n.share) }) : null].filter(Boolean).join(' · ');
+  const info = [n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
 }
