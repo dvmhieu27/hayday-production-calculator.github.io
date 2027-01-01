@@ -26,12 +26,14 @@ T = the time until the player comes back (the countdown). A cycle has 2 phases o
 - **Fields:** each field gives 1 harvest per phase, so only crops up to T.
 - **For the line or for sale:** a building makes a product either for the line (exactly what the line uses) or to sell (all of it). Crops and animal goods the line does not use are sold.
 - **Extra production:** buildings that make something to sell only from things outside the line (fruit, mine, newspaper…), the same every time the player comes back; counted twice per cycle.
-- **Newspaper** (from the level it opens, read from `features.csv`, level 7 today), shared by the Recommend, Per hour and Per run tabs: item, number of items in the stack (at most 10) and stack price, as the player sees them there; kept in the browser. 1 item costs stack price ÷ number, without limit, and such an item also sells for that price (not in the lookup table). A first visit starts with wheat and corn, 10 for 1 coin.
+- **Newspaper** (from the level it opens, read from `features.csv`, level 7 today), shared by the Recommend, Per hour and Per run tabs: item, number of items in the stack (at most 10) and stack price, as the player sees them there; kept in the browser. The stack price is a whole number from 1 coin to the highest price the game allows for that number of items: n × DumbValue × `RoadsideShopMaxPricePercentage` (360) ÷ 100, rounded down (1 wheat 3, 5 wheat 18, 10 wheat 36); the page shows it after “/” and brings a higher price down to it. 1 item costs stack price ÷ number, without limit, and such an item also sells for that price (not in the lookup table). A first visit starts with wheat and corn, 10 for 1 coin.
 - Fruit trees are not limited; the minimum number of trees is noted next to each fruit to prepare (a tree gives its fruit count every ceil(tree time ÷ T) returns).
 
-The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net): step 1 the most animals fed, then the highest profit per cycle (sales − newspaper purchases − fruit, ores and other items from outside the line at their price); step 2, keeping that, the least building time. Runs are averages over many cycles, so they can be fractional. The phase that makes more for the line is the main phase.
+The mixed-integer programme (HiGHS, loaded from cdn.jsdelivr.net, run in a worker: `js/solver.js`): step 1 the most animals fed, then the highest profit per cycle (sales − newspaper purchases − fruit, ores and other items from outside the line at their price); step 2, keeping that, the least building time. Runs are averages over many cycles, so they can be fractional. The phase that makes more for the line is the main phase.
 
 ## Updating the page files
+
+**Speed.** Game data loads in well under a second; working out a Recommend plan takes a few seconds at high levels (about 5 s at level 126). It runs in a worker, so the page, the countdown, the newspaper and the queue settings show at once and stay usable. After a change (level, newspaper, queue slots, countdown) the page updates at once with the old plan dimmed, and the new plan is worked out 2 s after the last change; a plan still being worked out is stopped. The last 8 plans are kept in the browser (same game data and page version), so they show at once on the next visit. Per hour, Per run and the table take milliseconds and are worked out at once.
 
 `index.html` loads `css/style.css` and `js/*.js` with `?v=…` at the end. When you change those files, change that value too: browsers and GitHub Pages then load the new files instead of old copies they kept.
 
@@ -67,6 +69,7 @@ index.html          page
 css/style.css       look
 js/gamedata.js      reads database/ (CSV, languages, names)
 js/calc.js          the calculations (per hour, per run, Recommend, table)
+js/solver.js        runs the Recommend calculation (HiGHS) in a worker
 js/view.js          cards, diagrams with arrows, automatic layout, search, table
 js/wiki.js          wiki links (page list read live from the Fandom API, title pattern for new pages)
 js/i18n.js          interface text, 22 languages

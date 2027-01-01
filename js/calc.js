@@ -16,8 +16,15 @@ function makeCalc(G, highs) {
   // newspaper list, as the player sees it there: { k: item, n: items in the stack (1–10), s: price of the stack };
   // 1 item costs s ÷ n, without limit (the newspaper refills); used only from the level the newspaper opens
   let NEWS = new Map();
-  const setNews = list => { NEWS = new Map((list || []).filter(e => e && (e.k in I) && +e.n >= 1 && +e.n <= 10 && Number.isFinite(+e.s) && +e.s >= 0)
-    .map(e => [e.k, { p: +e.s / Math.round(+e.n), q: Infinity }])); };
+  // the highest price the game lets a stack of n items be put on sale for (1 to 10 items): the stack's default value
+  // n × DumbValue × RoadsideShopMaxPricePercentage / 100, rounded down (1 wheat 3, 10 wheat 36)
+  const stackMax = (k, n) => { const it = I[k]; if (!it || it.nosell || !(it.price > 0)) return 0;
+    const dv = Math.round(it.price * 100 / G.pct); return Math.floor(Math.round(n) * dv * G.pct / 100 + 1e-9); };
+  // a newspaper stack: 1–10 items, a whole number of coins from 1 to the stack's highest price
+  const newsFix = e => { const n = Math.max(1, Math.min(10, Math.round(+e.n) || 1)), mx = stackMax(e.k, n);
+    return { k: e.k, n, s: Math.max(1, Math.min(mx, Math.round(+e.s) || 1)) }; };
+  const setNews = list => { NEWS = new Map((list || []).filter(e => e && (e.k in I) && stackMax(e.k, 1) > 0 && Number.isFinite(+e.s))
+    .map(newsFix).map(e => [e.k, { p: e.s / e.n, q: Infinity }])); };
   const newsOn = L => L != null && L >= G.newsLevel;
   const newsPrice = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).p : null;
   const newsQty = (k, L) => newsOn(L) && NEWS.has(k) ? NEWS.get(k).q : 0;
@@ -264,7 +271,7 @@ function makeCalc(G, highs) {
     return rows;
   }
   const flex = () => [...FLEX].sort((a, b) => (a === 'Smelter') - (b === 'Smelter'));
-  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, newsQty, setNews, flex, buildings, SLOTS, SLOTMAX };
+  return { perHour, perRun, phases, chainOf, table: tableRows, perRunProfit, perHourProfit, val, newsPrice, newsQty, setNews, stackMax, newsFix, flex, buildings, SLOTS, SLOTMAX };
 }
 const API = { makeCalc, DIAMOND };
 if (typeof module !== 'undefined') module.exports = API; else root.HDCalc = API;

@@ -1,6 +1,7 @@
 // Hay Day Production Calculator – start-up, language, level and tabs.
 (async function () {
 'use strict';
+const VER = ((document.currentScript && document.currentScript.src || '').match(/\?v=[^&#]*/) || [''])[0];   // same version for the worker
 const $ = id => document.getElementById(id);
 const esc = HDView.esc;
 const HIGHS_CDN = 'https://cdn.jsdelivr.net/npm/highs@1.16.1/build/';
@@ -8,7 +9,7 @@ const VIEWS = { r: 'recommend', h: 'hour', p: 'run', b: 'table' };
 let S = HDI18n.ui(localStorage.getItem('hdpc_lang') || 'EN');
 let G, calc, LANGS = [], LANG = 'EN', N, NE, L = null, V = 'r', files;
 const cache = {}, texts = {};
-let LT = null;   // pending recalculation (see later())
+let LT = null;   // Recommend: a plan waiting to be worked out (see go())
 const get = async p => { const r = await fetch('database/' + p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
 const say = t => { $('out').innerHTML = `<p class="note">${esc(t)}</p>`; };
 const labels = () => {
@@ -20,8 +21,8 @@ const labels = () => {
 labels(); say(S.loading);
 
 // ---- game data ----
-let fp;
-try { const r = await HDData.loadData(get); fp = r.fp; files = r.files; G = HDData.readGame(r.D); LANGS = HDData.languages(r.D, files); }
+let fp, RAW;
+try { const r = await HDData.loadData(get); fp = r.fp; files = r.files; RAW = r.D; G = HDData.readGame(r.D); LANGS = HDData.languages(r.D, files); }
 catch (e) { say(location.protocol === 'file:' ? S.noServer : S.noDb); console.error(e); return; }
 if (!Object.keys(G.I).length) { say(S.noDb); return; }
 async function textsOf(code) {
@@ -33,12 +34,36 @@ const pickLang = () => { const s = localStorage.getItem('hdpc_lang'); if (s && L
   const nav = (navigator.languages || [navigator.language || 'en']).map(x => x.toLowerCase());
   for (const n of nav) { const l = LANGS.find(l => n === l.html.toLowerCase() || n.split('-')[0] === l.html.toLowerCase().split('-')[0]); if (l) return l.code; }
   return LANGS.some(l => l.code === 'EN') ? 'EN' : LANGS[0].code; };
-const txEN = await textsOf('EN'); NE = HDData.names(G, txEN, txEN);
+// ---- Recommend solver: HiGHS in a worker (js/solver.js), started now so it loads while the texts load ----
+// only one plan is worked out at a time: a new one stops the old at once (the worker is ended and started again)
+let W = null, WID = 0, JOB = null, WFAIL = null;
+function worker() {
+  if (W) return W;
+  W = new Worker('js/solver.js' + VER);
+  W.onmessage = ({ data: m }) => {
+    if (m.fail) { WFAIL = m.fail; console.error(m.fail); JOB = null; if (V === 'r') go(); return; }
+    if (m.ready || !JOB || m.id !== JOB.id) return;
+    const key = JOB.key; JOB = null;
+    if (m.err) { ERR[key] = m.err; console.error(m.err); } else { cache[key] = m.r; keep(key, m.r); }
+    if (V === 'r') go();
+  };
+  W.onerror = e => { e.preventDefault(); WFAIL = e.message || 'worker'; W = null; JOB = null; if (V === 'r') go(); };
+  W.postMessage({ init: RAW, highs: HIGHS_CDN });
+  return W;
+}
+const stop = () => { if (JOB) { W.terminate(); W = null; JOB = null; } };
+const solve = (key, a) => { if (JOB && JOB.key === key) return; stop(); JOB = { id: ++WID, key }; worker().postMessage(Object.assign({ id: JOB.id }, a)); };
+try { worker(); } catch (e) { WFAIL = String(e.message || e); }
+// plans worked out before are kept in the browser (same game data and same page version), so they show at once
+const ERR = {}, PKEY = 'hdpc_plans', PVER = VER + '|' + (fp.version || ''), PMAX = 8;
+let KEPT = (() => { try { const v = JSON.parse(localStorage.getItem(PKEY) || 'null'); return v && v.v === PVER && Array.isArray(v.list) ? v.list : []; } catch (e) { return []; } })();
+for (const [k, r] of KEPT) cache[k] = r;
+function keep(k, r) { KEPT = KEPT.filter(e => e[0] !== k); KEPT.push([k, r]);
+  while (KEPT.length > PMAX) KEPT.shift();
+  for (;;) { try { localStorage.setItem(PKEY, JSON.stringify({ v: PVER, list: KEPT })); return; } catch (e) { if (KEPT.length <= 1) return; KEPT.shift(); } } }
 
-// ---- solver ----
-let highs;
-try { highs = await Module({ locateFile: f => HIGHS_CDN + f }); } catch (e) { say(S.noSolver); console.error(e); return; }
-calc = HDCalc.makeCalc(G, highs);
+const [txEN] = await Promise.all([textsOf('EN'), textsOf(pickLang())]); NE = HDData.names(G, txEN, txEN);
+calc = HDCalc.makeCalc(G, null);   // Per hour, Per run, the table and prices (no solver needed)
 // sources that make only one thing (a fruit tree, an animal, a bee hive…)
 const NSRC = {}; for (const k in G.I) NSRC[G.I[k].src] = (NSRC[G.I[k].src] || 0) + 1;
 const single = k => !!G.I[k] && ['tree', 'animal', 'other'].includes(G.I[k].kind) && NSRC[G.I[k].src] === 1;
@@ -89,42 +114,61 @@ const setQueue = (u, f, v) => { const q = Object.assign({}, QS[u]), n = G.count(
   else { v = Math.max(0, Math.min(n, Math.round(v))); if (v >= n) delete q.m; else q.m = v; }   // the default is all buildings of the level
   if (Object.keys(q).length) QS[u] = q; else delete QS[u];
   try { localStorage.setItem('hdpc_queue', JSON.stringify(QS)); } catch (e) {}
-  go(); };
+  go(WAIT); };
 // newspaper (from the level it opens), shared by the 3 chain tabs: [{ k: item, n: items in the stack (1–10), s: stack price }],
 // kept in the browser; a first visit starts with wheat and corn, 10 for 1 coin
 const NEWS0 = [{ k: 'Wheat', n: 10, s: 1 }, { k: 'Corn', n: 10, s: 1 }].filter(e => G.I[e.k]);
-let NEWS = (() => { try { const r = localStorage.getItem('hdpc_news2'); if (r == null) return NEWS0; const v = JSON.parse(r); return Array.isArray(v) ? v.filter(e => e && G.I[e.k]) : NEWS0; } catch (e) { return NEWS0; } })();
+// every stack is kept within what the game allows (1–10 items, 1 coin to the stack's highest price)
+const fixNews = l => l.filter(e => e && G.I[e.k] && calc.stackMax(e.k, 1) > 0).map(calc.newsFix);
+let NEWS = fixNews((() => { try { const r = localStorage.getItem('hdpc_news2'); if (r == null) return NEWS0; const v = JSON.parse(r); return Array.isArray(v) ? v : NEWS0; } catch (e) { return NEWS0; } })());
 calc.setNews(NEWS);
-const setNews = list => { NEWS = list; calc.setNews(NEWS); try { localStorage.setItem('hdpc_news2', JSON.stringify(NEWS)); } catch (e) {} go(); };
+const setNews = list => { NEWS = fixNews(list); calc.setNews(NEWS); try { localStorage.setItem('hdpc_news2', JSON.stringify(NEWS)); } catch (e) {} go(WAIT); };
 // ---- level and tabs ----
 $('num').max = G.maxL; $('num').placeholder = '1–' + G.maxL;
 const clamp = x => Math.max(1, Math.min(G.maxL, Math.round(+x)));
-const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, newsP: k => calc.newsPrice(k, L), itemPrice: k => G.I[k] ? Math.round(G.I[k].price * 100) / 100 : 0, newsLevel: G.newsLevel, news: NEWS, setNews, allItems: () => Object.keys(G.I).filter(k => !G.I[k].nosell && G.I[k].price > 0 && G.I[k].level <= (L || G.maxL)),
+const ctx = () => ({ S, L, view: V, item: k => N.item(k), src: k => N.src(k), color: HDColor.color, newsP: k => calc.newsPrice(k, L), itemPrice: k => G.I[k] ? Math.round(G.I[k].price * 100) / 100 : 0, newsLevel: G.newsLevel, news: NEWS, setNews, stackMax: calc.stackMax, allItems: () => Object.keys(G.I).filter(k => !G.I[k].nosell && G.I[k].price > 0 && G.I[k].level <= (L || G.maxL)),
   itemKind: k => G.I[k] ? G.I[k].kind : null, tree: k => G.I[k] && G.I[k].kind === 'tree' ? { u: G.I[k].src, t: G.I[k].t, y: G.I[k].y } : null, single, flex: calc.flex(),
   queue: queueOf, setQueue, slotMax: calc.SLOTMAX, buildings: L != null ? calc.buildings(L) : [], qOpen: QOPEN,
   setQOpen: v => { QOPEN = v; try { localStorage.setItem('hdpc_qopen', v ? '1' : '0'); } catch (e) {} },
   recView: RV, setRecView: v => { RV = v; try { localStorage.setItem('hdpc_rview', v); } catch (e) {} go(); },
-  lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); later(go, 2000); }) : null,
+  lookup: () => cache.b || (cache.b = calc.table()), after: V === 'r' ? () => HDTimer.mount(S, PH, v => { PH = Object.assign(PH, v); savePH(); go(WAIT, true); }) : null,
+  busy: V === 'r' && !!(LT || JOB),
   link: (k, isSrc) => HDWiki.link(isSrc ? NE.src(k) : NE.item(k)) });   // always the English wiki
-function go() {
-  if (LT) { clearTimeout(LT); LT = null; $('out').classList.remove('stale'); }   // a pending recalculation is done now
+// Recommend: a change (level, newspaper, queue slots, countdown) shows at once in the page (the old plan dimmed),
+// the new plan is worked out WAIT ms after the last change; a plan still being worked out is stopped at once.
+// The other tabs take a few milliseconds: they are worked out at once (a plan being worked out for Recommend goes on meanwhile).
+const WAIT = 2000;
+let LASTR = null;   // the last Recommend plan shown
+let LTKEY = null;
+function go(wait, quiet) {
   for (const b of document.querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.v === V);
-  if (L == null && V !== 'b') { document.title = 'Hay Day Production Calculator'; HDTimer.title(); say(S.enter); return; }
+  if (L == null && V !== 'b') { clearTimeout(LT); LT = null; stop(); $('out').classList.remove('stale'); document.title = 'Hay Day Production Calculator'; HDTimer.title(); say(S.enter); return; }
   if (document.activeElement !== $('num')) $('num').value = L;
   document.title = `Hay Day Production Calculator · ${S.lv} ${L}`; HDTimer.title();   // the countdown is shown in the tab title
   try { history.replaceState(null, '', `#l${L}-${VIEWS[V]}`); } catch (e) {}
   if (L != null) try { localStorage.setItem('hdpc_level', String(L)); } catch (e) {}   // remembered for the next visit
-  const qkey = () => JSON.stringify(calc.buildings(L).map(({ u }) => { const q = queueOf(u); return [u, q.s, q.m]; }));
   const nkey = L >= G.newsLevel ? JSON.stringify(NEWS) : '';   // the newspaper list changes prices and supply
-  const key = V === 'b' ? 'b' : V === 'r' ? `r${L}|${PH.T}|${qkey()}|${nkey}` : V + L + '|' + nkey;
-  if (!cache[key]) { try { cache[key] = V === 'r' ? calc.phases(L, PH.T, Object.fromEntries(calc.buildings(L).map(({ u }) => [u, queueOf(u)]))) : V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); }
-    catch (e) { console.error(e); say(String(e.message || e)); return; } }
-  HDView.render(ctx(), cache[key]);
+  if (V !== 'r') {
+    const key = V === 'b' ? 'b' : V + L + '|' + nkey;
+    if (!cache[key]) { try { cache[key] = V === 'h' ? calc.perHour(L) : V === 'p' ? calc.perRun(L) : calc.table(); } catch (e) { console.error(e); say(String(e.message || e)); return; } }
+    $('out').classList.remove('stale'); HDView.render(ctx(), cache[key]); return;
+  }
+  const Q = Object.fromEntries(calc.buildings(L).map(({ u }) => [u, queueOf(u)]));
+  const key = `r${L}|${PH.T}|${JSON.stringify(Object.entries(Q).map(([u, q]) => [u, q.s, q.m]))}|${nkey}`;
+  const show = d => { $('out').classList.toggle('stale', d !== cache[key]); HDView.render(ctx(), d); };
+  if (cache[key]) { clearTimeout(LT); LT = null; stop(); LASTR = cache[key]; show(cache[key]); return; }
+  if (WFAIL) { say(S.noSolver); return; }
+  if (ERR[key]) { stop(); say(ERR[key]); return; }
+  const start = () => { LT = null; solve(key, { L, T: PH.T, Q, news: L >= G.newsLevel ? NEWS : [] }); };
+  // a redraw with nothing changed (language, diagram/table, wiki list) keeps the wait that is running
+  if (wait > 0) { clearTimeout(LT); stop(); LTKEY = key; LT = setTimeout(start, wait); }
+  else if (!(LT && LTKEY === key)) { clearTimeout(LT); start(); }
+  // the countdown keeps its own state while the player changes it: the page is not redrawn under it, only dimmed
+  if (quiet && $('tmr')) { $('out').classList.add('stale'); const t = document.querySelector('#out .rtop');
+    if (t && !t.querySelector('.busy')) t.insertAdjacentHTML('beforeend', `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`); return; }
+  show(LASTR || { pending: true });
 }
-// the plan takes seconds to work out: while the player is still changing the countdown (or the level, on Recommend),
-// wait until they stop before working it out again; the old plan is dimmed meanwhile
-function later(f, ms) { clearTimeout(LT); $('out').classList.add('stale'); LT = setTimeout(() => { LT = null; $('out').classList.remove('stale'); f(); }, ms); }
-function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); if (V === 'r') later(go, 800); else go(); }
+function setL(x) { L = (x === '' || x == null || isNaN(+x)) ? null : clamp(x); go(WAIT); }
 function fromHash() { const m = location.hash.match(/^#l(\d+)-(\w+)/); if (m) { L = clamp(m[1]); const v = Object.keys(VIEWS).find(k => VIEWS[k] === m[2]); if (v) V = v; } }
 $('num').addEventListener('input', e => setL(e.target.value));
 $('up').addEventListener('click', () => { setL(L == null ? 1 : L + 1); $('num').value = L; });

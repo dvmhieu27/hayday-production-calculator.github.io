@@ -281,7 +281,7 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .nc input:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .nc .q{font-size:12px;white-space:nowrap}
 /* waiting for the player to finish changing the countdown or the level: the old plan is dimmed */
-#out.stale .rtop,#out.stale .chains,#out.stale .pwrap,#out.stale h2.phh,#out.stale .pinfo{opacity:.4;transition:opacity .2s}
+#out.stale .rtop .total,#out.stale .chains,#out.stale .pwrap,#out.stale h2.phh,#out.stale .pinfo{opacity:.4;transition:opacity .2s}
 .nr{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 18px}
 .nav .bar{display:flex;align-items:stretch;gap:2px;margin:0}
 .nav .bar .pill{min-height:0;height:auto;padding:0 14px;font-size:14px;font-weight:600;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mute)}
@@ -312,14 +312,37 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .pinfo+.mf,.pinfo+.seg2+.mf{margin-top:14px}
 /* newspaper list: one grid, so the rows already added and the new one line up */
 .nset .nhint{margin:8px 0 10px;max-width:760px;font-size:13px;line-height:1.5;color:var(--mute)}
-.ngrid{display:grid;grid-template-columns:minmax(160px,220px) 9.5em 9.5em auto;gap:6px 14px;align-items:center;font-size:13px;width:max-content;max-width:100%}
-.ngrid .nh{color:var(--mute);font-size:12px}
-.ngrid .nname{font-weight:600;color:var(--ink)}
-.ngrid input{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);box-sizing:border-box;width:100%}
-.ngrid input[type=number]{text-align:right}
+.ngrid{display:grid;grid-template-columns:max-content max-content max-content max-content 28px;gap:6px 10px;align-items:center;font-size:13px;width:max-content;max-width:100%}
+/* text in every column starts where the text inside the fields starts (field border 1px + padding 6px) */
+.ngrid .nh{color:var(--mute);font-size:12px;white-space:nowrap;padding:0 7px}
+.ngrid .nh.nr{text-align:right}
+.ngrid .nname{font-weight:600;color:var(--ink);padding-left:7px;white-space:nowrap}
+.ngrid input{font:inherit;font-size:13px;height:28px;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);box-sizing:border-box;width:100%;margin:0}
+.ngrid input[type=number]{text-align:right;-moz-appearance:textfield;appearance:textfield}
+.ngrid input[type=number]::-webkit-inner-spin-button,.ngrid input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ngrid .nin{width:14em}
+.ngrid input[data-f=n],.ngrid .nq{width:3.5em;justify-self:end}
+.ngrid input[data-f=s],.ngrid .np{width:5.5em;justify-self:end}
 .ngrid .nin.bad{border-color:var(--acc)}
-.ngrid .pill{min-height:26px;padding:2px 10px;font-size:13px;justify-self:start}
-.ngrid .nin{margin-top:6px}.ngrid .nin~.nq,.ngrid .nin~.np,.ngrid .nin~.nbtn{margin-top:6px}
+.ngrid .nmax{color:var(--mute);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ngrid input[type=number]{font-variant-numeric:tabular-nums}
+/* add / remove: icon buttons without a frame (the remove one turns red under the pointer) */
+.ngrid .nic{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:50%}
+.ngrid .nic svg{width:16px;height:16px}
+.ngrid .ndel:hover{color:var(--acc)}
+.ngrid .nbtn{color:var(--ink)}.ngrid .nbtn:hover{color:var(--acc)}
+.ngrid .ncb,.ngrid .ncb~*{margin-top:4px}
+/* product list, right under the field and as wide as it */
+.ncb{position:relative}
+.nlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 2px);margin:0;padding:4px 0;list-style:none;max-height:260px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgb(0 0 0 / .18);font-size:13px}
+.nlist li{padding:4px 7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nlist li[aria-selected=true]{background:var(--line)}
+.nlist li.none{color:var(--mute);cursor:default}
+/* the plan being worked out */
+.note.busy{display:flex;align-items:center;gap:8px;margin:6px 0}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .nlow{margin:0 0 14px}
 /* diagram / table switch: small icons in the bottom-right corner of the screen */
 .fab{position:fixed;right:18px;bottom:18px;z-index:55;box-shadow:0 4px 16px rgba(0,0,0,.22);border-radius:999px;background:var(--panel)}
