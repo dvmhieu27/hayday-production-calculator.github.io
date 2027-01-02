@@ -265,7 +265,7 @@ function makeCalc(G, highs) {
       if (v.Z) n.extra = true;
       else { n.line = x(`s${p}_${i}`) * Math.max(0, 1 - (eatF[i] || 0) - soldF(v, i)); n.sale = !(n.line > 1e-6) && !n.pri; }   // for the line (what is sold and the feed eaten left out), or only sold
       if (!flex && it.t <= T && sl * it.t < T - 1e-9 && real >= m * sl - 1e-6) n.qEnd = sl * it.t;   // too few slots: the queue ends before the player is back
-      if (it.t > T) n.keep = true;   // longer than T: always kept in the queue
+      if (it.t > T) n.keep = Math.ceil(it.t / T - 1e-9);   // longer than T: the returns until a run started at a return is ready (whole)
       return n; };
     // profit of a section: the value each step adds (its products at their price − its ingredients at theirs), so the
     // phases and the extra production add up to the plan's profit

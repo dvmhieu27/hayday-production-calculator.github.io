@@ -121,7 +121,7 @@ function phaseNodes(d, i) {
 function recCard(n, fk) {
   const S = C.S;
   const runs = n.kind === 'crop' ? (n.runs >= 0.02 ? T(S.fieldsN, { n: fmtR(n.runs) }) : '') : '×' + fmtR(n.runs);   // a crop: the fields sown at this return
-  const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.grow ? T(S.growN, { n: fmtR(n.grow) }) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.keep ? esc(S.keepQ) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
+  const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.grow ? T(S.growN, { n: fmtR(n.grow) }) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.keep ? T(S.doneK, { k: n.keep }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
   if (n.kind === 'crop' && fk === ROW) return `<div class="frow" data-id="${esc(n.k)}">${body}</div>`;
