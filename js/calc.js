@@ -256,8 +256,7 @@ function makeCalc(G, highs) {
       news: inNews(a) && (p == null ? !ext(a) : x(`b${p}_${sid(a)}`) > 1e-6) }));
     const node = (v, i, r, p) => { const it = I[v.k], flex = FLEX.has(v.u), real = runsOf(v, i, p);
       if (v.kind === 'crop') { const c = { k: v.k, u: 'Field', kind: 'crop', runs: r, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [], sale: cropSold(v, i) };
-        if (v.ev > 1) c.every = v.ev;
-        if (p != null) { const g = x(`h${1 - p}_${i}`) * busy(v.ev, 1) + x(`h${p}_${i}`) * (busy(v.ev, 0) - 1); if (g > 0.02) c.grow = g; }   // sown at an earlier return, not ripe yet
+        if (v.ev > 1) c.every = v.ev;   // ripe after ev returns (whole)
         return c; }   // runs: fields sown at this return (harvested ev returns later)
       const m = flex ? machOf(Q, v.u, L) : v.Z ? Math.round(x(`yz${i}`)) : machRun(v, i, p), sl = slotsOf(Q, v.u);
       const n = { k: v.k, u: v.u, kind: 'building', runs: r, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, v.Z ? null : p) };
@@ -273,8 +272,7 @@ function makeCalc(G, highs) {
       const nodes = []; let profit = 0, supply = 0;
       V.forEach((v, i) => { if (v.Z) return; const real = runsOf(v, i, p); profit += real * perRunProfit(v.k, L);
         if (v.S) supply += x(`s${p}_${i}`) * Math.max(0, 1 - (eatF[i] || 0) - soldF(v, i)) * I[v.k].t;   // what it makes for the line (what is sold and the feed eaten left out)
-        if (v.kind === 'animal') return; const r = shownRuns(v, i, p), n = r >= 0.02 || v.kind === 'crop' ? node(v, i, r, p) : null;   // less than 1 run in 50 phases: not shown
-        if (n && (r >= 0.02 || n.grow)) nodes.push(n); });
+        if (v.kind === 'animal') return; const r = shownRuns(v, i, p); if (r >= 0.02) nodes.push(node(v, i, r, p)); });   // less than 1 run in 50 phases: not shown
       // buildings (or some of their copies) with nothing to do in the phase (a long product keeps them busy); animals not fed
       const usedM = {}, flexOn = new Set();
       V.forEach((v, i) => { if (v.kind !== 'building' || v.Z) return;

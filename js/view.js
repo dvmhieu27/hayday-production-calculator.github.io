@@ -120,8 +120,8 @@ function phaseNodes(d, i) {
 }
 function recCard(n, fk) {
   const S = C.S;
-  const runs = n.kind === 'crop' ? (n.runs >= 0.02 ? T(S.fieldsN, { n: fmtR(n.runs) }) : '') : '×' + fmtR(n.runs);   // a crop: the fields sown at this return
-  const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.grow ? T(S.growN, { n: fmtR(n.grow) }) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.keep ? T(S.doneK, { k: n.keep }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
+  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);   // a crop: the fields sown at this return
+  const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.ripeK, { k: n.every }) : null, n.keep ? T(S.doneK, { k: n.keep }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
   if (n.kind === 'crop' && fk === ROW) return `<div class="frow" data-id="${esc(n.k)}">${body}</div>`;
@@ -130,9 +130,11 @@ function recCard(n, fk) {
 }
 // the fields of a column: one card, one row per crop (each row its own arrow end)
 const ROW = {};
-const fieldCard = ns => `<div class="tb fld">${mhead('Field', 0)}${ns.map(n => recCard(n, ROW)).join('')}</div>`;
+// the rows of a card with several products: shortest first
+const byT = (a, b) => (a.t || 0) - (b.t || 0);
+const fieldCard = ns => `<div class="tb fld">${mhead('Field', 0)}${ns.slice().sort(byT).map(n => recCard(n, ROW)).join('')}</div>`;
 // the products of a building that queues several (Feed Mill, Smelter) in a column: one card, one block per product, side by side
-const shareCard = (ns, fks) => `<div class="tb fld">${mhead(ns[0].u, ns[0].mach != null ? ns[0].mach : ns[0].cnt, qctl(ns[0].u))}${ns.map((n, j) => recCard(n, { row: true, fk: fks[j] })).join('')}</div>`;
+const shareCard = (ns, fks) => `<div class="tb fld">${mhead(ns[0].u, ns[0].mach != null ? ns[0].mach : ns[0].cnt, qctl(ns[0].u))}${ns.map((n, j) => [n, fks[j]]).sort((a, b) => byT(a[0], b[0])).map(([n, fk]) => recCard(n, { row: true, fk })).join('')}</div>`;
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
 // icons, kept in the bottom-right corner of the screen; the name is in the tooltip and for screen readers
 const ICO = {
