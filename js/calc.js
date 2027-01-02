@@ -155,7 +155,7 @@ function makeCalc(G, highs) {
         plus(pr, `z${i}`, -2 * extCost(v.k)); plus(tm, `z${i}`, 2 * w(v.k)); plus(obj, `z${i}`, Z_EPS); });
       for (let p = 0; p < 2; p++) {
         V.forEach((v, i) => {
-          if (v.kind === 'crop') { add(`h${p}_${i}`); return; }   // fields sown at this return
+          if (v.kind === 'crop') { add(`h${p}_${i}`, F, true); return; }   // fields sown at this return (whole fields)
           if (v.kind === 'animal') {   // all the animals of a kind, or none (a long one: fed every every(t) returns, n ÷ every(t) per phase on average)
             const lg = I[v.k].t > T, fa = lg ? `fa_${i}` : `fa${p}_${i}`; add(`a${p}_${i}`, v.n); if (!has.has(fa)) add(fa, 1, true); plus(fed, `a${p}_${i}`, 1);
             rows.push({ a: { [`a${p}_${i}`]: 1, [fa]: -v.n / every(I[v.k].t) }, s: '=', b: 0 }); return; }
