@@ -130,7 +130,7 @@ function recCard(n, fk) {
   const runs = '×' + fmtR(n.q != null ? n.q : n.runs);   // runs queued at this return (a crop: fields sown; a batch: its runs)
   const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.ripeK, { k: n.every }) : null, n.keep ? T(S.doneK, { k: n.keep }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
-  const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
+  const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(qTime(n)))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
   if (n.kind === 'crop' && fk === ROW) return `<div class="frow" data-id="${esc(n.k)}">${body}</div>`;
   if (fk && fk.row) return `<div class="frow" data-id="${esc(n.k)}">${body}${planIng(n.ing, fk.fk)}${alt}</div>`;   // a product row of a shared card
   return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}${body}${planIng(n.ing, fk)}${alt}</div>`;
@@ -155,6 +155,13 @@ const seg = (d, ic) => { const m = C.recView, t = C.S.viewT;
 // rows of the Per hour / Per run table: the product(s) each building would run, by the tab's profit
 // rows of a table of the other tabs: the products shown there, sorted like the lookup table
 function rowsOf(keys, rows) { const K = new Set(keys); return rows.filter(r => K.has(r.k)); }
+// Recommend table: one row per card, for what is queued at that return: the count (a crop: fields), the time of the whole
+// queue, the ingredients and their value for the whole queue
+const qCnt = n => n.q != null ? n.q : n.runs;
+const qTime = n => n.kind === 'crop' || n.q != null ? n.t : qCnt(n) * n.t;   // fields grow side by side; a batch: one run per machine
+function recRows(nodes, rows) { const by = new Map(rows.map(r => [r.k, r]));
+  return nodes.filter(n => by.has(n.k)).map(n => { const r = by.get(n.k), c = qCnt(n);
+    return Object.assign({}, r, { cnt: c, t: qTime(n), ing: r.ing.map(x => ({ k: x.k, q: Math.round(x.q * c * 100) / 100 })), iv: r.iv == null ? null : Math.round(r.iv * c * 10) / 10 }); }); }
 // short lists under a section title (stock to have, newspaper to buy, buildings not used, animals not fed) as chips,
 // so a long list wraps into a compact block instead of one long line
 const chipRow = (label, items) => items.length ? `<div class="prow"><span class="pl">${esc(label)}</span><span class="chips">${items.join('')}</span></div>` : '';
@@ -461,7 +468,7 @@ function mountTable(host, rows0, opt) {
   { const a = cols.findIndex(c => c[0] === 'i'), b = cols.findIndex(c => c[0] === 'm'); [cols[a], cols[b]] = [cols[b], cols[a]]; }   // building before product, in every table
   const ALLING = new Set(T0.flatMap(r => r.ingN.map(([n]) => norm(n))));
   const show = (c, v) => v == null ? '—' : c === 't' ? ft(v) : ['p', 'p10', 'iv', 'xl', 'xh'].includes(c) ? fmt(v) : v;
-  const cell = (r, c) => c === 'i' ? `${wl(r.k)}${r.y > 1 ? ` <span class="qq">×${r.y}</span>` : ''}` : c === 'ing' ? (r.ingN.length ? r.ingN.map(([n, q, k]) => `<div>${wl(k)}${q !== 1 ? ` <span class="qq">×${esc(q)}</span>` : ''}</div>`).join('') : '—') : c === 'm' ? wl(r.u, true) : esc(show(c, r[c]));
+  const cell = (r, c) => c === 'i' ? `${wl(r.k)}${r.cnt != null ? ` <span class="qq">×${esc(fmtR(r.cnt))}</span>` : r.y > 1 ? ` <span class="qq">×${r.y}</span>` : ''}` : c === 'ing' ? (r.ingN.length ? r.ingN.map(([n, q, k]) => `<div>${wl(k)}${q !== 1 ? ` <span class="qq">×${esc(q)}</span>` : ''}</div>`).join('') : '—') : c === 'm' ? wl(r.u, true) : esc(show(c, r[c]));
   const opts = {}; for (const [c, , t, f] of cols) { if (f !== 'sel') continue; opts[c] = [...new Set(T0.map(r => r[c]).filter(v => v != null))].sort((a, b) => String(a).localeCompare(String(b), S.loc)); }
   for (const c in st.fil) if (st.fil[c] && opts[c]) for (const v of [...st.fil[c]]) if (!opts[c].includes(v)) st.fil[c].delete(v);
   const active = c => c === 'ing' ? !!st.ing.split(',').map(norm).filter(Boolean).length : !!(st.fil[c] && st.fil[c].size);
@@ -544,7 +551,7 @@ function draw(ctx, data) {
     bindNews(out);
     if (ctx.recView === 't' && !data.bad && !data.pending) { const rows = ctx.lookup();
       for (const host of out.querySelectorAll('.ptab')) { const k = host.dataset.ph;
-        mountTable(host, rowsOf((k === 'x' ? data.extra : data.phases[+k].nodes).filter(n => !ONE(n)).map(n => n.k), rows), { key: 'ph' + k }); }
+        mountTable(host, recRows((k === 'x' ? data.extra : data.phases[+k].nodes).filter(n => !ONE(n)), rows), { key: 'ph' + k }); }
       search(); return; }
   } else {
     if (ctx.view === 'h') out.innerHTML = `<p class="legend">${ctx.S.legendH} ${ctx.S.arrH}</p>` + newsPanel() + hourPrepAll(data) + (data.length ? seg(ctx.S.viewD) + (ctx.recView === 't' ? `<div class="ptab"></div>` : `<div class="tbls">${data.map(hourCard).join('')}</div>`) : `<p class="note">${ctx.S.none}</p>`);
