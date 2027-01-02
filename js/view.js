@@ -143,10 +143,16 @@ function phaseInfo(p) {
   const S = C.S;
   const rows = prepRow(p.prep, p.trees)
     + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 && x.free < x.m ? '×' + x.free : null))
-      .concat(p.notFed.map(a => chip(wl(a.u, true)))));
+      .concat(p.notFed.map(a => chip(wl(a.u, true)))))
+    // the rest of the fields (not in the diagram): the animals' feed, crops sown at an earlier return and not ripe yet
+    + chipRow(S.restF, (p.restF || []).flatMap(r => [r.feed ? chip(wl(r.k), T(S.fieldsN, { n: fmtR(r.feed) }), null, ` <span class="q">(${esc(S.feedF)})</span>`) : null,
+        r.grow ? chip(wl(r.k), T(S.fieldsN, { n: fmtR(r.grow) }), null, ` <span class="q">(${esc(S.growF)})</span>`) : null].filter(Boolean)));
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
-const extraInfo = d => { const r = prepRow(d.extraPrep || [], d.extraTrees || []); return r ? `<div class="pinfo">${r}</div>` : ''; };
+// extra production: also the fields that are really free in each phase (spare capacity)
+const extraInfo = d => { const S = C.S;
+  const r = prepRow(d.extraPrep || [], d.extraTrees || []) + chipRow(S.idleFL, d.phases.map((p, i) => p.idleF ? chip(esc(i ? S.phSup : S.phMain), T(S.fieldsN, { n: fmtR(p.idleF) })) : null).filter(Boolean));
+  return r ? `<div class="pinfo">${r}</div>` : ''; };
 const busyNote = S => `<p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>${esc(S.calc)}</p>`;
 function renderRec(d) {
   const S = C.S, mode = C.recView;
@@ -168,7 +174,7 @@ function renderRec(d) {
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
     return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : recCard(n, fk))}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
   d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, phaseNodes(d, i), phaseInfo(p), chains); });
-  if (d.extra.length) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);
+  if (d.extra.length || d.phases.some(p => p.idleF)) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);
   return h;
 }
 // newspaper list (from the level the newspaper opens): item, amount per return, price; kept in the browser

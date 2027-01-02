@@ -241,14 +241,14 @@ function makeCalc(G, highs) {
     // shown (their buildings' capacity is still used). Feed made to be sold is shown.
     const feedOf = {}; V.forEach((v, i) => { if (v.kind === 'animal') for (const [a, qq] of I[v.k].ing) (feedOf[a] = feedOf[a] || []).push([i, qq]); });
     const eaten = k => cyc(p => (feedOf[k] || []).reduce((s, [i, qq]) => s + qq * x(`a${p}_${i}`), 0));             // per cycle
-    const shown = {}, hidUse = {}, eatF = {};
+    const shown = {}, hidUse = {}, eatF = {}, cropF = {};   // cropF: part of a crop's harvest the animals' feed takes
     V.forEach((v, i) => { if (v.kind !== 'building' || !feedOf[v.k]) return;
       const madeLine = v.Z ? 2 * x(`z${i}`) * I[v.k].y : cyc(p => x(`s${p}_${i}`)) * I[v.k].y; if (!(madeLine > 1e-9)) return;
       const f = Math.min(1, eaten(v.k) / madeLine); eatF[i] = f;                                                      // part of the feed eaten
       shown[i] = p => v.Z ? x(`z${i}`) * (1 - f) : x(`s${p}_${i}`) * (1 - f) + x(`x${p}_${i}`);
       for (const [a, qq] of I[v.k].ing) hidUse[a] = (hidUse[a] || 0) + qq * f * (v.Z ? 2 * x(`z${i}`) : cyc(p => x(`s${p}_${i}`))); });
     V.forEach((v, i) => { if (v.kind !== 'crop' || !hidUse[v.k]) return; const net = (I[v.k].y - 1) * cyc(p => runsOf(v, i, p)); if (!(net > 1e-9)) return;
-      const f = Math.min(1, hidUse[v.k] / net); shown[i] = p => runsOf(v, i, p) * (1 - f); });
+      const f = Math.min(1, hidUse[v.k] / net); cropF[i] = f; shown[i] = p => runsOf(v, i, p) * (1 - f); });
     const soldF = (v, i) => { const made = cyc(p => x(`s${p}_${i}`)) * I[v.k].y; return made > 1e-9 ? Math.min(1, cyc(p => x(`o${p}_${sid(v.k)}`)) / made) : 0; };   // share sold
     const cropSold = (v, i) => { const net = (I[v.k].y - 1) * cyc(p => runsOf(v, i, p)), sold = cyc(p => x(`o${p}_${sid(v.k)}`)); return net > 1e-9 && sold >= net - 1e-6; };
     const shownRuns = (v, i, p) => shown[i] ? shown[i](p) : runsOf(v, i, p);
@@ -277,7 +277,13 @@ function makeCalc(G, highs) {
         if (FLEX.has(v.u)) { if (runsOf(v, i, p) > 1e-6) flexOn.add(v.u); return; }
         usedM[v.u] = (usedM[v.u] || 0) + machRun(v, i, p); });
       const notFed = V.filter((v, i) => v.kind === 'animal' && x(`a${p}_${i}`) < 1e-6).map(v => ({ u: v.u, k: v.k }));
-      return { nodes, profit, supply, usedM, flexOn, notFed };
+      // the fields the diagram does not show: sown now for the animals' feed, still growing from an earlier return, empty
+      const restF = []; let taken = 0;
+      V.forEach((v, i) => { if (v.kind !== 'crop') return; const hp = x(`h${p}_${i}`), occ = hp * busy(v.ev, 0) + x(`h${1 - p}_${i}`) * busy(v.ev, 1);
+        if (occ < 1e-6) return; taken += occ; const feed = hp * (cropF[i] || 0), grow = occ - hp;
+        if (feed > 0.05 || grow > 0.05) restF.push({ k: v.k, feed: feed > 0.05 ? feed : 0, grow: grow > 0.05 ? grow : 0 }); });
+      const idleF = F - taken > 0.05 ? F - taken : 0;
+      return { nodes, profit, supply, usedM, flexOn, notFed, restF, idleF };
     });
     // a machine running a product longer than T is still busy with it in the other phase
     // (and one whose queue from the other phase runs past the return: more than T of work for its machines)
