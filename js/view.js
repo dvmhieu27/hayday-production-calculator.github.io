@@ -49,8 +49,15 @@ function graphs(nodes, joinCrops) {      // joinCrops: all the fields in one cha
     for (const n of ns) lv(n);
     for (const n of [...ns].sort((a, b) => lay[b] - lay[a])) if (ch[n].length) lay[n] = Math.min(...ch[n].map(c => lay[c])) - 1;
     if (joinCrops) for (const n of ns) if (S.get(n).kind === 'crop') lay[n] = 0;   // all the fields in the first column, one card
-    if (joinCrops) { const byU = {}; for (const n of ns) { const u = S.get(n).u; if (C.flex.includes(u) && !ch[n].length) (byU[u] = byU[u] || []).push(n); }
-      for (const u in byU) { const m = Math.max(...byU[u].map(n => lay[n])); for (const n of byU[u]) lay[n] = m; } }   // a shared building's end products: one column, one card
+    // the products of one building: one column, one card (unless one is made from another there); what they make for
+    // moves right when needed
+    if (joinCrops) { const byU = {}; for (const n of ns) { const x = S.get(n); if (x.kind === 'building') (byU[x.u] = byU[x.u] || []).push(n); }
+      for (const u in byU) { const g = byU[u]; if (g.length < 2 || g.some(a => ch[a].some(b => g.includes(b)))) continue;
+        const m = Math.max(...g.map(n => lay[n])); for (const n of g) lay[n] = m; }
+      for (let it = 0, moved = true; moved && it < 50; it++) { moved = false;
+        for (const n of ns) for (const c of ch[n]) if (lay[c] <= lay[n]) { lay[c] = lay[n] + 1; moved = true; }
+        for (const u in byU) { const g = byU[u]; if (g.length < 2 || g.some(a => ch[a].some(b => g.includes(b)))) continue;
+          const m = Math.max(...g.map(n => lay[n])); for (const n of g) if (lay[n] !== m) { lay[n] = m; moved = true; } } } }
     const nr = Math.max(...Object.values(lay)) + 1, rows = Array.from({ length: nr }, () => []);
     for (const n of [...ns].sort((a, b) => C.item(a).localeCompare(C.item(b)))) rows[lay[n]].push(n);
     for (let it = 0; it < 4; it++) {
@@ -68,7 +75,7 @@ const er = (g, card, fields) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] 
   // fields: the crops of a column go first, in one Field card
   const col = r => { if (!fields) return r.map(k => card(g.n[k], fk[k])).join('');
     const cr = r.filter(k => g.n[k].kind === 'crop'), rest = r.filter(k => g.n[k].kind !== 'crop'), done = new Set(); let h = cr.length ? fields(cr.map(k => g.n[k])) : '';
-    for (const k of rest) { if (done.has(k)) continue; const n = g.n[k], same = C.flex.includes(n.u) ? rest.filter(j => g.n[j].u === n.u) : [k];
+    for (const k of rest) { if (done.has(k)) continue; const n = g.n[k], same = n.kind === 'building' ? rest.filter(j => g.n[j].u === n.u && g.n[j].kind === 'building') : [k];
       same.forEach(j => done.add(j)); h += same.length > 1 ? shareCard(same.map(j => g.n[j]), same.map(j => fk[j])) : card(n, fk[k]); }
     return h; };
   return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${col(r)}</div>`).join('')}</div>`; };
@@ -120,7 +127,7 @@ function phaseNodes(d, i) {
 }
 function recCard(n, fk) {
   const S = C.S;
-  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.runs) }) : '×' + fmtR(n.runs);   // a crop: the fields sown at this return
+  const runs = '×' + fmtR(n.q != null ? n.q : n.runs);   // runs queued at this return (a crop: fields sown; a batch: its runs)
   const info = [n.pri ? esc(S.feedPri) : null, n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.ripeK, { k: n.every }) : null, n.keep ? T(S.doneK, { k: n.keep }) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
@@ -133,8 +140,10 @@ const ROW = {};
 // the rows of a card with several products: shortest first
 const byT = (a, b) => (a.t || 0) - (b.t || 0);
 const fieldCard = ns => `<div class="tb fld">${mhead('Field', 0)}${ns.slice().sort(byT).map(n => recCard(n, ROW)).join('')}</div>`;
-// the products of a building that queues several (Feed Mill, Smelter) in a column: one card, one block per product, side by side
-const shareCard = (ns, fks) => `<div class="tb fld">${mhead(ns[0].u, ns[0].mach != null ? ns[0].mach : ns[0].cnt, qctl(ns[0].u))}${ns.map((n, j) => [n, fks[j]]).sort((a, b) => byT(a[0], b[0])).map(([n, fk]) => recCard(n, { row: true, fk })).join('')}</div>`;
+// the products of one building in a column: one card, one block per product (a secondary-phase reference without a count)
+const shareCard = (ns, fks) => { const h = ns.find(n => !n.ghost) || ns[0];
+  return `<div class="tb fld">${mhead(h.u, 0, h.ghost ? '' : qctl(h.u))}${ns.map((n, j) => [n, fks[j]]).sort((a, b) => byT(a[0], b[0]))
+    .map(([n, fk]) => n.ghost ? `<div class="frow" data-id="${esc(n.k)}"><div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${note(ft(n.t))}</div></div>${planIng(n.ing, fk)}</div>` : recCard(n, { row: true, fk })).join('')}</div>`; };
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
 // icons, kept in the bottom-right corner of the screen; the name is in the tooltip and for screen readers
 const ICO = {
