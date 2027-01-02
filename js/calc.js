@@ -100,7 +100,7 @@ function makeCalc(G, highs) {
   // production buildings the player can set (queue slots, number of buildings)
   const buildings = L => Object.keys(G.PB).filter(u => G.PB[u] <= L && G.count(u, L) > 0 && !(G.SRC[u] && G.SRC[u].nosell))
     .sort((a, b) => G.PB[a] - G.PB[b] || (a < b ? -1 : 1)).map(u => ({ u, n: G.count(u, L) }));
-  const FEED_W = 1e4, Z_EPS = 1e-3, Y_EPS = 1e-3, BAL_W = 1e3;   // BAL_W: 1 field more in one phase weighs like 1000 building minutes   // weight of an animal fed (before any profit); tiny preference for extra production
+  const Z_EPS = 1e-3, Y_EPS = 1e-3, BAL_W = 1e3;   // tiny preference for extra production; BAL_W: 1 field more in one phase weighs like 1000 building minutes
   function phases(L, T, Q = {}) {
     const F = G.fields(L), out = { T };
     if (!(T > 0)) return Object.assign(out, { bad: true });
@@ -194,15 +194,20 @@ function makeCalc(G, highs) {
           for (const n in use) plus(bal, n, use[n]); for (const n in made) plus(bal, n, -made[n]);
           rows.push({ a: bal, s: '=', b: 0 }); }
       }
+      // whole products: the runs of a product over the cycle (both phases) are a whole number; one run may start in a
+      // phase and end in the next (a product longer than 2T is always kept in the queue: its machines stay busy with it)
+      V.forEach((v, i) => { if (v.kind !== 'building' || I[v.k].t > 2 * T) return; const a = {};
+        if (v.Z) a[`z${i}`] = 2; else for (let p = 0; p < 2; p++) for (const md of ['s', 'x']) if (has.has(`${md}${p}_${i}`)) a[`${md}${p}_${i}`] = 1;
+        if (!Object.keys(a).length) return; add(`n_${i}`, null, true); a[`n_${i}`] = -1; rows.push({ a, s: '=', b: 0 }); });
       // the fields of each crop are split evenly between the 2 phases where the profit allows it (d…: how far apart the
       // phases are), so every phase sows for the line and for the animals instead of one phase doing all of one
       // (the runs of a building's product too, with less weight: a queue spread over both returns rather than piled on one)
       bal = {}; V.forEach((v, i) => { const r = v.kind === 'crop' ? 'h' : v.kind === 'building' && !v.Z ? 's' : null; if (!r) return;
         const d = `d${i}`; add(d); bal[d] = r === 'h' ? BAL_W : BAL_W / 10;
         rows.push({ a: { [d]: 1, [`${r}0_${i}`]: -1, [`${r}1_${i}`]: 1 }, s: '>=', b: 0 }, { a: { [d]: 1, [`${r}0_${i}`]: 1, [`${r}1_${i}`]: -1 }, s: '>=', b: 0 }); });
-      // step 1: the most animals fed, then the highest profit; step 2: with that, fields split evenly first, then the least building time
+      // step 1: the highest profit (an animal kind is fed only when that adds to it); step 2: with that, fields split evenly first, then the least building time
       const opt = { presolve: 'on', mip_rel_gap: 1e-7, time_limit: 60 };
-      const o1 = {}; for (const n in pr) plus(o1, n, pr[n]); for (const n in fed) plus(o1, n, FEED_W * fed[n]); for (const n in obj) plus(o1, n, obj[n]);
+      const o1 = {}; for (const n in pr) plus(o1, n, pr[n]); for (const n in obj) plus(o1, n, obj[n]);
       const r1 = highs.solve(milpText(names, ints, ub, rows, o1), opt);
       if (!/Optimal|Time limit/.test(r1.Status)) throw new Error('MILP ' + r1.Status);
       R = r1; x = n => { const c = R.Columns[n]; return c ? Math.max(0, c.Primal) : 0; };
