@@ -161,7 +161,7 @@ function phaseInfo(p) {
   const S = C.S;
   const rows = prepRow(p.prep, p.trees)
     + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 && x.free < x.m ? '×' + x.free : null))
-      .concat(p.notFed.map(a => chip(wl(a.u, true)))));
+      .concat(p.notFed.map(a => chip(`<span>${T(esc(S.habN), { n: fmt(a.free), hab: wl(a.hab, true), m: fmt(a.n), ani: wl(a.u, true) })}</span>`))));   // habitats not fed, with their animals
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
 // extra production: also the fields that are really free in each phase (spare capacity)

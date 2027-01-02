@@ -115,7 +115,7 @@ function makeCalc(G, highs) {
     let V = [];
     for (const k in I) { const it = I[k]; if (!okAt(k, L) || it.t <= 0) continue;
       if (it.kind === 'crop') { if (F > 0) V.push({ k, u: 'Field', kind: 'crop', ev: every(it.t) }); }   // harvested ev returns after it is sown
-      else if (it.kind === 'animal') { const n = G.animals(it.src, L); if (n > 0) V.push({ k, u: it.src, kind: 'animal', n }); }
+      else if (it.kind === 'animal') { const n = G.animals(it.src, L), A = G.ANIMAL[it.src]; if (n > 0) V.push({ k, u: it.src, kind: 'animal', n, cap: A.cap, H: Math.round(n / A.cap), hab: A.hab }); }   // H habitats of cap animals
       else if (it.kind === 'building' && !it.nosell && machOf(Q, it.src, L) > 0) V.push({ k, u: it.src, kind: 'building' }); }
     for (;;) { const mk = new Set(V.map(v => v.k));
       const ok = V.filter(v => I[v.k].ing.every(([a]) => lv(a) && (ext(a) || inNews(a) || mk.has(a))));
@@ -156,9 +156,9 @@ function makeCalc(G, highs) {
       for (let p = 0; p < 2; p++) {
         V.forEach((v, i) => {
           if (v.kind === 'crop') { add(`h${p}_${i}`, F, true); return; }   // fields sown at this return (whole fields)
-          if (v.kind === 'animal') {   // all the animals of a kind, or none (a long one: fed every every(t) returns, n ÷ every(t) per phase on average)
-            const lg = I[v.k].t > T, fa = lg ? `fa_${i}` : `fa${p}_${i}`; add(`a${p}_${i}`, v.n); if (!has.has(fa)) add(fa, 1, true); plus(fed, `a${p}_${i}`, 1);
-            rows.push({ a: { [`a${p}_${i}`]: 1, [fa]: -v.n / every(I[v.k].t) }, s: '=', b: 0 }); return; }
+          if (v.kind === 'animal') {   // whole habitats fed (fa: how many; a long one: fed every every(t) returns, fa × cap ÷ every(t) per phase on average)
+            const lg = I[v.k].t > T, fa = lg ? `fa_${i}` : `fa${p}_${i}`; add(`a${p}_${i}`, v.n); if (!has.has(fa)) add(fa, v.H, true); plus(fed, `a${p}_${i}`, 1);
+            rows.push({ a: { [`a${p}_${i}`]: 1, [fa]: -v.cap / every(I[v.k].t) }, s: '=', b: 0 }); return; }
           if (v.Z) return;
           for (const md of ['s', 'x']) { if (!v[md.toUpperCase()]) continue; const r = `${md}${p}_${i}`; add(r);
             if (!FLEX.has(v.u)) { const y = `y${r}`; add(y, machOf(Q, v.u, L), true); yOf[r] = y; machRows(r, y, v); }
@@ -278,7 +278,9 @@ function makeCalc(G, highs) {
       V.forEach((v, i) => { if (v.kind !== 'building' || v.Z) return;
         if (FLEX.has(v.u)) { if (runsOf(v, i, p) > 1e-6) flexOn.add(v.u); return; }
         usedM[v.u] = (usedM[v.u] || 0) + machRun(v, i, p); });
-      const notFed = V.filter((v, i) => v.kind === 'animal' && x(`a${p}_${i}`) < 1e-6).map(v => ({ u: v.u, k: v.k }));
+      // habitats not fed in the phase (and their animals)
+      const notFed = V.map((v, i) => { if (v.kind !== 'animal') return null; const fa = Math.round(x(I[v.k].t > T ? `fa_${i}` : `fa${p}_${i}`)), free = v.H - fa;
+        return free > 0 ? { u: v.u, k: v.k, hab: v.hab, free, n: free * v.cap } : null; }).filter(Boolean);
       // fields really free in the phase (shown under the extra production)
       let taken = 0; V.forEach((v, i) => { if (v.kind === 'crop') taken += x(`h${p}_${i}`) * busy(v.ev, 0) + x(`h${1 - p}_${i}`) * busy(v.ev, 1); });
       const idleF = F - taken > 0.05 ? F - taken : 0;

@@ -103,7 +103,8 @@ function readGame(D) {
   // animals: habitats x capacity per level
   const ANIMAL = {};
   for (const r of T('animals')) { if (!r.Good || yes(r.PendingRelease)) continue; ANIMAL[r.Name] = { level: num(r.UnlockLevel), feed: r.Feed, good: r.Good, cap: 0, col: null }; SRC[r.Name] = { tid: r.TID, kind: 'animal' }; }
-  for (const r of T('animal_habitats')) if (ANIMAL[r.Animal]) { ANIMAL[r.Animal].cap = num(r.Capacity); ANIMAL[r.Animal].col = r.MaxHabitatsColumnName; }
+  // the habitat of each animal: how many animals one holds (Capacity), how many habitats a level allows, its name
+  for (const r of T('animal_habitats')) if (ANIMAL[r.Animal]) { ANIMAL[r.Animal].cap = num(r.Capacity); ANIMAL[r.Animal].col = r.MaxHabitatsColumnName; ANIMAL[r.Animal].hab = r.Name; SRC[r.Name] = { tid: r.TID, kind: 'habitat' }; }
   const GOODOF = {}; for (const a in ANIMAL) GOODOF[ANIMAL[a].good] = a;
   for (const r of T('animal_goods')) { if (yes(r.PendingRelease) || !GOODOF[r.Name]) continue; const a = ANIMAL[GOODOF[r.Name]];
     add(r.Name, { kind: 'animal', src: GOODOF[r.Name], level: Math.max(num(r.UnlockLevel), a.level), t: minutes(r), y: 1, price: price(r.DumbValue), p1: price1(r.DumbValue), ing: a.feed ? [[a.feed, 1]] : [], tid: r.TID }); }
