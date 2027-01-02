@@ -19,7 +19,7 @@ const ingLi = (i, fk) => { const f = fk && fk.has(i.k);
   return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${ingDesc(i.k) ? note(ingDesc(i.k)) : ''}</li>`; };
 const ingUl = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => ingLi(i, fk)).join('')}</ul>` : '';
 const mhead = (u, cnt, extra) => { const c = C.color(u);
-  return `<div class="th"><span class="mch" style="background:${c};color:${ink(c)}">${wl(u, true)}</span>${cnt > 1 ? ` <span class="q">×${fmt(cnt)}</span>` : ''}${extra || ''}</div>`; };
+  return `<div class="th"><span class="mch" style="background:${c};color:${ink(c)}">${wl(u, true)}</span>${cnt > 1 && !extra ? ` <span class="q">×${fmt(cnt)}</span>` : ''}${extra || ''}</div>`; };   // with the slot / machine fields beside it, no ×n
 
 // ---------- cards of the Per hour / Per run tabs ----------
 function bestCard(x, unit) {
@@ -66,7 +66,7 @@ const er = (g, card, fields) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] 
   // fields: the crops of a column go first, in one Field card
   const col = r => { if (!fields) return r.map(k => card(g.n[k], fk[k])).join('');
     const cr = r.filter(k => g.n[k].kind === 'crop'); return (cr.length ? fields(cr.map(k => g.n[k])) : '') + r.filter(k => g.n[k].kind !== 'crop').map(k => card(g.n[k], fk[k])).join(''); };
-  return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${col(r)}</div>`).join('')}</div>`; };
+  return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, g.n[b].feed ? '__pk' : a])))}'><svg></svg>${g.r.map(r => `<div class="col">${col(r)}</div>`).join('')}</div>`; };
 
 // ---------- Recommend: the line for each countdown ----------
 // sources that make only one thing (a fruit tree, an animal, a bee hive…) are not drawn and not named: nobody forgets where they come from
@@ -101,9 +101,11 @@ function qLayout(box) {
 // secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), drawn like any card and
 // linked to what uses it here
 const ghostCard = (n, fk) => `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${note(ft(n.t))}</div></div>${planIng(n.ing, fk)}</div>`;
-// the feed the animals eat: one generic card (the Feed Mill's wiki page), no feed named
-const feedCard = (n, fk) => { const S = C.S;
-  return `<div class="tb" data-id="__feed">${mhead(n.u, n.mach, qctl(n.u))}<div class="pcs"><div><span class="pc pk" data-r="__pk"><a class="wk" href="${esc(C.link(n.u, true))}" target="_blank" rel="noopener">${esc(S.feedN)}</a></span> <span class="qq">×${fmtR(n.runs)}</span>${n.t ? note(ft(n.t)) : ''}</div></div>${planIng(n.ing, fk)}</div>`; };
+// the feed the animals eat: one generic card, in plain text (not a product: no link, no time, no ingredients), saying it is
+// for the animals; under it the feeds made here for the animals that are fed, each with its runs. Arrows end at its title.
+const feedCard = n => { const S = C.S;
+  return `<div class="tb" data-id="__feed">${mhead(n.u, n.mach, qctl(n.u))}<div class="pcs"><div><span class="pc fdn" data-r="__pk">${esc(S.feedN)}</span>${note(esc(S.feedUse))}</div></div>`
+    + `<ul class="ing">${n.mix.map(m => `<li><span class="in" data-r="${esc(m.k)}">${wl(m.k)}</span> <span class="qq">×${fmtR(m.runs)}</span></li>`).join('')}</ul></div>`; };
 // what a phase shows: in the secondary phase, what it makes for the main phase goes to the main-phase products that use it
 // (those products alone, not their whole chain); "only made to sell in this phase" marks a building (or the fields) that
 // works for the line in the plan but only makes something to sell on this card — not a building that only makes end products
@@ -180,7 +182,7 @@ function renderRec(d) {
     return head + info + draw(nodes);
   };
   const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)), true);
-    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : n.feed ? feedCard(n, fk) : recCard(n, fk), fieldCard)}</div></div>`
+    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : n.feed ? feedCard(n) : recCard(n, fk), fieldCard)}</div></div>`
       : (n => n.feed ? feedCard(n) : n.kind === 'crop' ? fieldCard([n]) : recCard(n))(Object.values(g.n)[0])).join('')}</div>`; };
   d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, phaseNodes(d, i), phaseInfo(p), chains); });
   if (d.extra.length || d.phases.some(p => p.idleF)) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);

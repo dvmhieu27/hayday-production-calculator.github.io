@@ -251,10 +251,10 @@ function makeCalc(G, highs) {
       V.forEach((v, i) => { if (!(eatF[i] > 0) || !!v.Z !== (p == null)) return; const r = (v.Z ? x(`z${i}`) : x(`s${p}_${i}`)) * eatF[i];
         if (r > 1e-6) { mix.push({ k: v.k, runs: r }); u = v.u; } });
       const runs = mix.reduce((s, m) => s + m.runs, 0); if (!(runs >= 0.02)) return null;
-      const one = mix.length === 1 ? mix[0].k : null, ing = [];
+      const ing = [];
       for (const m of mix) for (const g of ingOf(m.k, p)) { const o = ing.find(z => z.k === g.k); if (o) o.news = o.news || g.news; else ing.push(Object.assign({}, g)); }
-      if (!one) for (const g of ing) g.q = null;   // several feeds: their ingredients without amounts
-      return { k: '__feed', feed: true, u, kind: 'building', runs, mix, cnt: machOf(Q, u, L), mach: machOf(Q, u, L), slots: slotsOf(Q, u), t: one ? I[one].t : null, ing }; };
+      // ing: only what is made here (for the arrows; what is bought in the newspaper has none)
+      return { k: '__feed', feed: true, u, kind: 'building', runs, mix, cnt: machOf(Q, u, L), mach: machOf(Q, u, L), slots: slotsOf(Q, u), ing: ing.filter(g => !g.news) }; };
     const soldF = (v, i) => { const made = cyc(p => x(`s${p}_${i}`)) * I[v.k].y; return made > 1e-9 ? Math.min(1, cyc(p => x(`o${p}_${sid(v.k)}`)) / made) : 0; };   // share sold
     const cropSold = (v, i) => { const net = (I[v.k].y - 1) * cyc(p => runsOf(v, i, p)), sold = cyc(p => x(`o${p}_${sid(v.k)}`)); return net > 1e-9 && sold >= net - 1e-6; };
     const shownRuns = (v, i, p) => shown[i] ? shown[i](p) : runsOf(v, i, p);
