@@ -33,12 +33,13 @@ function renderBest(d, legend, unit) {
 
 // ---------- diagrams: an arrow from the building that makes an ingredient to the one that uses it ----------
 function stableSort(arr, key) { return arr.map((v, i) => [key(v), i, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }
-function graphs(nodes) {      // nodes: [{k, ing:[{k}] , ...}] -> connected chains laid out in columns
+function graphs(nodes, joinCrops) {      // joinCrops: all the fields in one chain (Recommend); nodes: [{k, ing:[{k}] , ...}] -> connected chains laid out in columns
   const S = new Map(); nodes.forEach(n => S.set(n.k, n));
   // an arrow: the producer makes the ingredient for the line (a Recommend card that only makes something to sell has none)
   const E = []; for (const n of nodes) for (const i of n.ing) if (S.has(i.k) && i.k !== n.k && S.get(i.k).sale !== true) E.push([i.k, n.k]);
   const comp = {}; for (const k of S.keys()) comp[k] = k; const f = x => { while (comp[x] !== x) x = comp[x]; return x; };
   for (const [a, b] of E) comp[f(a)] = f(b);
+  if (joinCrops) { const cr = nodes.filter(n => n.kind === 'crop').map(n => n.k); for (const k of cr.slice(1)) comp[f(k)] = f(cr[0]); }
   const G = new Map(); for (const k of S.keys()) { const r = f(k); if (!G.has(r)) G.set(r, []); G.get(r).push(k); }
   const out = [];
   for (const ks of G.values()) {
@@ -47,6 +48,7 @@ function graphs(nodes) {      // nodes: [{k, ing:[{k}] , ...}] -> connected chai
     const lay = {}; const lv = n => { if (!(n in lay)) { lay[n] = 0; lay[n] = 1 + Math.max(-1, ...par[n].map(lv)); } return lay[n]; };
     for (const n of ns) lv(n);
     for (const n of [...ns].sort((a, b) => lay[b] - lay[a])) if (ch[n].length) lay[n] = Math.min(...ch[n].map(c => lay[c])) - 1;
+    if (joinCrops) for (const n of ns) if (S.get(n).kind === 'crop') lay[n] = 0;   // all the fields in the first column, one card
     const nr = Math.max(...Object.values(lay)) + 1, rows = Array.from({ length: nr }, () => []);
     for (const n of [...ns].sort((a, b) => C.item(a).localeCompare(C.item(b)))) rows[lay[n]].push(n);
     for (let it = 0; it < 4; it++) {
@@ -60,8 +62,11 @@ function graphs(nodes) {      // nodes: [{k, ing:[{k}] , ...}] -> connected chai
   }
   return out.sort((a, b) => Object.keys(b.n).length - Object.keys(a.n).length || b.val - a.val);
 }
-const er = (g, card) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] || new Set()).add(a));
-  return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${r.map(k => card(g.n[k], fk[k])).join('')}</div>`).join('')}</div>`; };
+const er = (g, card, fields) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] = fk[b] || new Set()).add(a));
+  // fields: the crops of a column go first, in one Field card
+  const col = r => { if (!fields) return r.map(k => card(g.n[k], fk[k])).join('');
+    const cr = r.filter(k => g.n[k].kind === 'crop'); return (cr.length ? fields(cr.map(k => g.n[k])) : '') + r.filter(k => g.n[k].kind !== 'crop').map(k => card(g.n[k], fk[k])).join(''); };
+  return `<div class="er" data-e='${esc(JSON.stringify(g.e.map(([a, b]) => [a, b, a])))}'><svg></svg>${g.r.map(r => `<div class="col">${col(r)}</div>`).join('')}</div>`; };
 
 // ---------- Recommend: the line for each countdown ----------
 // sources that make only one thing (a fruit tree, an animal, a bee hive…) are not drawn and not named: nobody forgets where they come from
@@ -93,30 +98,36 @@ function qLayout(box) {
   list.style.gridTemplateColumns = Array(N).fill('max-content max-content').join(' ');
   rows.forEach((r, i) => r.classList.toggle('qc0', i % N === 0));
 }
-// secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), shown faded
-const ghostCard = (n, fk) => `<div class="tb ghost" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.item)}</span>${note(esc(C.S.phMain))}</div></div>${planIng(n.ing, fk)}</div>`;
+// secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), drawn like any card and
+// linked to what uses it here
+const ghostCard = (n, fk) => `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${note(ft(n.t))}</div></div>${planIng(n.ing, fk)}</div>`;
+// the feed the animals eat: one generic card (the Feed Mill's wiki page), no feed named
+const feedCard = (n, fk) => { const S = C.S;
+  return `<div class="tb" data-id="__feed">${mhead(n.u, n.mach, qctl(n.u))}<div class="pcs"><div><span class="pc pk" data-r="__pk"><a class="wk" href="${esc(C.link(n.u, true))}" target="_blank" rel="noopener">${esc(S.feedN)}</a></span> <span class="qq">×${fmtR(n.runs)}</span>${n.t ? note(ft(n.t)) : ''}</div></div>${planIng(n.ing, fk)}</div>`; };
 // what a phase shows: in the secondary phase, what it makes for the main phase goes to the main-phase products that use it
-// (those products alone, not their whole chain); a building that only makes something to sell in this phase says so when
-// it works for the line in the other phase or nothing here links to it
+// (those products alone, not their whole chain); "only made to sell in this phase" marks a building (or the fields) that
+// works for the line in the plan but only makes something to sell on this card — not a building that only makes end products
 function phaseNodes(d, i) {
   let list = d.phases[i].nodes.map(n => Object.assign({}, n)); const other = d.phases[1 - i].nodes;
   if (i === 1) { const sup = new Set(list.filter(n => n.kind === 'crop' ? !n.sale : n.line > 1e-6).map(n => n.k)), here = new Set(list.map(n => n.k));
-    list = list.concat(other.filter(c => !here.has(c.k) && c.ing.some(g => sup.has(g.k)))
-      .map(c => ({ ghost: true, k: 'g:' + c.k, item: c.k, u: c.u, kind: c.kind, ing: c.ing.filter(g => sup.has(g.k)) }))); }
-  // a card that only sells has no arrow out, so it is linked when an arrow reaches it (an ingredient made here for the line)
-  const lineHere = new Set(list.filter(m => !m.sale).map(m => m.k));
-  for (const n of list) { if (n.ghost || !n.sale) continue;
-    const linked = n.ing.some(g => lineHere.has(g.k));
-    if (!linked || (n.kind === 'building' && other.some(m => m.u === n.u && m.line > 1e-6))) n.onlySell = true; }
+    list = list.concat(other.filter(c => !c.feed && !here.has(c.k) && c.ing.some(g => sup.has(g.k)))
+      .map(c => ({ ghost: true, k: c.k, u: c.u, kind: c.kind, t: c.t, ing: c.ing.filter(g => sup.has(g.k)) }))); }
+  const all = list.concat(other), lineRole = u => all.some(m => !m.ghost && m.u === u && (m.kind === 'crop' ? !m.sale : m.line > 1e-6));
+  for (const n of list) if (!n.ghost && n.sale && lineRole(n.u)) n.onlySell = true;
   return list;
 }
 function recCard(n, fk) {
   const S = C.S;
-  const runs = n.kind === 'crop' ? T(S.fieldsN, { n: fmtR(n.occ != null ? n.occ : n.runs) }) : '×' + fmtR(n.runs);   // a crop: the fields it takes
-  const info = [n.onlySell ? esc(S.onlySell) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.keep ? esc(S.keepQ) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
+  const runs = n.kind === 'crop' ? (n.runs >= 0.02 ? T(S.fieldsN, { n: fmtR(n.runs) }) : '') : '×' + fmtR(n.runs);   // a crop: the fields sown at this return
+  const info = [n.onlySell ? esc(S.onlySell) : null, n.grow ? T(S.growN, { n: fmtR(n.grow) }) : null, n.every > 1 ? T(S.everyK, { k: n.every }) : null, n.keep ? esc(S.keepQ) : null, n.qEnd ? T(S.qEnd, { t: ft(n.qEnd) }) : null].filter(Boolean).join(' · ');
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
-  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>${planIng(n.ing, fk)}${alt}</div>`;
+  const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(n.t))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
+  if (n.kind === 'crop' && fk === ROW) return `<div class="frow" data-id="${esc(n.k)}">${body}</div>`;
+  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}${body}${planIng(n.ing, fk)}${alt}</div>`;
 }
+// the fields of a column: one card, one row per crop (each row its own arrow end)
+const ROW = {};
+const fieldCard = ns => `<div class="tb fld">${mhead('Field', 0)}${ns.map(n => recCard(n, ROW)).join('')}</div>`;
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
 // icons, kept in the bottom-right corner of the screen; the name is in the tooltip and for screen readers
 const ICO = {
@@ -143,10 +154,7 @@ function phaseInfo(p) {
   const S = C.S;
   const rows = prepRow(p.prep, p.trees)
     + chipRow(S.unused, p.unused.map(x => chip(wl(x.u, true), x.m > 1 && x.free < x.m ? '×' + x.free : null))
-      .concat(p.notFed.map(a => chip(wl(a.u, true)))))
-    // the rest of the fields (not in the diagram): the animals' feed, crops sown at an earlier return and not ripe yet
-    + chipRow(S.restF, (p.restF || []).flatMap(r => [r.feed ? chip(wl(r.k), T(S.fieldsN, { n: fmtR(r.feed) }), null, ` <span class="q">(${esc(S.feedF)})</span>`) : null,
-        r.grow ? chip(wl(r.k), T(S.fieldsN, { n: fmtR(r.grow) }), null, ` <span class="q">(${esc(S.growF)})</span>`) : null].filter(Boolean)));
+      .concat(p.notFed.map(a => chip(wl(a.u, true)))));
   return rows ? `<div class="pinfo">${rows}</div>` : '';
 }
 // extra production: also the fields that are really free in each phase (spare capacity)
@@ -171,8 +179,9 @@ function renderRec(d) {
     if (mode === 't') return `<section class="pwrap">${head}${info}<div class="ptab" data-ph="${key}"></div></section>`;
     return head + info + draw(nodes);
   };
-  const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)));
-    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : recCard(n, fk))}</div></div>` : recCard(Object.values(g.n)[0])).join('')}</div>`; };
+  const chains = nodes => { const gs = graphs(nodes.filter(n => !ONE(n)), true);
+    return `<div class="chains">${gs.map(g => Object.keys(g.n).length > 1 ? `<div class="grp"><div class="comps">${er(g, (n, fk) => n.ghost ? ghostCard(n, fk) : n.feed ? feedCard(n, fk) : recCard(n, fk), fieldCard)}</div></div>`
+      : (n => n.feed ? feedCard(n) : n.kind === 'crop' ? fieldCard([n]) : recCard(n))(Object.values(g.n)[0])).join('')}</div>`; };
   d.phases.forEach((p, i) => { h += sec(i, `${i ? S.phSup : S.phMain} <span class="q">· ${fmt(p.profit)} ${S.coins}</span>`, phaseNodes(d, i), phaseInfo(p), chains); });
   if (d.extra.length || d.phases.some(p => p.idleF)) h += sec('x', `${S.extra} <span class="q">· ${fmt(d.extraProfit)} ${S.coins}</span>`, d.extra, extraInfo(d), chains);
   return h;
@@ -313,12 +322,12 @@ function arrows() {
       return `<g class="ar" data-a="${esc(a)}" data-b="${esc(b)}" data-n="${esc(n)}"><path class="hit" d="${d0}"/><circle cx="${x1}" cy="${p.y}" r="2.5"/><path class="ln" d="${d0}"/><path class="hd" d="M${x2 - 7} ${q.y - 4.5}L${x2} ${q.y}L${x2 - 7} ${q.y + 4.5}Z"/></g>`; }).join('');
     // hover an arrow, the product it starts from or an ingredient it goes to: every branch from that product lights up
     const key = el => { if (!el || !el.closest) return null; const g = el.closest('.ar'); if (g) return g.dataset.a;
-      const r = el.closest('[data-r]'), t = r && r.closest('.tb[data-id]'); if (!t) return null;
+      const r = el.closest('[data-r]'), t = r && r.closest('[data-id]'); if (!t) return null;
       if (r.dataset.r === '__pk') return t.dataset.id;
       const g2 = [...sv.querySelectorAll('.ar')].find(x => x.dataset.b === t.dataset.id && x.dataset.n === r.dataset.r); return g2 ? g2.dataset.a : null; };
     if (d.dataset.hov) continue; d.dataset.hov = '1';   // arrows are redrawn on every layout; the listeners are added once
     let cur = null;
-    const end = (id, r) => d.querySelector(`.tb[data-id="${CSS.escape(id)}"] [data-r="${CSS.escape(r)}"]`);
+    const end = (id, r) => d.querySelector(`[data-id="${CSS.escape(id)}"] [data-r="${CSS.escape(r)}"]`);
     const show = k => { cur = k; for (const e of d.querySelectorAll('[data-r].lit')) e.classList.remove('lit');
       for (const g of sv.querySelectorAll('.ar')) { const on = k != null && g.dataset.a === k; g.classList.toggle('lit', on);
         if (on) for (const e of [end(g.dataset.a, '__pk'), end(g.dataset.b, g.dataset.n)]) if (e) e.classList.add('lit'); } };
