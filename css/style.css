@@ -376,3 +376,4 @@ h2.phh+.chains,h2.phh+.ptab{margin-top:26px}
 .ltip[hidden]{display:none}
 .tb.fld .frow+.frow{margin-top:4px}
 .tb.fld .frow:has(.ing)+.frow{margin-top:10px}
+.ghost{opacity:.5}

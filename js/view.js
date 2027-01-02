@@ -84,8 +84,9 @@ const er = (g, card, fields) => { const fk = {}; g.e.forEach(([a, b]) => (fk[b] 
 // sources that make only one thing (a fruit tree, an animal, a bee hive…) are not drawn and not named: nobody forgets where they come from
 const srcNote = i => i.news ? esc(C.S.newsSrc) : '';   // only a note for what is bought in the newspaper (from the list)
 const ONE = n => C.single(n.k);
-const planIng = (ing, fk) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k);
-  return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${i.q !== 1 ? ` <span class="qq">×${esc(i.q)}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
+// m: the runs queued (the ingredients of the whole queue)
+const planIng = (ing, fk, m = 1) => (ing || []).length ? `<ul class="ing">${ing.map(i => { const f = fk && fk.has(i.k), q = Math.round(i.q * m * 100) / 100;
+  return `<li${f ? ' class="fk"' : ''}><span class="${f ? 'fkc' : 'in'}" data-r="${esc(i.k)}">${wl(i.k)}</span>${q !== 1 ? ` <span class="qq">×${esc(fmtR(q))}</span>` : ''}${f ? '' : (srcNote(i) ? note(srcNote(i)) : '')}</li>`; }).join('')}</ul>` : '';
 // queue slots (for all buildings of a kind: slots of 1 building × buildings) and number of buildings, kept in the browser
 function qctl(u) {
   const q = C.queue(u); if (!q) return ''; const S = C.S, m = Math.max(1, q.m), id = esc(u);
@@ -110,9 +111,9 @@ function qLayout(box) {
   list.style.gridTemplateColumns = Array(N).fill('max-content max-content').join(' ');
   rows.forEach((r, i) => r.classList.toggle('qc0', i % N === 0));
 }
-// secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), drawn like any card and
-// linked to what uses it here
-const ghostCard = (n, fk) => `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, 0)}<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${note(ft(n.t))}</div></div>${planIng(n.ing, fk)}</div>`;
+// secondary phase: a main-phase product the phase makes an ingredient for (only that ingredient), faded and linked like
+// any card, with its count and its ingredients in the main phase: what to keep for the main phase
+const ghostCard = (n, fk) => recCard(n, fk);
 // what a phase shows: in the secondary phase, what it makes for the main phase goes to the main-phase products that use it
 // (those products alone, not their whole chain); "only made to sell in this phase" marks a building (or the fields) that
 // works for the line in the plan but only makes something to sell on this card — not a building that only makes end products
@@ -120,7 +121,7 @@ function phaseNodes(d, i) {
   let list = d.phases[i].nodes.map(n => Object.assign({}, n)); const other = d.phases[1 - i].nodes;
   if (i === 1) { const sup = new Set(list.filter(n => n.kind === 'crop' ? !n.sale : n.line > 1e-6).map(n => n.k)), here = new Set(list.map(n => n.k));
     list = list.concat(other.filter(c => !here.has(c.k) && c.ing.some(g => sup.has(g.k)))
-      .map(c => ({ ghost: true, k: c.k, u: c.u, kind: c.kind, t: c.t, ing: c.ing.filter(g => sup.has(g.k)) }))); }
+      .map(c => Object.assign({}, c, { ghost: true, onlySell: false, qEnd: null, ing: c.ing.filter(g => sup.has(g.k)) }))); }
   const all = list.concat(other), lineRole = u => all.some(m => !m.ghost && m.u === u && (m.kind === 'crop' ? !m.sale : m.line > 1e-6));
   for (const n of list) if (!n.ghost && n.sale && lineRole(n.u)) n.onlySell = true;
   return list;
@@ -132,18 +133,19 @@ function recCard(n, fk) {
   const alt = (n.alt || []).map(a => `<div class="pblk alt"><div><span class="pc pk">${wl(a.k)}</span>${note(ft(a.t))}${coin(a.v, S.perrun)}${note(S.alt)}${a.dia ? note(S.dia) : ''}</div>${planIng(a.ing)}</div>`).join('');
   const body = `<div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span> <span class="qq">${runs}</span>${note(ft(qTime(n)))}${coin(n.v, S.perrun)}${n.dia ? note(S.dia) : ''}</div>${info ? `<div class="qq sh">${info}</div>` : ''}</div>`;
   if (n.kind === 'crop' && fk === ROW) return `<div class="frow" data-id="${esc(n.k)}">${body}</div>`;
-  if (fk && fk.row) return `<div class="frow" data-id="${esc(n.k)}">${body}${planIng(n.ing, fk.fk)}${alt}</div>`;   // a product row of a shared card
-  return `<div class="tb" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' ? qctl(n.u) : '')}${body}${planIng(n.ing, fk)}${alt}</div>`;
+  const gh = n.ghost ? ' ghost' : '', m = n.kind === 'crop' ? 1 : qCnt(n);
+  if (fk && fk.row) return `<div class="frow${gh}" data-id="${esc(n.k)}">${body}${planIng(n.ing, fk.fk, m)}${alt}</div>`;   // a product row of a shared card
+  return `<div class="tb${gh}" data-id="${esc(n.k)}">${mhead(n.u, n.kind === 'crop' ? 0 : n.mach != null ? n.mach : n.cnt, n.kind === 'building' && !n.ghost ? qctl(n.u) : '')}${body}${planIng(n.ing, fk, m)}${alt}</div>`;
 }
 // the fields of a column: one card, one row per crop (each row its own arrow end)
 const ROW = {};
 // the rows of a card with several products: shortest first
 const byT = (a, b) => (a.t || 0) - (b.t || 0);
 const fieldCard = ns => `<div class="tb fld">${mhead('Field', 0)}${ns.slice().sort(byT).map(n => recCard(n, ROW)).join('')}</div>`;
-// the products of one building in a column: one card, one block per product (a secondary-phase reference without a count)
+// the products of one building in a column: one card, one block per product (a secondary-phase reference faded)
 const shareCard = (ns, fks) => { const h = ns.find(n => !n.ghost) || ns[0];
   return `<div class="tb fld">${mhead(h.u, 0, h.ghost ? '' : qctl(h.u))}${ns.map((n, j) => [n, fks[j]]).sort((a, b) => byT(a[0], b[0]))
-    .map(([n, fk]) => n.ghost ? `<div class="frow" data-id="${esc(n.k)}"><div class="pcs"><div><span class="pc pk" data-r="__pk">${wl(n.k)}</span>${note(ft(n.t))}</div></div>${planIng(n.ing, fk)}</div>` : recCard(n, { row: true, fk })).join('')}</div>`; };
+    .map(([n, fk]) => recCard(n, { row: true, fk })).join('')}</div>`; };
 // diagram (or cards) / table switch, shared by Recommend, Per hour and Per run
 // icons, kept in the bottom-right corner of the screen; the name is in the tooltip and for screen readers
 const ICO = {
