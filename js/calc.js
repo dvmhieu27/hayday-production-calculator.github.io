@@ -259,7 +259,7 @@ function makeCalc(G, highs) {
     const cropSold = (v, i) => { const net = (I[v.k].y - 1) * cyc(p => runsOf(v, i, p)), sold = cyc(p => x(`o${p}_${sid(v.k)}`)); return net > 1e-9 && sold >= net - 1e-6; };
     const shownRuns = (v, i, p) => runsOf(v, i, p);
     const ingOf = (k, p) => I[k].ing.filter(([a]) => !(I[k].kind === 'crop' && a === k)).map(([a, q]) => ({ k: a, q, kind: (a in I) ? I[a].kind : null,
-      news: inNews(a) && (p == null ? !ext(a) : x(`b${p}_${sid(a)}`) > 1e-6) }));
+      news: inNews(a) && st.has(a) && (p == null ? x(`b0_${sid(a)}`) + x(`b1_${sid(a)}`) : x(`b${p}_${sid(a)}`)) > 1e-6 }));   // "bought in the newspaper": only what the plan buys (extra production: bought at a return)
     const node = (v, i, r, p) => { const it = I[v.k], flex = FLEX.has(v.u), real = runsOf(v, i, p);
       if (v.kind === 'crop') { const c = { k: v.k, u: 'Field', kind: 'crop', runs: r, cnt: F, v: perRunProfit(v.k, L), t: it.t, y: it.y, ing: [], sale: cropSold(v, i) };
         if (v.ev > 1) c.every = v.ev;   // ripe after ev returns (whole)
