@@ -237,27 +237,16 @@ function makeCalc(G, highs) {
     const machRun = (v, i, p) => ['s', 'x'].reduce((n, md) => { const r = `${md}${p}_${i}`, y = yOf[r]; return n + (y && x(r) > 1e-6 ? Math.round(x(y)) : 0); }, 0);
     const runsOf = (v, i, p) => v.kind === 'crop' ? x(`h${p}_${i}`) : v.kind === 'animal' ? x(`a${p}_${i}`) : v.Z ? x(`z${i}`) : x(`s${p}_${i}`) + x(`x${p}_${i}`);
     const cyc = f => f(0) + f(1);
-    // the animals are not shown; the feed they eat is shown as one generic "animal feed" card per section (its fields are
-    // shown like any other crop). Feed made to be sold keeps its own card.
+    // the animals are not shown; the feed they eat is shown on its own product card (with what is sold of it), marked
+    // "animals first". Feed made only to be sold has no mark.
     const feedOf = {}; V.forEach((v, i) => { if (v.kind === 'animal') for (const [a, qq] of I[v.k].ing) (feedOf[a] = feedOf[a] || []).push([i, qq]); });
     const eaten = k => cyc(p => (feedOf[k] || []).reduce((s, [i, qq]) => s + qq * x(`a${p}_${i}`), 0));             // per cycle
-    const shown = {}, eatF = {};
+    const eatF = {};   // part of a feed's runs the animals eat
     V.forEach((v, i) => { if (v.kind !== 'building' || !feedOf[v.k]) return;
-      const madeLine = v.Z ? 2 * x(`z${i}`) * I[v.k].y : cyc(p => x(`s${p}_${i}`)) * I[v.k].y; if (!(madeLine > 1e-9)) return;
-      const f = Math.min(1, eaten(v.k) / madeLine); eatF[i] = f;                                                      // part of the feed eaten
-      shown[i] = p => v.Z ? x(`z${i}`) * (1 - f) : x(`s${p}_${i}`) * (1 - f) + x(`x${p}_${i}`); });
-    // the generic animal-feed card of a section (p: a phase, null: the extra production): the runs the animals eat, by feed
-    const feedNode = p => { const mix = []; let u = null;
-      V.forEach((v, i) => { if (!(eatF[i] > 0) || !!v.Z !== (p == null)) return; const r = (v.Z ? x(`z${i}`) : x(`s${p}_${i}`)) * eatF[i];
-        if (r > 1e-6) { mix.push({ k: v.k, runs: r }); u = v.u; } });
-      const runs = mix.reduce((s, m) => s + m.runs, 0); if (!(runs >= 0.02)) return null;
-      const ing = [];
-      for (const m of mix) for (const g of ingOf(m.k, p)) { const o = ing.find(z => z.k === g.k); if (o) o.news = o.news || g.news; else ing.push(Object.assign({}, g)); }
-      // ing: only what is made here (for the arrows; what is bought in the newspaper has none)
-      return { k: '__feed', feed: true, u, kind: 'building', runs, mix, cnt: machOf(Q, u, L), mach: machOf(Q, u, L), slots: slotsOf(Q, u), ing: ing.filter(g => !g.news) }; };
+      const made = v.Z ? 2 * x(`z${i}`) * I[v.k].y : cyc(p => x(`s${p}_${i}`)) * I[v.k].y; if (made > 1e-9 && eaten(v.k) > 1e-9) eatF[i] = Math.min(1, eaten(v.k) / made); });
     const soldF = (v, i) => { const made = cyc(p => x(`s${p}_${i}`)) * I[v.k].y; return made > 1e-9 ? Math.min(1, cyc(p => x(`o${p}_${sid(v.k)}`)) / made) : 0; };   // share sold
     const cropSold = (v, i) => { const net = (I[v.k].y - 1) * cyc(p => runsOf(v, i, p)), sold = cyc(p => x(`o${p}_${sid(v.k)}`)); return net > 1e-9 && sold >= net - 1e-6; };
-    const shownRuns = (v, i, p) => shown[i] ? shown[i](p) : runsOf(v, i, p);
+    const shownRuns = (v, i, p) => runsOf(v, i, p);
     const ingOf = (k, p) => I[k].ing.filter(([a]) => !(I[k].kind === 'crop' && a === k)).map(([a, q]) => ({ k: a, q, kind: (a in I) ? I[a].kind : null,
       news: inNews(a) && (p == null ? !ext(a) : x(`b${p}_${sid(a)}`) > 1e-6) }));
     const node = (v, i, r, p) => { const it = I[v.k], flex = FLEX.has(v.u), real = runsOf(v, i, p);
@@ -267,8 +256,9 @@ function makeCalc(G, highs) {
         return c; }   // runs: fields sown at this return (harvested ev returns later)
       const m = flex ? machOf(Q, v.u, L) : v.Z ? Math.round(x(`yz${i}`)) : machRun(v, i, p), sl = slotsOf(Q, v.u);
       const n = { k: v.k, u: v.u, kind: 'building', runs: r, cnt: machOf(Q, v.u, L), mach: m, slots: sl, v: perRunProfit(v.k, L), t: it.t, y: it.y, dia: hasDia(v.k), ing: ingOf(v.k, v.Z ? null : p) };
+      if (eatF[i]) n.pri = true;   // feed the animals eat (first)
       if (v.Z) n.extra = true;
-      else { n.line = x(`s${p}_${i}`) * Math.max(0, 1 - (eatF[i] || 0) - soldF(v, i)); n.sale = !(n.line > 1e-6); }   // for the line (what is sold and the feed eaten left out), or only sold
+      else { n.line = x(`s${p}_${i}`) * Math.max(0, 1 - (eatF[i] || 0) - soldF(v, i)); n.sale = !(n.line > 1e-6) && !n.pri; }   // for the line (what is sold and the feed eaten left out), or only sold
       if (!flex && it.t <= T && sl * it.t < T - 1e-9 && real >= m * sl - 1e-6) n.qEnd = sl * it.t;   // too few slots: the queue ends before the player is back
       if (it.t > T) n.keep = true;   // longer than T: always kept in the queue
       return n; };
@@ -280,7 +270,6 @@ function makeCalc(G, highs) {
         if (v.S) supply += x(`s${p}_${i}`) * Math.max(0, 1 - (eatF[i] || 0) - soldF(v, i)) * I[v.k].t;   // what it makes for the line (what is sold and the feed eaten left out)
         if (v.kind === 'animal') return; const r = shownRuns(v, i, p), n = r >= 0.02 || v.kind === 'crop' ? node(v, i, r, p) : null;   // less than 1 run in 50 phases: not shown
         if (n && (r >= 0.02 || n.grow)) nodes.push(n); });
-      const fn = feedNode(p); if (fn) nodes.push(fn);
       // buildings (or some of their copies) with nothing to do in the phase (a long product keeps them busy); animals not fed
       const usedM = {}, flexOn = new Set();
       V.forEach((v, i) => { if (v.kind !== 'building' || v.Z) return;
@@ -303,7 +292,6 @@ function makeCalc(G, highs) {
     V.forEach((v, i) => { if (!v.Z) return; const real = x(`z${i}`); if (real < 1e-6) return; extraProfit += real * perRunProfit(v.k, L);
       if (FLEX.has(v.u)) zFlex.add(v.u); else zM[v.u] = (zM[v.u] || 0) + Math.round(x(`yz${i}`));
       const r = shownRuns(v, i, 0); if (r >= 0.02) extra.push(node(v, i, r, null)); });
-    { const fn = feedNode(null); if (fn) extra.push(fn); }
     for (const P of ph) {
       P.unused = buildings(L).map(({ u }) => { const m = machOf(Q, u, L); if (m <= 0) return null;
         if (FLEX.has(u)) return P.flexOn.has(u) || zFlex.has(u) ? null : { u, free: m, m };
@@ -312,7 +300,7 @@ function makeCalc(G, highs) {
     }
     const swap = ph[1].supply > ph[0].supply + 1e-6; if (swap) ph.reverse();   // the phase that makes more for the line is the main phase
     // what to prepare when a phase starts: the ingredients of what is shown (from stock, the newspaper or outside the line)
-    const prepOf = nodes => { const need = {}; for (const n of nodes) for (const m of n.mix || [{ k: n.k, runs: n.runs }]) for (const [a, qq] of I[m.k].ing) if ((a in I) && (val(a, L) > 0 || st.has(a))) need[a] = (need[a] || 0) + qq * m.runs;
+    const prepOf = nodes => { const need = {}; for (const n of nodes) for (const [a, qq] of I[n.k].ing) if ((a in I) && (val(a, L) > 0 || st.has(a))) need[a] = (need[a] || 0) + qq * n.runs;
       return Object.entries(need).filter(([, n]) => n > 1e-3).map(([k, n]) => ({ k, n })); };
     for (const P of ph) P.prep = prepOf(P.nodes);
     const extraPrep = prepOf(extra);
